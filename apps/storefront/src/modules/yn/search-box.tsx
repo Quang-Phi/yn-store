@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, type FormEvent } from "react"
+import { Search } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 const phrases = [
@@ -18,6 +18,7 @@ export function SearchBox({ className }: { className?: string }) {
   const [value, setValue] = useState("")
   const [focused, setFocused] = useState(false)
   const [ghost, setGhost] = useState(phrases[0] ?? "")
+  const ready = value.trim().length > 0
 
   useEffect(() => {
     if (focused || value) return
@@ -54,10 +55,22 @@ export function SearchBox({ className }: { className?: string }) {
     return () => window.clearTimeout(timer)
   }, [focused, value])
 
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (!ready) event.preventDefault()
+  }
+
   const placeholder = focused || value ? "Tìm tên hoặc mã sản phẩm" : ghost || "Tìm tên hoặc mã sản phẩm"
 
   return (
-    <form action="/products" className={`flex min-w-0 gap-2 ${className ?? ""}`}>
+    <form action="/products" onSubmit={onSubmit} className={`relative min-w-0 ${className ?? ""}`}>
+      <button
+        type="submit"
+        aria-label="Tìm kiếm"
+        disabled={!ready}
+        className="absolute top-1/2 left-3 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground disabled:cursor-default enabled:text-foreground enabled:hover:bg-muted"
+      >
+        <Search className="size-4" />
+      </button>
       <Input
         name="search"
         value={value}
@@ -66,11 +79,8 @@ export function SearchBox({ className }: { className?: string }) {
         onChange={(event) => setValue(event.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="h-10 min-w-0 flex-1 rounded-full bg-card px-4"
+        className="h-10 w-full rounded-full bg-card pr-4 pl-10"
       />
-      <Button type="submit" className="h-10 rounded-full px-4">
-        Tìm kiếm
-      </Button>
     </form>
   )
 }
