@@ -1,13 +1,13 @@
 import Link from "next/link"
 
-import { mainMenu } from "@/data/menu"
+import type { MenuNode } from "@/data/menu"
 
-export function MegaMenu() {
+export function MegaMenu({ menu }: { menu: MenuNode[] }) {
   return (
     <nav className="relative hidden border-b lg:block">
       <ul className="mx-auto flex max-w-7xl px-4">
-        {mainMenu.map((item) => (
-          <li key={item.label} className="group static">
+        {menu.map((item) => (
+          <li key={item.id ?? item.label} className="group static">
             <span className="block cursor-default px-3 py-3 text-sm font-medium group-hover:text-primary">
               {item.label}
             </span>
@@ -21,13 +21,13 @@ export function MegaMenu() {
                 </Link>
                 <div className="mt-4 grid grid-cols-4 gap-6">
                   {item.children?.map((column) => (
-                    <div key={column.href + column.label}>
+                    <div key={column.id ?? column.href + column.label}>
                       <Link href={column.href} className="text-sm font-semibold hover:text-primary">
                         {column.label}
                       </Link>
                       <ul className="mt-2 space-y-1">
                         {column.children?.map((leaf) => (
-                          <li key={leaf.href}>
+                          <li key={leaf.id ?? leaf.href + leaf.label}>
                             <Link
                               href={leaf.href}
                               className="text-sm text-muted-foreground hover:text-foreground"

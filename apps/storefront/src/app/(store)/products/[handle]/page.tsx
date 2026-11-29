@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { categoryName, findProduct, relatedProducts } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
 import { ProductGrid } from "@/modules/yn/product-card"
+import { SpecChip } from "@/modules/yn/spec-chip"
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -57,13 +58,11 @@ export default async function ProductPage({ params }: Props) {
               </p>
             ) : null}
           </div>
-          <dl className="mt-6 grid grid-cols-2 gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             {product.chips.map((chip) => (
-              <div key={chip} className="rounded-xl bg-muted px-3 py-2 text-sm">
-                {chip}
-              </div>
+              <SpecChip key={chip} text={chip} className="px-2.5 py-1.5 text-sm" />
             ))}
-          </dl>
+          </div>
           <p className="mt-6 text-sm leading-6 text-muted-foreground">
             Ảnh và giá trên trang này là dữ liệu mẫu để xem bố cục. Mô tả đầy đủ, gallery và
             biến thể sẽ lấy từ catalog khi nối Medusa.

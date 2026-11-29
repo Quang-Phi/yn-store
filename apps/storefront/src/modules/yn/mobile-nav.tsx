@@ -4,8 +4,9 @@ import { useState } from "react"
 import Link from "next/link"
 import { Menu } from "lucide-react"
 
-import { mainMenu } from "@/data/menu"
+import type { MenuNode } from "@/data/menu"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/modules/yn/auth-provider"
 import {
   Sheet,
   SheetContent,
@@ -14,8 +15,9 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-export function MobileNav() {
+export function MobileNav({ menu }: { menu: MenuNode[] }) {
   const [open, setOpen] = useState(false)
+  const { openAuth } = useAuth()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -35,22 +37,36 @@ export function MobileNav() {
             Xây dựng cấu hình PC
           </NavLink>
           <div className="flex gap-3 text-sm">
-            <NavLink href="/accounts/login" onNavigate={() => setOpen(false)} className="font-medium text-primary">
+            <button
+              type="button"
+              className="font-medium text-primary"
+              onClick={() => {
+                setOpen(false)
+                openAuth("login")
+              }}
+            >
               Đăng nhập
-            </NavLink>
-            <NavLink href="/accounts/register" onNavigate={() => setOpen(false)} className="text-muted-foreground">
+            </button>
+            <button
+              type="button"
+              className="text-muted-foreground"
+              onClick={() => {
+                setOpen(false)
+                openAuth("register")
+              }}
+            >
               Đăng ký
-            </NavLink>
+            </button>
           </div>
-          {mainMenu.map((item) => (
-            <details key={item.label} className="border-b pb-3">
+          {menu.map((item) => (
+            <details key={item.id ?? item.label} className="border-b pb-3">
               <summary className="cursor-pointer text-sm font-semibold">{item.label}</summary>
               <div className="mt-2 space-y-2 pl-2">
                 <NavLink href={item.href} onNavigate={() => setOpen(false)} className="block text-sm text-primary">
                   Xem tất cả
                 </NavLink>
                 {item.children?.map((column) => (
-                  <div key={column.href + column.label}>
+                  <div key={column.id ?? column.href + column.label}>
                     <NavLink
                       href={column.href}
                       onNavigate={() => setOpen(false)}
@@ -60,7 +76,7 @@ export function MobileNav() {
                     </NavLink>
                     <ul className="mt-1 space-y-1 pl-2">
                       {column.children?.map((leaf) => (
-                        <li key={leaf.href}>
+                        <li key={leaf.id ?? leaf.href + leaf.label}>
                           <NavLink
                             href={leaf.href}
                             onNavigate={() => setOpen(false)}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 
-import { AccountForm } from "@/modules/yn/account-form"
+import { AccountScreen } from "@/modules/yn/account-screen"
 
 export const metadata: Metadata = { title: "Đăng ký" }
 
 export default function RegisterPage() {
-  return <AccountForm mode="register" />
+  return <AccountScreen initial="register" />
 }

@@ -136,6 +136,189 @@
   }
 }
 
+.auth-stage {
+  position: relative;
+  height: 560px;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 24px 60px -28px rgba(70, 20, 20, 0.55);
+}
+
+.auth-form {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth-signin {
+  z-index: 2;
+}
+
+.auth-stage.is-register .auth-signin {
+  transform: translateX(100%);
+}
+
+.auth-signup {
+  z-index: 1;
+  opacity: 0;
+}
+
+.auth-stage.is-register .auth-signup {
+  z-index: 5;
+  transform: translateX(100%);
+  opacity: 1;
+  animation: auth-show 0.6s;
+}
+
+.auth-overlay-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 20;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth-stage.is-register .auth-overlay-wrap {
+  transform: translateX(-100%);
+}
+
+.auth-overlay {
+  position: relative;
+  left: -100%;
+  width: 200%;
+  height: 100%;
+  color: white;
+  background:
+    linear-gradient(155deg, oklch(0.42 0.16 27 / 0.93), oklch(0.24 0.06 25 / 0.9)),
+    url("/media/setup.jpg") center / cover;
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth-stage.is-register .auth-overlay {
+  transform: translateX(50%);
+}
+
+.auth-overlay-panel {
+  position: absolute;
+  top: 0;
+  display: flex;
+  width: 50%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem;
+  text-align: center;
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth-overlay-left {
+  transform: translateX(-20%);
+}
+
+.auth-stage.is-register .auth-overlay-left {
+  transform: translateX(0);
+}
+
+.auth-overlay-right {
+  right: 0;
+}
+
+.auth-stage.is-register .auth-overlay-right {
+  transform: translateX(20%);
+}
+
+.auth-ghost {
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid white;
+  background: transparent;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: white;
+}
+
+.auth-ghost:hover {
+  background: white;
+  color: var(--primary);
+}
+
+@keyframes auth-show {
+  0%,
+  49.99% {
+    opacity: 0;
+    z-index: 1;
+  }
+  50%,
+  100% {
+    opacity: 1;
+    z-index: 5;
+  }
+}
+
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes auth-enter-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.auth-enter {
+  animation: auth-enter 0.45s ease;
+}
+
+.auth-enter-back {
+  animation: auth-enter-back 0.45s ease;
+}
+
+@media (max-width: 767px) {
+  .auth-stage {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .auth-mobile {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form,
+  .auth-overlay-wrap,
+  .auth-overlay,
+  .auth-overlay-panel,
+  .auth-enter,
+  .auth-enter-back {
+    transition: none;
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

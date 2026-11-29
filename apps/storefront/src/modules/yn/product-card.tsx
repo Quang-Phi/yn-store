@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import type { SampleProduct } from "@/data/catalog"
 import { formatVnd } from "@/lib/money"
+import { SpecChip } from "@/modules/yn/spec-chip"
 
 export function ProductCard({ product }: { product: SampleProduct }) {
   const contact = product.price == null
@@ -34,12 +35,7 @@ export function ProductCard({ product }: { product: SampleProduct }) {
       <div className="flex flex-1 flex-col p-3">
         <div className="flex flex-wrap gap-1">
           {product.chips.slice(0, 3).map((chip) => (
-            <span
-              key={chip}
-              className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
-            >
-              {chip}
-            </span>
+            <SpecChip key={chip} text={chip} />
           ))}
         </div>
         <h3 className="mt-2 line-clamp-3 min-h-15 text-sm leading-5 font-medium group-hover:text-primary">

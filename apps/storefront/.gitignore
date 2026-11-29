@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# menu đã lưu trên máy dev
+src/data/navigation.json
