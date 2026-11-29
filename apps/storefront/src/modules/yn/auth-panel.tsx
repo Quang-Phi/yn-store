@@ -128,9 +128,9 @@ function RegisterFields() {
         <h2 className="text-2xl font-semibold">Tạo tài khoản</h2>
         <p className="mt-1 text-sm text-muted-foreground">Một tài khoản cho đơn hàng và cấu hình PC.</p>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3">
         <Field label="Tên" icon={<User className="size-4" />} name="firstName" autoComplete="given-name" required />
-        <Field label="Họ" name="lastName" autoComplete="family-name" required />
+        <Field label="Họ" icon={<User className="size-4" />} name="lastName" autoComplete="family-name" required />
       </div>
       <Field label="Email" icon={<Mail className="size-4" />} name="email" type="email" autoComplete="email" required />
       <Field
