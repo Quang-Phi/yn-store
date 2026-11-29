@@ -71,10 +71,29 @@ export function sortProducts<T extends { name: string; price: number | null }>(
   return next
 }
 
+export function productsForListing(slug: string): SampleProduct[] {
+  if (slug === "ssd-sata") {
+    return productsInCategory("ssd").filter((product) => /sata/i.test(`${product.name} ${product.chips.join(" ")}`))
+  }
+  if (slug === "ssd-nvme") {
+    return productsInCategory("ssd").filter((product) => /nvme/i.test(`${product.name} ${product.chips.join(" ")}`))
+  }
+  return productsInCategory(slug)
+}
+
 export function searchProducts(query: string) {
-  const needle = query.trim().toLowerCase()
-  if (!needle) return []
-  return sampleProducts.filter((product) =>
-    product.name.toLowerCase().includes(needle),
-  )
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
+  return sampleProducts.filter((product) => {
+    const hay = fold(`${product.name} ${product.chips.join(" ")} ${product.category} ${product.useCase ?? ""}`)
+    return words.every((word) => hay.includes(word))
+  })
+}
+
+function fold(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
 }

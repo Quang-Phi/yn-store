@@ -36,6 +36,12 @@ export function MobileNav({ menu }: { menu: MenuNode[] }) {
           <NavLink href="/pc-builder" onNavigate={() => setOpen(false)} className="text-sm font-medium text-primary">
             Xây dựng cấu hình PC
           </NavLink>
+          <NavLink href="/tra-cuu-don" onNavigate={() => setOpen(false)} className="text-sm font-medium">
+            Tra cứu đơn hàng
+          </NavLink>
+          <NavLink href="/so-sanh" onNavigate={() => setOpen(false)} className="text-sm font-medium">
+            So sánh sản phẩm
+          </NavLink>
           <div className="flex gap-3 text-sm">
             <button
               type="button"

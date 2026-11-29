@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { findDanhMuc } from "@/data/danh-muc"
-import { categoryName, productsInCategory, sortProducts } from "@/lib/catalog"
+import { categoryName, sortProducts } from "@/lib/catalog"
+import { listProducts, readListingQuery } from "@/lib/filters"
+import { ListingControls } from "@/modules/yn/listing-controls"
 import { ProductGrid } from "@/modules/yn/product-card"
-import { SortSelect } from "@/modules/yn/sort-select"
 
 type Props = {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ nhom?: string; sort?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export const instant = false
@@ -16,43 +18,52 @@ export const instant = false
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   const { nhom } = await searchParams
-  const filter = nhom ? findDanhMuc(nhom) : undefined
-  return { title: filter?.title ?? categoryName(slug) }
+  const group = typeof nhom === "string" ? findDanhMuc(nhom) : undefined
+  return { title: group?.title ?? categoryName(slug) }
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params
-  const { nhom, sort = "featured" } = await searchParams
-  const filter = nhom ? findDanhMuc(nhom) : undefined
-  if (nhom && !filter) notFound()
-  if (filter && filter.category !== slug) notFound()
+  const raw = await searchParams
+  const query = readListingQuery(raw)
+  const group = query.nhom ? findDanhMuc(query.nhom) : undefined
+  if (query.nhom && !group) notFound()
+  if (group && group.category !== slug) notFound()
 
-  const title = filter?.title ?? categoryName(slug)
-  let products = productsInCategory(slug)
-  if (filter?.slug.includes("pc-gaming")) {
-    products = products.filter((product) => product.useCase === "gaming")
-  } else if (filter?.slug.includes("van-phong")) {
-    products = products.filter((product) => product.useCase === "office")
-  } else if (filter?.slug.includes("do-hoa")) {
-    products = products.filter((product) => product.useCase === "creator")
-  }
-  products = sortProducts(products, sort)
+  const title = group?.title ?? categoryName(slug)
+  const result = listProducts(slug, query)
+  const products = sortProducts(result.products, query.sort ?? "featured")
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {products.length === 0
-              ? "Chưa có sản phẩm mẫu trong nhóm này. Danh sách đầy đủ sẽ lấy từ catalog Medusa."
-              : `${products.length} sản phẩm mẫu. Bộ lọc thông số sẽ gắn khi có API.`}
-          </p>
-        </div>
-        <SortSelect slug={slug} nhom={nhom} sort={sort} />
-      </div>
+      <p className="text-sm text-muted-foreground">
+        <Link href="/" className="hover:text-primary hover:underline">
+          Trang chủ
+        </Link>
+        <span className="px-1.5">/</span>
+        {title}
+      </p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
       <div className="mt-6">
-        <ProductGrid products={products} />
+        <ListingControls
+          pathname={`/categories/${slug}`}
+          query={query}
+          facets={result.facets}
+          shown={products.length}
+          total={result.total}
+          stock={result.meta.stock}
+          sale={result.meta.sale}
+        >
+          {products.length === 0 ? (
+            <p className="rounded-2xl border border-dashed bg-card/60 p-8 text-sm text-muted-foreground">
+              {result.total === 0
+                ? "Chưa có sản phẩm trong nhóm này."
+                : "Không có sản phẩm khớp bộ lọc. Hãy bỏ bớt điều kiện."}
+            </p>
+          ) : (
+            <ProductGrid products={products} />
+          )}
+        </ListingControls>
       </div>
     </div>
   )

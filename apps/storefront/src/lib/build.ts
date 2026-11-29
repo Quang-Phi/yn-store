@@ -1,0 +1,175 @@
+import { builderSlots, sampleProducts, type SampleProduct } from "@/data/catalog"
+import { productAttrs } from "@/lib/product-attrs"
+
+const slotImage = Object.fromEntries(builderSlots.map((slot) => [slot.name, slot.image]))
+
+export type BuildSlot = {
+  id: string
+  name: string
+  categories: string[]
+  required: boolean
+  image: string
+}
+
+export const buildSlots: BuildSlot[] = [
+  { id: "cpu", name: "CPU", categories: ["cpu-intel", "cpu-amd"], required: true, image: slotImage.CPU },
+  { id: "main", name: "Mainboard", categories: ["mainboard-intel", "mainboard-amd"], required: true, image: slotImage.Mainboard },
+  { id: "ram", name: "RAM", categories: ["ram"], required: true, image: slotImage.RAM },
+  { id: "vga", name: "Card màn hình", categories: ["vga-nvidia", "vga-amd"], required: false, image: slotImage["Card màn hình"] },
+  { id: "ssd", name: "Ổ cứng SSD", categories: ["ssd"], required: true, image: slotImage["Ổ cứng SSD"] },
+  { id: "hdd", name: "Ổ cứng HDD", categories: ["hdd"], required: false, image: slotImage["Ổ cứng HDD"] },
+  { id: "psu", name: "Nguồn", categories: ["psu"], required: true, image: slotImage["Nguồn"] },
+  { id: "case", name: "Case", categories: ["pc-case"], required: true, image: slotImage.Case },
+  { id: "fan", name: "Quạt case", categories: ["case-fan"], required: false, image: slotImage["Quạt case"] },
+  { id: "cool", name: "Tản nhiệt", categories: ["cooling"], required: true, image: slotImage["Tản nhiệt"] },
+  { id: "monitor", name: "Màn hình", categories: ["monitor"], required: false, image: slotImage["Màn hình"] },
+  { id: "kb", name: "Bàn phím", categories: ["keyboard"], required: false, image: slotImage["Bàn phím"] },
+  { id: "mouse", name: "Chuột", categories: ["mouse"], required: false, image: slotImage["Chuột"] },
+]
+
+const formRank: Record<string, number> = { ITX: 1, mATX: 2, ATX: 3, "E-ATX": 4 }
+
+export function productsForSlot(slot: BuildSlot) {
+  return sampleProducts.filter((product) => slot.categories.includes(product.category) && product.price != null)
+}
+
+export function partDraw(product: SampleProduct) {
+  const name = product.name
+  if (product.category.startsWith("cpu")) {
+    if (/7800X3D|14700|265K|9700|14600/i.test(name)) return 150
+    if (/14100|\bi3\b|5600/i.test(name)) return 60
+    return 105
+  }
+  if (product.category.startsWith("vga")) {
+    if (/5080|5070 Ti|7900/i.test(name)) return 280
+    if (/5070|4070|7800|9070|7700/i.test(name)) return 220
+    return 130
+  }
+  if (product.category.startsWith("mainboard")) return 40
+  if (product.category === "ram") return 8
+  if (product.category === "ssd") return 6
+  if (product.category === "hdd") return 8
+  if (product.category === "cooling") return /aio/i.test(name) ? 12 : 5
+  if (product.category === "case-fan") return /3 fan/i.test(name) ? 12 : 4
+  return 0
+}
+
+export type ChosenPart = { slot: BuildSlot; product: SampleProduct | null }
+
+export type BuildReview = {
+  total: number
+  draw: number
+  recommended: number
+  warnings: string[]
+  missing: string[]
+}
+
+export function reviewBuild(parts: ChosenPart[]): BuildReview {
+  const byId = new Map(parts.map((part) => [part.slot.id, part.product]))
+  const chosen = parts.flatMap((part) => (part.product ? [part.product] : []))
+  const draw = chosen.reduce((sum, product) => sum + partDraw(product), 0) + (chosen.length > 0 ? 40 : 0)
+  const recommended = chosen.length > 0 ? Math.ceil((draw * 1.35) / 50) * 50 : 0
+  const warnings: string[] = []
+  const cpu = byId.get("cpu")
+  const board = byId.get("main")
+  const ram = byId.get("ram")
+  const vga = byId.get("vga")
+  const psu = byId.get("psu")
+  const pcCase = byId.get("case")
+  const cool = byId.get("cool")
+
+  if (cpu && board) {
+    const left = productAttrs(cpu).socket
+    const right = productAttrs(board).socket
+    if (left && right && left !== right) warnings.push(`CPU ${left} không cùng socket với main ${right}.`)
+  }
+  if (ram && board) {
+    const left = productAttrs(ram).ramType
+    const right = productAttrs(board).ramType
+    if (left && right && left !== right) warnings.push(`RAM ${left} không khớp main ${right}.`)
+  }
+  if (board && pcCase) {
+    const boardForm = productAttrs(board).form
+    const caseForm = productAttrs(pcCase).form
+    if (boardForm && caseForm && (formRank[boardForm] ?? 0) > (formRank[caseForm] ?? 0)) {
+      warnings.push(`Main ${boardForm} lớn hơn case ${caseForm}.`)
+    }
+  }
+  if (psu && recommended > 0 && (productAttrs(psu).watts ?? 0) < recommended) {
+    warnings.push(`Nguồn ${productAttrs(psu).watts}W thấp hơn mức gợi ý ${recommended}W.`)
+  }
+  if (cpu && productAttrs(cpu).noGraphics && !vga) {
+    warnings.push("CPU không có nhân đồ họa. Cần thêm card màn hình.")
+  }
+  if (cool && pcCase) {
+    const form = productAttrs(pcCase).form
+    const aio = /aio/i.test(cool.name)
+    const size = cool.chips.join(" ")
+    if (aio && form === "ITX" && /240|360/.test(size)) warnings.push("Case ITX khó gắn tản nước này.")
+    if (aio && form === "mATX" && /360/.test(size)) warnings.push("Case mATX thường không gắn được AIO 360.")
+  }
+
+  return {
+    total: chosen.reduce((sum, product) => sum + (product.price ?? 0), 0),
+    draw,
+    recommended,
+    warnings,
+    missing: parts.filter((part) => part.slot.required && !part.product).map((part) => part.slot.name),
+  }
+}
+
+export function partNote(slotId: string, product: SampleProduct, chosen: Map<string, SampleProduct>) {
+  const attrs = productAttrs(product)
+  const cpu = chosen.get("cpu")
+  const board = chosen.get("main")
+  const ram = chosen.get("ram")
+  const psuWatts = productAttrs(product).watts
+  const pcCase = chosen.get("case")
+  const cool = chosen.get("cool")
+
+  if (slotId === "main" && cpu) {
+    const socket = productAttrs(cpu).socket
+    if (socket && attrs.socket && socket !== attrs.socket) return `Khác socket ${socket} của CPU`
+  }
+  if (slotId === "cpu" && board) {
+    const socket = productAttrs(board).socket
+    if (socket && attrs.socket && socket !== attrs.socket) return `Khác socket ${socket} của main`
+  }
+  if (slotId === "ram" && board) {
+    const ramType = productAttrs(board).ramType
+    if (ramType && attrs.ramType && ramType !== attrs.ramType) return `Main đang chọn ${ramType}`
+  }
+  if (slotId === "main" && ram) {
+    const ramType = productAttrs(ram).ramType
+    if (ramType && attrs.ramType && ramType !== attrs.ramType) return `RAM đang chọn ${ramType}`
+  }
+  if (slotId === "case" && board) {
+    const boardForm = productAttrs(board).form
+    if (boardForm && attrs.form && (formRank[boardForm] ?? 0) > (formRank[attrs.form] ?? 0)) {
+      return `Nhỏ hơn main ${boardForm}`
+    }
+  }
+  if (slotId === "main" && pcCase) {
+    const caseForm = productAttrs(pcCase).form
+    if (caseForm && attrs.form && (formRank[attrs.form] ?? 0) > (formRank[caseForm] ?? 0)) {
+      return `Lớn hơn case ${caseForm}`
+    }
+  }
+  if (slotId === "psu" && psuWatts) {
+    const draft = new Map(chosen)
+    draft.delete("psu")
+    const draw = [...draft.values()].reduce((sum, item) => sum + partDraw(item), 0) + 40
+    const recommended = Math.ceil((draw * 1.35) / 50) * 50
+    if (draft.size > 0 && psuWatts < recommended) return `Thấp hơn mức gợi ý ${recommended}W`
+  }
+  if (slotId === "cool" && pcCase) {
+    const form = productAttrs(pcCase).form
+    if (/aio/i.test(product.name) && form === "ITX" && /240|360/.test(product.chips.join(" "))) return "Khó gắn vào case ITX"
+    if (/aio/i.test(product.name) && form === "mATX" && /360/.test(product.chips.join(" "))) return "Case mATX khó gắn AIO 360"
+  }
+  if (slotId === "case" && cool && /aio/i.test(cool.name)) {
+    if (attrs.form === "ITX" && /240|360/.test(cool.chips.join(" "))) return "Khó chứa tản nước đã chọn"
+    if (attrs.form === "mATX" && /360/.test(cool.chips.join(" "))) return "Khó chứa AIO 360 đã chọn"
+  }
+  return null
+}

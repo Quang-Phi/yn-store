@@ -251,7 +251,7 @@ export const heroSlides = [
     image: I.pcB,
     kicker: "Tự dựng máy",
     title: "Chọn linh kiện theo từng vị trí",
-    text: "CPU, main, RAM, VGA và phần còn lại. Luật socket sẽ gắn ở bước sau.",
+    text: "CPU, main, RAM, VGA và phần còn lại. Trang dựng máy báo socket, RAM và nguồn trước khi cho vào giỏ.",
     href: "/pc-builder",
     cta: "Mở trình dựng PC",
   },
@@ -364,7 +364,7 @@ export const cmsPages: Record<string, { title: string; body: string }> = {
   },
   "huong-dan-dat-hang": {
     title: "Hướng dẫn đặt hàng",
-    body: "Chọn sản phẩm, thêm vào giỏ, để lại số điện thoại và địa chỉ. Nhân viên gọi xác nhận trước khi giao.",
+    body: "Chọn sản phẩm, thêm vào giỏ, rồi điền họ tên, số điện thoại và địa chỉ. Có thể trả tiền mặt khi nhận hoặc chuyển khoản. Giữ mã đơn để tra cứu cùng số điện thoại. Nhân viên gọi xác nhận trước khi giao.",
   },
   "chinh-sach-van-chuyen": {
     title: "Chính sách vận chuyển",

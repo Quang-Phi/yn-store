@@ -1,10 +1,9 @@
 import Link from "next/link"
-import { ShoppingCart } from "lucide-react"
 
 import type { MenuNode } from "@/data/menu"
 import { shop } from "@/data/shop"
-import { Button } from "@/components/ui/button"
 import { AccountActions } from "@/modules/yn/account-actions"
+import { CartButton } from "@/modules/yn/cart-button"
 import { MegaMenu } from "@/modules/yn/mega-menu"
 import { MobileNav } from "@/modules/yn/mobile-nav"
 import { SearchBox } from "@/modules/yn/search-box"
@@ -21,6 +20,9 @@ export function SiteHeader({ menu }: { menu: MenuNode[] }) {
             <Link href="/pc-builder" className="font-medium hover:underline">
               Xây dựng cấu hình PC
             </Link>
+            <Link href="/tra-cuu-don" className="hover:underline">
+              Tra cứu đơn hàng
+            </Link>
             <a href={shop.phoneTel}>{shop.phoneDisplay}</a>
           </div>
         </div>
@@ -36,14 +38,7 @@ export function SiteHeader({ menu }: { menu: MenuNode[] }) {
           </Link>
           <SearchBox className="ml-auto hidden min-w-0 flex-1 md:flex md:max-w-xl" />
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="icon"
-              render={<Link href="/cart" aria-label="Giỏ hàng" />}
-            >
-              <ShoppingCart />
-            </Button>
+            <CartButton />
             <AccountActions className="hidden items-center gap-2 sm:flex" />
           </div>
         </div>

@@ -1,6 +1,11 @@
 import type { Metadata } from "next"
 
-type Props = { params: Promise<{ code: string }> }
+import { OrderDetail } from "@/modules/yn/order-lookup"
+
+type Props = {
+  params: Promise<{ code: string }>
+  searchParams: Promise<{ phone?: string }>
+}
 
 export const instant = false
 
@@ -9,16 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `Đơn ${code}` }
 }
 
-export default async function OrderStatusPage({ params }: Props) {
+export default async function OrderStatusPage({ params, searchParams }: Props) {
   const { code } = await params
-
+  const { phone } = await searchParams
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Trạng thái đơn</h1>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        Mã <span className="font-medium text-foreground">{code}</span> chưa tra được vì chưa có
-        đơn trên máy chủ. Khi có Medusa, trang này đối chiếu mã với số điện thoại.
-      </p>
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <h1 className="text-2xl font-semibold tracking-tight">Trạng thái đơn</h1>
+      <OrderDetail code={code} phone={phone} />
     </div>
   )
 }

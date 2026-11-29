@@ -4,13 +4,16 @@ import { useState } from "react"
 import { MessageCircle, Phone, X } from "lucide-react"
 
 import { shop } from "@/data/shop"
+import { useCommerce } from "@/modules/yn/commerce-provider"
 import { ScrollTop } from "@/modules/yn/scroll-top"
 
 export function ContactDock() {
   const [open, setOpen] = useState(false)
+  const { compare } = useCommerce()
+  const lifted = compare.length > 0
 
   return (
-    <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-2">
+    <div className={`fixed right-4 z-40 flex flex-col items-end gap-2 ${lifted ? "bottom-20" : "bottom-4"}`}>
       {open ? (
         <div className="animate-in fade-in slide-in-from-bottom-2 w-64 rounded-2xl border bg-card p-3 shadow-2xl duration-200">
           <p className="px-1 text-sm font-semibold">Liên hệ cửa hàng</p>

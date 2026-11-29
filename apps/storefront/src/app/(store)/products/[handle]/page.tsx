@@ -3,12 +3,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ShieldCheck, Truck, Wrench } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { shop } from "@/data/shop"
 import { galleryFor } from "@/data/catalog"
 import { categoryName, findProduct, relatedProducts } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
 import { productFacts } from "@/lib/product-facts"
+import { BuyBox } from "@/modules/yn/buy-box"
 import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
 
@@ -102,20 +101,7 @@ export default async function ProductPage({ params }: Props) {
             </li>
           </ul>
 
-          {contact ? (
-            <p className="mt-6 rounded-2xl bg-muted px-4 py-3 text-sm">
-              Sản phẩm chưa có giá niêm yết. Gọi {shop.phoneDisplay} để hỏi hàng.
-            </p>
-          ) : (
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button nativeButton={false} render={<Link href="/cart" />}>
-                Thêm vào giỏ
-              </Button>
-              <Button nativeButton={false} variant="outline" render={<Link href="/cart" />}>
-                Mua ngay
-              </Button>
-            </div>
-          )}
+          <BuyBox product={product} />
         </div>
       </div>
 

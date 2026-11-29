@@ -15,6 +15,8 @@ const about = [
   ["Điều khoản dịch vụ", "/pages/dieu-khoan-dich-vu"],
   ["Chính sách bảo mật", "/pages/chinh-sach-bao-mat"],
   ["Xây dựng cấu hình PC", "/pc-builder"],
+  ["Tra cứu đơn hàng", "/tra-cuu-don"],
+  ["So sánh sản phẩm", "/so-sanh"],
   ["Quản trị menu", "/admin/menu"],
 ] as const
 

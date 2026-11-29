@@ -1,6 +1,8 @@
 import { getNavigation } from "@/lib/navigation"
 import { visibleMenu } from "@/lib/menu-tree"
 import { AuthProvider } from "@/modules/yn/auth-provider"
+import { CommerceProvider } from "@/modules/yn/commerce-provider"
+import { CompareDock } from "@/modules/yn/compare-view"
 import { ContactDock } from "@/modules/yn/contact-dock"
 import { SiteFooter } from "@/modules/yn/site-footer"
 import { SiteHeader } from "@/modules/yn/site-header"
@@ -12,10 +14,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <AuthProvider>
-      <SiteHeader menu={menu} />
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-      <ContactDock />
+      <CommerceProvider>
+        <SiteHeader menu={menu} />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
+        <CompareDock />
+        <ContactDock />
+      </CommerceProvider>
     </AuthProvider>
   )
 }
