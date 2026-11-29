@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { SlidersHorizontal } from "lucide-react"
 
@@ -12,6 +13,7 @@ import {
   clearFacets,
   isFacetOn,
   listingHref,
+  pageSize,
   toggleFacet,
   type Facet,
   type ListingQuery,
@@ -29,7 +31,10 @@ export function ListingControls({
   query,
   facets,
   shown,
+  filtered,
   total,
+  page,
+  pages,
   stock,
   sale,
   children,
@@ -38,7 +43,10 @@ export function ListingControls({
   query: ListingQuery
   facets: Facet[]
   shown: number
+  filtered: number
   total: number
+  page: number
+  pages: number
   stock: number
   sale: number
   children: ReactNode
@@ -46,12 +54,16 @@ export function ListingControls({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const count = activeFilterCount(query)
-  const visit = (next: ListingQuery) => router.push(listingHref(pathname, next), { scroll: false })
+  const visit = (next: ListingQuery) => router.push(listingHref(pathname, { ...next, page: undefined }), { scroll: false })
+  const from = shown === 0 ? 0 : (page - 1) * pageSize + 1
+  const to = shown === 0 ? 0 : from + shown - 1
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
       <div className="hidden lg:block">
-        <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
+        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
+          <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
+        </div>
       </div>
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -67,13 +79,13 @@ export function ListingControls({
               <div className="px-4 pb-6">
                 <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
                 <Button className="mt-4 w-full" onClick={() => setOpen(false)}>
-                  Xem {shown} sản phẩm
+                  Xem {filtered} sản phẩm
                 </Button>
               </div>
             </SheetContent>
           </Sheet>
           <p className="text-sm text-muted-foreground">
-            {shown === total ? `${total} sản phẩm` : `${shown} / ${total} sản phẩm`}
+            {filtered === 0 ? "0 sản phẩm" : `Hiển thị ${from}–${to} / ${filtered} sản phẩm`}
           </p>
           <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
             Sắp xếp
@@ -95,8 +107,57 @@ export function ListingControls({
         </div>
         <ActiveChips query={query} facets={facets} onVisit={visit} />
         <div className="mt-4">{children}</div>
+        <Pager pathname={pathname} query={query} page={page} pages={pages} />
       </div>
     </div>
+  )
+}
+
+function Pager({
+  pathname,
+  query,
+  page,
+  pages,
+}: {
+  pathname: string
+  query: ListingQuery
+  page: number
+  pages: number
+}) {
+  if (pages <= 1) return null
+  const href = (next: number) => listingHref(pathname, { ...query, page: next <= 1 ? undefined : String(next) })
+  const marks = [...new Set([1, pages, page - 1, page, page + 1])].filter((item) => item >= 1 && item <= pages).sort((a, b) => a - b)
+  return (
+    <nav className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label="Phân trang">
+      <PageLink href={page > 1 ? href(page - 1) : undefined}>Trước</PageLink>
+      {marks.map((mark, index) => (
+        <span key={mark} className="contents">
+          {index > 0 && mark - marks[index - 1] > 1 ? <span className="px-1 text-muted-foreground">…</span> : null}
+          <PageLink href={href(mark)} current={mark === page}>
+            {mark}
+          </PageLink>
+        </span>
+      ))}
+      <PageLink href={page < pages ? href(page + 1) : undefined}>Sau</PageLink>
+    </nav>
+  )
+}
+
+function PageLink({ href, current, children }: { href?: string; current?: boolean; children: ReactNode }) {
+  const className = `inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-sm ${
+    current ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40"
+  }`
+  if (!href || current) {
+    return (
+      <span className={`${className} ${href ? "" : "opacity-40"}`} aria-current={current ? "page" : undefined}>
+        {children}
+      </span>
+    )
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   )
 }
 
@@ -158,7 +219,7 @@ function FilterPanel({
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   return (
-    <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
+    <div>
       <div className="mb-3 hidden items-center justify-between lg:flex">
         <p className="font-semibold">Bộ lọc</p>
         {activeFilterCount(query) > 0 ? (

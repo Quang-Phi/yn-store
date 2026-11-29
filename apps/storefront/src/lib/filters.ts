@@ -11,6 +11,7 @@ export type ListingQuery = {
   spec?: string | string[]
   stock?: string
   sale?: string
+  page?: string
 }
 
 export type FacetOption = { value: string; label: string; count: number }
@@ -70,7 +71,22 @@ export function readListingQuery(input: Record<string, string | string[] | undef
     spec: input.spec,
     stock: one(input.stock),
     sale: one(input.sale),
+    page: one(input.page),
   }
+}
+
+export const pageSize = 20
+
+export function pageOf(query: ListingQuery) {
+  const value = Number(query.page)
+  return Number.isFinite(value) && value > 1 ? Math.floor(value) : 1
+}
+
+export function slicePage<T>(items: T[], page: number) {
+  const pages = Math.max(1, Math.ceil(items.length / pageSize))
+  const current = Math.min(Math.max(page, 1), pages)
+  const start = (current - 1) * pageSize
+  return { items: items.slice(start, start + pageSize), page: current, pages }
 }
 
 export function listingHref(pathname: string, query: ListingQuery) {
@@ -83,6 +99,7 @@ export function listingHref(pathname: string, query: ListingQuery) {
   for (const value of asList(query.spec)) params.append("spec", value)
   if (query.stock === "1") params.set("stock", "1")
   if (query.sale === "1") params.set("sale", "1")
+  if (query.page && query.page !== "1") params.set("page", query.page)
   const text = params.toString()
   return text ? `${pathname}?${text}` : pathname
 }

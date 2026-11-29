@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -11,7 +12,12 @@ import { productFacts } from "@/lib/product-facts"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 
 export function CompareView() {
-  const { ready, compare, toggleCompare, clearCompare, add } = useCommerce()
+  const router = useRouter()
+  const { ready, compare, lines, toggleCompare, clearCompare, add } = useCommerce()
+  function buy(handle: string) {
+    if (!lines.some((line) => line.handle === handle)) add(handle, 1)
+    router.push("/cart")
+  }
   const products = compare.flatMap((handle) => {
     const product = findProduct(handle)
     return product ? [product] : []
@@ -70,16 +76,29 @@ export function CompareView() {
             ))}
           </tr>
           <tr className="border-t">
-            <th className="p-3 text-left font-medium text-muted-foreground">Giỏ hàng</th>
+            <th className="p-3 text-left font-medium text-muted-foreground">Tình trạng</th>
+            {products.map((product) => (
+              <td key={product.handle} className={`p-3 font-medium ${product.price == null ? "text-muted-foreground" : "text-primary"}`}>
+                {product.price == null ? "Tạm hết hàng" : "Còn hàng"}
+              </td>
+            ))}
+          </tr>
+          <tr className="border-t">
+            <th className="p-3 text-left font-medium text-muted-foreground">Mua</th>
             {products.map((product) => (
               <td key={product.handle} className="p-3">
                 {product.price == null ? (
-                  "—"
+                  <Button type="button" size="sm" className="w-full" disabled>
+                    Tạm hết hàng
+                  </Button>
                 ) : (
-                  <Button type="button" size="sm" onClick={() => add(product.handle, 1)}>
-                    Thêm vào giỏ
+                  <Button type="button" size="sm" className="w-full" onClick={() => buy(product.handle)}>
+                    Mua ngay
                   </Button>
                 )}
+                <Link href={`/products/${product.handle}`} className="mt-2 block text-center text-sm text-primary hover:underline">
+                  Xem chi tiết
+                </Link>
               </td>
             ))}
           </tr>

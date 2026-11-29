@@ -1,28 +1,43 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Trash2 } from "lucide-react"
+import { ShoppingBag, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { sampleProducts } from "@/data/catalog"
 import { findProduct } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
+import { productFacts } from "@/lib/product-facts"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
 import { ProductGrid } from "@/modules/yn/product-card"
 import { QtyStepper } from "@/modules/yn/qty-stepper"
 
 export function CartView() {
-  const { ready, lines, setQty, remove } = useCommerce()
+  const { ready, lines, setQty, setSelected, setAllSelected, remove } = useCommerce()
   const items = lines.flatMap((line) => {
     const product = findProduct(line.handle)
     return product && product.price != null ? [{ line, product, price: product.price }] : []
   })
-  const total = items.reduce((sum, item) => sum + item.price * item.line.qty, 0)
+  const chosen = items.filter((item) => item.line.selected)
+  const listPrice = chosen.reduce(
+    (sum, item) => sum + (item.product.compareAt && item.product.compareAt > item.price ? item.product.compareAt : item.price) * item.line.qty,
+    0,
+  )
+  const payable = chosen.reduce((sum, item) => sum + item.price * item.line.qty, 0)
+  const discount = listPrice - payable
+  const allSelected = items.length > 0 && items.every((item) => item.line.selected)
+  const someSelected = items.some((item) => item.line.selected)
+  const selectAll = useRef<HTMLInputElement>(null)
   const suggestions = sampleProducts
     .filter((product) => product.price != null && !lines.some((line) => line.handle === product.handle))
     .slice(0, 4)
+
+  useEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = someSelected && !allSelected
+  }, [someSelected, allSelected])
 
   if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở giỏ hàng...</p>
 
@@ -33,48 +48,128 @@ export function CartView() {
         <div className="mt-6 rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
           <p className="text-lg font-medium">Giỏ hàng của bạn đang trống</p>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Thêm linh kiện hoặc PC từ danh mục. Giỏ được giữ trên trình duyệt này.
+            Thêm linh kiện hoặc PC từ danh mục. Số lượng chỉnh trong giỏ, và giỏ được giữ trên trình duyệt này.
           </p>
           <Button className="mt-4" nativeButton={false} render={<Link href="/" />}>
             Tiếp tục xem hàng
           </Button>
         </div>
       ) : (
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <ul className="space-y-3">
-            {items.map(({ line, product, price }) => (
-              <li key={line.handle} className="flex gap-3 rounded-2xl border bg-card p-3 shadow-sm">
-                <Link href={`/products/${product.handle}`} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#efeae3]">
-                  <Image src={product.image} alt="" fill sizes="80px" className="object-cover" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <Link href={`/products/${product.handle}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
-                    {product.name}
-                  </Link>
-                  <p className="mt-1 text-sm font-semibold text-primary">{formatVnd(price)}</p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <QtyStepper qty={line.qty} onChange={(qty) => setQty(line.handle, qty)} />
-                    <button type="button" className="text-muted-foreground hover:text-primary" aria-label={`Xóa ${product.name}`} onClick={() => remove(line.handle)}>
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
-                </div>
-                <p className="hidden text-sm font-semibold sm:block">{formatVnd(price * line.qty)}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <div className="flex items-center gap-2 border-b px-4 py-3">
+              <span className="grid size-8 place-items-center rounded-lg border text-primary">
+                <ShoppingBag className="size-4" />
+              </span>
+              <h2 className="font-semibold">Giỏ hàng</h2>
+            </div>
+            <label className="flex items-center gap-3 border-b px-4 py-3 text-sm sm:hidden">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={allSelected}
+                onChange={() => setAllSelected(!allSelected)}
+              />
+              Tất cả sản phẩm ({items.length})
+            </label>
+            <div className="hidden items-center gap-3 border-b px-4 py-3 text-sm text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_9.5rem]">
+              <label className="flex items-center gap-3">
+                <input
+                  ref={selectAll}
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={allSelected}
+                  onChange={() => setAllSelected(!allSelected)}
+                />
+                Tất cả sản phẩm ({items.length})
+              </label>
+              <span className="text-right">Đơn giá</span>
+              <span className="text-center">Số lượng</span>
+            </div>
+            <ul>
+              {items.map(({ line, product, price }) => {
+                const facts = productFacts(product)
+                return (
+                  <li
+                    key={line.handle}
+                    className="grid gap-3 border-b px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_7.5rem_9.5rem] sm:items-center"
+                  >
+                    <div className="flex min-w-0 gap-3">
+                      <input
+                        type="checkbox"
+                        className="mt-6 size-4 shrink-0 accent-primary sm:mt-0"
+                        checked={line.selected}
+                        aria-label={`Chọn ${product.name}`}
+                        onChange={() => setSelected(line.handle, !line.selected)}
+                      />
+                      <Link href={`/products/${product.handle}`} className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#efeae3] sm:size-20">
+                        <Image src={product.image} alt="" fill sizes="80px" className="object-cover" />
+                      </Link>
+                      <div className="min-w-0">
+                        <Link href={`/products/${product.handle}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
+                          {product.name}
+                        </Link>
+                        <p className="mt-1 text-xs text-muted-foreground">Bảo hành {facts.warranty}</p>
+                        <button
+                          type="button"
+                          className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+                          onClick={() => remove(line.handle)}
+                        >
+                          <Trash2 className="size-3.5" />
+                          Xóa
+                        </button>
+                      </div>
+                    </div>
+                    <div className="text-right sm:pr-1">
+                      <p className="text-sm font-semibold text-primary">{formatVnd(price)}</p>
+                      {product.compareAt && product.compareAt > price ? (
+                        <p className="text-xs text-muted-foreground line-through">{formatVnd(product.compareAt)}</p>
+                      ) : null}
+                    </div>
+                    <div className="flex justify-end sm:justify-center">
+                      <QtyStepper qty={line.qty} onChange={(qty) => setQty(line.handle, qty)} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
           <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-24">
-            <p className="text-sm text-muted-foreground">Tạm tính</p>
-            <p className="mt-1 text-2xl font-semibold text-primary">{formatVnd(total)}</p>
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">
-              Chưa gồm phí giao. Nhân viên gọi xác nhận trước khi chuyển hàng.
+            <h2 className="font-semibold">Chi tiết thanh toán</h2>
+            <dl className="mt-4 space-y-2.5 text-sm">
+              <Row label="Tổng giá sản phẩm" value={formatVnd(listPrice)} />
+              <Row label="Giảm giá sản phẩm" value={discount > 0 ? `-${formatVnd(discount)}` : formatVnd(0)} accent={discount > 0} />
+              <Row label="Tạm tính sau giảm" value={formatVnd(payable)} />
+              <Row label="Phí vận chuyển" value={formatVnd(0)} />
+              <Row label="Voucher" value={formatVnd(0)} />
+              <div className="flex items-baseline justify-between gap-3 border-t pt-3">
+                <dt className="font-medium">Tổng tiền thanh toán</dt>
+                <dd className="text-lg font-semibold text-primary">{formatVnd(payable)}</dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+              Đã chọn {chosen.length} / {items.length} sản phẩm. Phí giao xác nhận khi cửa hàng gọi.
             </p>
-            <Button className="mt-4 w-full" nativeButton={false} render={<Link href="/checkout" />}>
-              Thanh toán
-            </Button>
-            <Button className="mt-2 w-full" variant="outline" nativeButton={false} render={<Link href="/" />}>
-              Tiếp tục xem hàng
-            </Button>
+            {payable === 0 ? (
+              <Button type="button" className="mt-4 w-full" disabled>
+                Tiếp theo
+              </Button>
+            ) : (
+              <Button className="mt-4 w-full" nativeButton={false} render={<Link href="/checkout" />}>
+                Tiếp theo
+              </Button>
+            )}
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+              Nhấn «Tiếp theo» là đồng ý với{" "}
+              <Link href="/pages/chinh-sach-thanh-toan" className="text-primary hover:underline">
+                chính sách thanh toán
+              </Link>{" "}
+              và{" "}
+              <Link href="/pages/chinh-sach-van-chuyen" className="text-primary hover:underline">
+                vận chuyển
+              </Link>
+              .
+            </p>
           </aside>
         </div>
       )}
@@ -85,5 +180,14 @@ export function CartView() {
         </div>
       </section>
     </>
+  )
+}
+
+function Row({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={accent ? "font-medium text-primary" : "font-medium"}>{value}</dd>
+    </div>
   )
 }

@@ -10,6 +10,8 @@ import { productFacts } from "@/lib/product-facts"
 import { BuyBox } from "@/modules/yn/buy-box"
 import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
+import { ProductStory } from "@/modules/yn/product-story"
+import { RecentlyViewed } from "@/modules/yn/recently-viewed"
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -32,6 +34,7 @@ export default async function ProductPage({ params }: Props) {
       ? Math.round((1 - product.price / product.compareAt) * 100)
       : null
   const related = relatedProducts(product.handle, product.category)
+  const images = galleryFor(product)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -46,7 +49,7 @@ export default async function ProductPage({ params }: Props) {
       </p>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <ProductGallery images={galleryFor(product)} alt={product.name} />
+        <ProductGallery images={images} alt={product.name} />
 
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{product.name}</h1>
@@ -105,6 +108,8 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
+      <ProductStory product={product} facts={facts} image={images[1] ?? images[0]} />
+
       <section className="mt-12">
         <h2 className="text-xl font-semibold tracking-tight">Thông số kỹ thuật</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{facts.summary}</p>
@@ -129,6 +134,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </section>
       ) : null}
+
+      <RecentlyViewed current={product.handle} />
     </div>
   )
 }

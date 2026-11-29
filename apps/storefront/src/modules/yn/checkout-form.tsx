@@ -21,6 +21,7 @@ export function CheckoutForm() {
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
   const items = lines.flatMap((line) => {
+    if (!line.selected) return []
     const product = findProduct(line.handle)
     return product && product.price != null ? [{ ...line, name: product.name, price: product.price, image: product.image }] : []
   })
@@ -32,7 +33,9 @@ export function CheckoutForm() {
       <>
         <CheckoutSteps current={1} />
         <div className="mt-6 rounded-3xl border bg-card p-6">
-          <p className="font-medium">Chưa có sản phẩm để thanh toán</p>
+          <p className="font-medium">
+            {lines.length > 0 ? "Chưa chọn sản phẩm để thanh toán" : "Chưa có sản phẩm để thanh toán"}
+          </p>
           <Button className="mt-4" nativeButton={false} render={<Link href="/cart" />}>
             Về giỏ hàng
           </Button>

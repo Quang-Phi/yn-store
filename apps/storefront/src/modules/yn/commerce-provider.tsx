@@ -6,7 +6,7 @@ import { findProduct } from "@/lib/catalog"
 import { buildSlots } from "@/lib/build"
 import { productFamilyOf } from "@/lib/product-attrs"
 
-export type CartLine = { handle: string; qty: number }
+export type CartLine = { handle: string; qty: number; selected: boolean }
 
 export type OrderLine = {
   handle: string
@@ -40,6 +40,8 @@ type CommerceValue = {
   count: number
   add: (handle: string, qty?: number) => void
   setQty: (handle: string, qty: number) => void
+  setSelected: (handle: string, selected: boolean) => void
+  setAllSelected: (selected: boolean) => void
   remove: (handle: string) => void
   compare: string[]
   notice: string
@@ -83,6 +85,12 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         if (!canBuy(handle)) return
         cartStore.set(updateLine(cartStore.get(), handle, () => Math.min(99, qty)))
       },
+      setSelected: (handle, selected) => {
+        cartStore.set(cartStore.get().map((line) => (line.handle === handle ? { ...line, selected } : line)))
+      },
+      setAllSelected: (selected) => {
+        cartStore.set(cartStore.get().map((line) => ({ ...line, selected })))
+      },
       remove: (handle) => cartStore.set(cartStore.get().filter((line) => line.handle !== handle)),
       compare,
       notice,
@@ -114,7 +122,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       clearBuild: () => buildStore.set(emptyBuild()),
       orders,
       placeOrder: (input) => {
-        const snapshot = cartStore.get().flatMap((line) => {
+        const all = cartStore.get()
+        const snapshot = all.flatMap((line) => {
+          if (!line.selected) return []
           const product = findProduct(line.handle)
           if (!product || product.price == null) return []
           return [{ handle: product.handle, name: product.name, price: product.price, qty: line.qty, image: product.image }]
@@ -129,7 +139,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
           total: snapshot.reduce((sum, line) => sum + line.price * line.qty, 0),
         }
         orderStore.set([order, ...orderStore.get()].slice(0, 30))
-        cartStore.set([])
+        cartStore.set(all.filter((line) => !line.selected))
         return order
       },
       findOrder: (code, phone) =>
@@ -163,7 +173,7 @@ function updateLine(lines: CartLine[], handle: string, nextQty: (current: number
   const found = lines.find((line) => line.handle === handle)
   const qty = nextQty(found?.qty ?? null)
   if (qty <= 0) return lines.filter((line) => line.handle !== handle)
-  if (!found) return [...lines, { handle, qty }]
+  if (!found) return [...lines, { handle, qty, selected: true }]
   return lines.map((line) => (line.handle === handle ? { ...line, qty } : line))
 }
 
@@ -179,7 +189,8 @@ function sanitizeLine(value: unknown): CartLine[] {
   const qty = (value as { qty?: unknown }).qty
   if (typeof handle !== "string" || !canBuy(handle)) return []
   const count = typeof qty === "number" && qty > 0 ? Math.min(99, Math.floor(qty)) : 1
-  return [{ handle, qty: count }]
+  const selected = (value as { selected?: unknown }).selected === false ? false : true
+  return [{ handle, qty: count, selected }]
 }
 
 function sanitizeBuild(value: unknown) {

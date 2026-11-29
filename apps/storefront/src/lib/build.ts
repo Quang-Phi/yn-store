@@ -173,3 +173,130 @@ export function partNote(slotId: string, product: SampleProduct, chosen: Map<str
   }
   return null
 }
+
+export type BuildCheck = { label: string; detail: string; tone: "ok" | "wait" | "bad" }
+
+export function buildChecks(parts: ChosenPart[]): BuildCheck[] {
+  const review = reviewBuild(parts)
+  const byId = new Map(parts.map((part) => [part.slot.id, part.product]))
+  const cpu = byId.get("cpu") ?? null
+  const board = byId.get("main") ?? null
+  const ram = byId.get("ram") ?? null
+  const vga = byId.get("vga") ?? null
+  const psu = byId.get("psu") ?? null
+  const pcCase = byId.get("case") ?? null
+  const cool = byId.get("cool") ?? null
+  const checks: BuildCheck[] = [
+    {
+      label: "Linh kiện bắt buộc",
+      detail: review.missing.length > 0 ? `Thiếu: ${review.missing.join(", ")}.` : "Đã chọn đủ món bắt buộc.",
+      tone: review.missing.length > 0 ? "wait" : "ok",
+    },
+  ]
+
+  if (!cpu || !board) {
+    const missing = [!cpu ? "CPU" : null, !board ? "mainboard" : null].filter(Boolean).join(" và ")
+    checks.push({ label: "Socket CPU khớp main", detail: `Chưa chọn ${missing}.`, tone: "wait" })
+  } else {
+    const left = productAttrs(cpu).socket
+    const right = productAttrs(board).socket
+    const bad = Boolean(left && right && left !== right)
+    checks.push({
+      label: "Socket CPU khớp main",
+      detail: bad ? `CPU ${left} khác main ${right}.` : left && right ? `Cùng socket ${left}.` : "Mã hàng chưa ghi socket.",
+      tone: bad ? "bad" : "ok",
+    })
+  }
+
+  if (!ram || !board) {
+    checks.push({
+      label: "RAM khớp main",
+      detail: !ram && !board ? "Chưa chọn RAM và mainboard." : !ram ? "Chưa chọn RAM." : "Chưa chọn mainboard.",
+      tone: "wait",
+    })
+  } else {
+    const left = productAttrs(ram).ramType
+    const right = productAttrs(board).ramType
+    const bad = Boolean(left && right && left !== right)
+    checks.push({
+      label: "RAM khớp main",
+      detail: bad ? `RAM ${left} không gắn được main ${right}.` : left && right ? `Cùng ${left}.` : "Mã hàng chưa ghi loại RAM.",
+      tone: bad ? "bad" : "ok",
+    })
+  }
+
+  if (!psu) {
+    checks.push({
+      label: "Nguồn",
+      detail: review.recommended > 0 ? `Chưa chọn nguồn. Mức gợi ý từ ${review.recommended}W.` : "Chưa chọn nguồn.",
+      tone: "wait",
+    })
+  } else {
+    const watts = productAttrs(psu).watts ?? 0
+    const bad = review.recommended > 0 && watts < review.recommended
+    checks.push({
+      label: "Nguồn",
+      detail: bad ? `Nguồn ${watts}W thấp hơn mức gợi ý ${review.recommended}W.` : `Nguồn ${watts}W, mức gợi ý ${review.recommended}W.`,
+      tone: bad ? "bad" : "ok",
+    })
+  }
+
+  if (!pcCase || !board) {
+    checks.push({
+      label: "Case chứa được main",
+      detail: !pcCase && !board ? "Chưa chọn case và mainboard." : !pcCase ? "Chưa chọn case." : "Chưa chọn mainboard.",
+      tone: "wait",
+    })
+  } else {
+    const boardForm = productAttrs(board).form
+    const caseForm = productAttrs(pcCase).form
+    const bad = Boolean(boardForm && caseForm && (formRank[boardForm] ?? 0) > (formRank[caseForm] ?? 0))
+    checks.push({
+      label: "Case chứa được main",
+      detail: bad ? `Main ${boardForm} lớn hơn case ${caseForm}.` : boardForm && caseForm ? `Case ${caseForm} chứa được main ${boardForm}.` : "Mã hàng chưa ghi kích thước.",
+      tone: bad ? "bad" : "ok",
+    })
+  }
+
+  if (!cpu) {
+    checks.push({ label: "Nhân đồ họa", detail: "Chưa chọn CPU.", tone: "wait" })
+  } else if (productAttrs(cpu).noGraphics && !vga) {
+    checks.push({ label: "Nhân đồ họa", detail: "CPU không có nhân đồ họa. Cần thêm card màn hình.", tone: "bad" })
+  } else if (productAttrs(cpu).noGraphics) {
+    checks.push({ label: "Nhân đồ họa", detail: "Đã có card cho CPU không nhân đồ họa.", tone: "ok" })
+  } else {
+    checks.push({ label: "Nhân đồ họa", detail: vga ? "CPU có nhân đồ họa và đã thêm card." : "CPU có nhân đồ họa. Card là tuỳ chọn.", tone: "ok" })
+  }
+
+  if (cool && pcCase && /aio/i.test(cool.name)) {
+    const form = productAttrs(pcCase).form
+    const tight = (form === "ITX" && /240|360/.test(cool.chips.join(" "))) || (form === "mATX" && /360/.test(cool.chips.join(" ")))
+    checks.push({
+      label: "Tản và case",
+      detail: tight ? "Case đã chọn khó gắn tản nước này." : "Tản nước vừa với case đã chọn.",
+      tone: tight ? "bad" : "ok",
+    })
+  }
+
+  return checks
+}
+
+export function budgetShares(parts: ChosenPart[]) {
+  const rows = parts.flatMap((part) =>
+    part.product?.price != null ? [{ id: part.slot.id, name: part.slot.name, amount: part.product.price }] : [],
+  )
+  const total = rows.reduce((sum, row) => sum + row.amount, 0)
+  if (total === 0) return rows.map((row) => ({ ...row, pct: 0 }))
+  const raw = rows.map((row) => (row.amount / total) * 100)
+  const floors = raw.map((value) => Math.floor(value))
+  let left = 100 - floors.reduce((sum, value) => sum + value, 0)
+  const order = raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+  for (const item of order) {
+    if (left <= 0) break
+    floors[item.index] += 1
+    left -= 1
+  }
+  return rows.map((row, index) => ({ ...row, pct: floors[index] ?? 0 }))
+}
