@@ -107,7 +107,7 @@ export function CheckoutForm() {
             Đơn lưu trên trình duyệt này để tra cứu bằng mã và số điện thoại. Nhân viên gọi xác nhận trước khi giao.
           </p>
         </div>
-        <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-24">
+        <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-[var(--site-header)]">
           <h2 className="font-semibold">Đơn hàng</h2>
           <ul className="mt-3 space-y-3">
             {items.map((item) => (

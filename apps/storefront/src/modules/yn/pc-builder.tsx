@@ -119,7 +119,7 @@ export function PcBuilder() {
           ))}
         </ol>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
+        <aside className="space-y-4 lg:sticky lg:top-[var(--site-header)]">
           <div className="rounded-2xl border bg-card p-4 shadow-sm">
             <Button type="button" className="w-full" disabled={review.total === 0} onClick={() => addBuild(false)}>
               {added ? "Đã thêm vào giỏ" : "Thêm cấu hình vào giỏ"}

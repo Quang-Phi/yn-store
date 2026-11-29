@@ -61,7 +61,7 @@ export function ListingControls({
   return (
     <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
       <div className="hidden lg:block">
-        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
+        <div className="sticky top-[var(--site-header)] z-20 max-h-[calc(100dvh-var(--site-header)-0.75rem)] overflow-y-auto pr-1">
           <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
         </div>
       </div>

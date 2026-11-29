@@ -6,11 +6,13 @@ import { AccountActions } from "@/modules/yn/account-actions"
 import { CartButton } from "@/modules/yn/cart-button"
 import { MegaMenu } from "@/modules/yn/mega-menu"
 import { MobileNav } from "@/modules/yn/mobile-nav"
+import { HeaderOffset } from "@/modules/yn/header-offset"
 import { SearchBox } from "@/modules/yn/search-box"
 
 export function SiteHeader({ menu }: { menu: MenuNode[] }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      <HeaderOffset />
       <div className="hidden bg-primary text-primary-foreground lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm">
           <Link href="/pages/chinh-sach-bao-hanh-doi-tra" className="hover:underline">

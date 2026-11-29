@@ -134,7 +134,7 @@ export function CartView() {
               })}
             </ul>
           </section>
-          <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-24">
+          <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-[var(--site-header)]">
             <h2 className="font-semibold">Chi tiết thanh toán</h2>
             <dl className="mt-4 space-y-2.5 text-sm">
               <Row label="Tổng giá sản phẩm" value={formatVnd(listPrice)} />

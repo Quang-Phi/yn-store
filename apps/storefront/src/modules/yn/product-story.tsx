@@ -62,7 +62,7 @@ export function ProductStory({
       </nav>
       <div className={open ? "mt-4 space-y-6" : "relative mt-4 max-h-72 space-y-6 overflow-hidden"}>
         {sections.map((section) => (
-          <article key={section.id} id={section.id} className="scroll-mt-24">
+          <article key={section.id} id={section.id} className="scroll-mt-[var(--site-header)]">
             <h3 className="font-semibold">{section.title}</h3>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{section.body}</p>
           </article>
