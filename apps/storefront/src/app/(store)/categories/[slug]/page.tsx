@@ -2,12 +2,13 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { findDanhMuc } from "@/data/danh-muc"
-import { categoryName, productsInCategory } from "@/lib/catalog"
-import { ProductCard } from "@/modules/yn/product-card"
+import { categoryName, productsInCategory, sortProducts } from "@/lib/catalog"
+import { ProductGrid } from "@/modules/yn/product-card"
+import { SortSelect } from "@/modules/yn/sort-select"
 
 type Props = {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ nhom?: string }>
+  searchParams: Promise<{ nhom?: string; sort?: string }>
 }
 
 export const instant = false
@@ -21,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params
-  const { nhom } = await searchParams
+  const { nhom, sort = "featured" } = await searchParams
   const filter = nhom ? findDanhMuc(nhom) : undefined
   if (nhom && !filter) notFound()
   if (filter && filter.category !== slug) notFound()
@@ -35,19 +36,23 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   } else if (filter?.slug.includes("do-hoa")) {
     products = products.filter((product) => product.useCase === "creator")
   }
+  products = sortProducts(products, sort)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {products.length === 0
-          ? "Chưa có sản phẩm mẫu trong nhóm này. Danh sách đầy đủ sẽ lấy từ catalog Medusa."
-          : `${products.length} sản phẩm mẫu. Bộ lọc giá và thông số sẽ gắn khi có API.`}
-      </p>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.handle} product={product} />
-        ))}
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {products.length === 0
+              ? "Chưa có sản phẩm mẫu trong nhóm này. Danh sách đầy đủ sẽ lấy từ catalog Medusa."
+              : `${products.length} sản phẩm mẫu. Bộ lọc thông số sẽ gắn khi có API.`}
+          </p>
+        </div>
+        <SortSelect slug={slug} nhom={nhom} sort={sort} />
+      </div>
+      <div className="mt-6">
+        <ProductGrid products={products} />
       </div>
     </div>
   )

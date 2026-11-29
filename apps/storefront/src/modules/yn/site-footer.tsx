@@ -13,8 +13,8 @@ const policyLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t bg-foreground text-background">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+    <footer className="mt-auto border-t bg-zinc-950 text-zinc-100">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-3">
         <div className="space-y-2 text-sm">
           <p className="font-semibold">YN Store</p>
           <a className="block hover:underline" href="tel:0901437001">
@@ -35,13 +35,13 @@ export function SiteFooter() {
         <div className="space-y-2 text-sm">
           <p className="font-semibold">Chính sách</p>
           {policyLinks.map(([label, href]) => (
-            <Link key={href} href={href} className="block text-background/80 hover:underline">
+            <Link key={href} href={href} className="block text-zinc-300 hover:text-white hover:underline">
               {label}
             </Link>
           ))}
         </div>
-        <div className="space-y-2 text-sm text-background/80">
-          <p className="font-semibold text-background">Ghi chú bản dựng</p>
+        <div className="space-y-2 text-sm text-zinc-300">
+          <p className="font-semibold text-white">Ghi chú bản dựng</p>
           <p>
             Sản phẩm trên trang là dữ liệu mẫu để đi luồng giao diện. Giá, tồn và đơn hàng sẽ
             nối Medusa ở bước sau.

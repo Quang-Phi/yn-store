@@ -13,18 +13,20 @@ function SearchForm({ className }: { className?: string }) {
         name="search"
         placeholder="Tìm tên hoặc mã sản phẩm"
         aria-label="Tìm sản phẩm"
-        className="min-w-0 flex-1"
+        className="h-10 min-w-0 flex-1 rounded-full bg-card px-4"
       />
-      <Button type="submit">Tìm kiếm</Button>
+      <Button type="submit" className="h-10 rounded-full px-4">
+        Tìm kiếm
+      </Button>
     </form>
   )
 }
 
 export function SiteHeader() {
   return (
-    <header className="border-b bg-background">
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="hidden bg-primary text-primary-foreground lg:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm">
           <Link href="/pages/chinh-sach-bao-hanh-doi-tra" className="hover:underline">
             Chính sách bảo hành và đổi trả
           </Link>
@@ -36,11 +38,14 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-4 py-3">
+      <div className="mx-auto max-w-7xl px-4 py-3">
         <div className="flex items-center gap-3">
           <MobileNav />
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            YN Store
+          <Link href="/" className="flex items-center gap-2">
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+              YN
+            </span>
+            <span className="text-lg font-semibold tracking-tight">YN Store</span>
           </Link>
           <SearchForm className="ml-auto hidden min-w-0 flex-1 md:flex md:max-w-xl" />
           <div className="ml-auto flex items-center gap-2 md:ml-0">

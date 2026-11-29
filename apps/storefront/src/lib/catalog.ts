@@ -50,6 +50,27 @@ export function findProduct(handle: string) {
   return sampleProducts.find((product) => product.handle === handle)
 }
 
+export function relatedProducts(handle: string, category: string, limit = 4) {
+  return sampleProducts
+    .filter((product) => product.category === category && product.handle !== handle)
+    .slice(0, limit)
+}
+
+export function sortProducts<T extends { name: string; price: number | null }>(
+  products: T[],
+  sort: string,
+) {
+  const next = [...products]
+  if (sort === "price-asc") {
+    next.sort((a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER))
+  } else if (sort === "price-desc") {
+    next.sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
+  } else if (sort === "name") {
+    next.sort((a, b) => a.name.localeCompare(b.name, "vi"))
+  }
+  return next
+}
+
 export function searchProducts(query: string) {
   const needle = query.trim().toLowerCase()
   if (!needle) return []

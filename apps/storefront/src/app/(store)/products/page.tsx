@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { searchProducts } from "@/lib/catalog"
-import { ProductCard } from "@/modules/yn/product-card"
+import { ProductGrid } from "@/modules/yn/product-card"
 
 export const metadata: Metadata = { title: "Tìm sản phẩm" }
 
@@ -17,8 +17,8 @@ export default async function SearchPage({
   const products = query ? searchProducts(query) : []
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-semibold">
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <h1 className="text-2xl font-semibold tracking-tight">
         {query ? `Kết quả cho “${query}”` : "Tìm sản phẩm"}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -26,10 +26,8 @@ export default async function SearchPage({
           ? `${products.length} sản phẩm mẫu khớp tên.`
           : "Nhập tên linh kiện hoặc mã vào ô tìm trên đầu trang."}
       </p>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.handle} product={product} />
-        ))}
+      <div className="mt-6">
+        <ProductGrid products={products} />
       </div>
     </div>
   )

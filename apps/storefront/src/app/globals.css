@@ -49,23 +49,23 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.47 0.18 25);
+  --background: oklch(0.972 0.008 75);
+  --foreground: oklch(0.22 0.02 30);
+  --card: oklch(0.995 0.003 80);
+  --card-foreground: oklch(0.22 0.02 30);
+  --popover: oklch(0.995 0.003 80);
+  --popover-foreground: oklch(0.22 0.02 30);
+  --primary: oklch(0.5 0.19 27);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.95 0.01 75);
+  --secondary-foreground: oklch(0.25 0.02 30);
+  --muted: oklch(0.94 0.01 75);
+  --muted-foreground: oklch(0.48 0.02 40);
+  --accent: oklch(0.94 0.012 70);
+  --accent-foreground: oklch(0.25 0.02 30);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.89 0.012 70);
+  --input: oklch(0.89 0.012 70);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -115,6 +115,25 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+@keyframes ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.hero-ken {
+  animation: ken 16s ease-in-out alternate infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ken {
+    animation: none;
+  }
 }
 
 @layer base {

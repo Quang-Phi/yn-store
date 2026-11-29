@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Be_Vietnam_Pro } from "next/font/google"
 
 import "./globals.css"
 
-const sans = Inter({
+const sans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
 })
 

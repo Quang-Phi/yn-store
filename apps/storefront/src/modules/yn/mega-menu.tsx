@@ -5,14 +5,14 @@ import { mainMenu } from "@/data/menu"
 export function MegaMenu() {
   return (
     <nav className="relative hidden border-b lg:block">
-      <ul className="mx-auto flex max-w-6xl px-4">
+      <ul className="mx-auto flex max-w-7xl px-4">
         {mainMenu.map((item) => (
           <li key={item.label} className="group static">
             <span className="block cursor-default px-3 py-3 text-sm font-medium group-hover:text-primary">
               {item.label}
             </span>
-            <div className="invisible absolute inset-x-0 top-full z-40 border-b bg-background opacity-0 group-hover:visible group-hover:opacity-100">
-              <div className="mx-auto max-w-6xl px-6 py-5">
+            <div className="invisible absolute inset-x-0 top-full z-40 border-b bg-[#f6f3ee] opacity-0 shadow-2xl transition duration-150 group-hover:visible group-hover:opacity-100">
+              <div className="mx-auto max-w-7xl px-6 py-5">
                 <Link
                   href={item.href}
                   className="text-sm font-medium text-primary hover:underline"
