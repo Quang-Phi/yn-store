@@ -4,14 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { MessageCircle, Search, X } from "lucide-react"
+import { Search, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { sampleProducts, type SampleProduct } from "@/data/catalog"
 import { shop } from "@/data/shop"
 import { findProduct } from "@/lib/catalog"
-import { budgetShares, buildChecks, buildSlots, partNote, productsForSlot, reviewBuild, type BuildSlot } from "@/lib/build"
+import { budgetShares, buildChecks, buildSlots, partNote, productsForSlot, reviewBuild, type BuildCheck, type BuildSlot } from "@/lib/build"
 import {
   activeFilterCount,
   applyFilters,
@@ -24,8 +24,25 @@ import {
 import { formatVnd } from "@/lib/money"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 
-const shareColors = ["#b42318", "#c2410c", "#9a3412", "#b45309", "#7f1d1d", "#a16207", "#44403c", "#78716c", "#be123c", "#57534e"]
 const pickerSize = 6
+const groups = [
+  { title: "Lõi máy", hint: "CPU, main, RAM, card, ổ đĩa, nguồn, case và tản.", ids: ["cpu", "main", "ram", "vga", "ssd", "hdd", "psu", "case", "cool", "fan"] },
+  { title: "Chỗ ngồi", hint: "Màn hình, bàn phím và chuột, thêm khi cần.", ids: ["monitor", "kb", "mouse"] },
+]
+
+function issueOwner(label: string) {
+  if (label.startsWith("Socket")) return "main"
+  if (label.startsWith("RAM")) return "ram"
+  if (label === "Nguồn") return "psu"
+  if (label.startsWith("Case")) return "case"
+  if (label.startsWith("Nhân")) return "vga"
+  if (label.startsWith("Tản")) return "cool"
+  return null
+}
+
+function issuesOn(slotId: string, checks: BuildCheck[]) {
+  return checks.filter((check) => check.tone !== "ok" && issueOwner(check.label) === slotId)
+}
 
 export function PcBuilder() {
   const router = useRouter()
@@ -60,151 +77,159 @@ export function PcBuilder() {
 
   if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở cấu hình...</p>
 
+  const openIssues = checks.filter((check) => check.tone !== "ok")
   const status =
-    chosenCount === 0 ? "Chưa có cấu hình" : bad > 0 ? "Có lỗi tương thích" : review.missing.length > 0 ? "Chưa đủ linh kiện bắt buộc" : "Các món đã chọn khớp nhau"
+    chosenCount === 0
+      ? "Chưa có món nào trong cấu hình."
+      : bad > 0
+        ? "Có món chưa lắp vừa. Vẫn cho vào giỏ được, nên sửa trước khi chốt."
+        : review.missing.length > 0
+          ? "Còn thiếu món bắt buộc."
+          : "Các món đã chọn lắp vừa với nhau."
 
   return (
-    <div className="mt-6 space-y-6">
-      <div className="grid gap-3 lg:grid-cols-3">
-        <article className="rounded-2xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Tạm tính · {chosenCount} nhóm linh kiện</p>
-          <p className="mt-1 text-2xl font-semibold text-primary">{formatVnd(review.total)}</p>
-          {review.recommended > 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">Ước tính tiêu thụ khoảng {review.draw}W.</p>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">Chọn linh kiện để có tạm tính.</p>
-          )}
-        </article>
-        <article className="rounded-2xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Tương thích</p>
-          <p className={`mt-1 font-semibold ${bad > 0 ? "text-primary" : ""}`}>{status}</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {passed} mục đạt · {bad} lỗi
-          </p>
-        </article>
-        <article className="rounded-2xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Phân bổ ngân sách</p>
-          <ShareBar shares={shares} />
-          <p className="mt-2 text-sm text-muted-foreground">
-            {shares[0] ? `${shares[0].name} chiếm ${shares[0].pct}%` : "Chưa có linh kiện để chia."}
-          </p>
-        </article>
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <ol className="space-y-3">
-          {parts.map(({ slot: item, product }, index) => (
-            <li key={item.id} className="flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-sm">
-              <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#efeae3]">
-                <Image src={product?.image ?? item.image} alt="" fill sizes="64px" className="object-cover" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs text-muted-foreground">
-                  {index + 1}. {item.required ? "Bắt buộc" : "Tuỳ chọn"}
-                </p>
-                <p className="truncate font-medium">{product?.name ?? item.name}</p>
-                <p className="text-sm text-primary">{product?.price != null ? formatVnd(product.price) : "Chưa chọn"}</p>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <Button type="button" size="sm" variant={product ? "outline" : "default"} onClick={() => setOpenSlot(item.id)}>
-                  {product ? "Đổi" : "Chọn"}
-                </Button>
-                {product ? (
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setPart(item.id, null)}>
-                    Xóa
-                  </Button>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <aside className="space-y-4 lg:sticky lg:top-[var(--site-header)]">
-          <div className="rounded-2xl border bg-card p-4 shadow-sm">
-            <Button type="button" className="w-full" disabled={review.total === 0} onClick={() => addBuild(false)}>
-              {added ? "Đã thêm vào giỏ" : "Thêm cấu hình vào giỏ"}
-            </Button>
-            <Button type="button" variant="outline" className="mt-2 w-full" disabled={review.total === 0} onClick={() => addBuild(true)}>
-              Thêm và xem giỏ
-            </Button>
-            {bad > 0 ? <p className="mt-3 text-xs leading-5 text-muted-foreground">Cấu hình đang có lỗi tương thích. Vẫn thêm được vào giỏ.</p> : null}
-            <button type="button" className="mt-3 text-sm text-muted-foreground hover:text-primary" onClick={() => { clearBuild(); setSentFor("") }}>
-              Xóa cấu hình
-            </button>
-          </div>
-
-          <div className="rounded-2xl border bg-card p-4">
-            <h2 className="font-semibold">Kiểm tra cấu hình</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Hiện cả mục đạt, không chỉ báo lỗi.</p>
-            <ul className="mt-3 space-y-3">
-              {checks.map((check) => (
-                <li key={check.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 text-sm">
-                  <span className="text-muted-foreground">{check.label}</span>
-                  <span className={check.tone === "bad" ? "font-medium text-primary" : check.tone === "wait" ? "text-amber-800" : ""}>
-                    {check.detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border bg-card p-4">
-            <h2 className="font-semibold">Phân bổ ngân sách</h2>
-            <div className="mt-4">
-              <BudgetDonut shares={shares} />
-            </div>
-            {shares.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">Chưa có linh kiện để chia.</p>
-            ) : (
-              <ul className="mt-4 space-y-1.5 text-sm">
-                {shares.map((share, index) => (
-                  <li key={share.id} className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-sm" style={{ background: shareColors[index % shareColors.length] }} />
-                    <span className="min-w-0 flex-1 truncate">{share.name}</span>
-                    <span className="text-muted-foreground">{share.pct}%</span>
+    <div className="space-y-10">
+      <section className="overflow-hidden rounded-3xl border bg-card">
+        <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)]">
+          <div className="p-5 sm:p-7">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Xây dựng cấu hình PC</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+              {chosenCount === 0
+                ? "Chọn từng vị trí ở danh sách dưới. Socket, RAM, case và nguồn hiện ngay trên dòng bị lệch."
+                : `${chosenCount} món đã chọn${review.recommended > 0 ? `. Máy khoảng ${review.draw}W, nguồn nên từ ${review.recommended}W.` : "."}`}
+            </p>
+            <p className="mt-5 text-3xl font-semibold text-primary">{formatVnd(review.total)}</p>
+            <p className={`mt-2 max-w-xl text-sm leading-6 ${bad > 0 ? "text-primary" : "text-foreground"}`}>{status}</p>
+            {openIssues.length > 0 ? (
+              <ul className="mt-3 max-w-xl space-y-1 text-sm leading-6">
+                {openIssues.map((issue) => (
+                  <li key={issue.label} className={issue.tone === "bad" ? "text-primary" : "text-amber-900"}>
+                    {issue.detail}
                   </li>
                 ))}
               </ul>
-            )}
+            ) : chosenCount > 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">{passed} mục đã khớp.</p>
+            ) : null}
           </div>
-        </aside>
-      </div>
-
-      <section className="rounded-2xl border bg-card px-4 py-8 text-center">
-        <MessageCircle className="mx-auto size-8 text-primary" />
-        <h2 className="mt-3 text-lg font-semibold">Bạn cần tư vấn về cấu hình?</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Nhân viên xem lại socket, nguồn và ngân sách trước khi chốt.</p>
-        <Button type="button" variant="outline" className="mt-4" onClick={() => setConsult((open) => !open)}>
-          Liên hệ tư vấn viên
-        </Button>
-        {consult ? (
-          <div className="mx-auto mt-4 grid max-w-lg gap-2 text-sm sm:grid-cols-3">
-            <a className="rounded-xl bg-muted px-3 py-2 font-medium hover:text-primary" href={shop.zalo} target="_blank" rel="noreferrer">
-              Chat Zalo
-            </a>
-            <a className="rounded-xl bg-muted px-3 py-2 font-medium hover:text-primary" href={shop.messenger} target="_blank" rel="noreferrer">
-              Messenger
-            </a>
-            <a className="rounded-xl bg-muted px-3 py-2 font-medium hover:text-primary" href={shop.phoneTel}>
-              Gọi {shop.phoneDisplay}
-            </a>
+          <div className="flex flex-col gap-4 border-t bg-muted/60 p-5 sm:p-7 lg:border-t-0 lg:border-l">
+            <div className="space-y-2">
+              <Button type="button" className="w-full" disabled={review.total === 0} onClick={() => addBuild(false)}>
+                {added ? "Đã thêm vào giỏ" : "Thêm cấu hình vào giỏ"}
+              </Button>
+              <Button type="button" variant="outline" className="w-full" disabled={review.total === 0} onClick={() => addBuild(true)}>
+                Thêm và xem giỏ
+              </Button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm">
+                <button type="button" className="text-muted-foreground hover:text-primary" onClick={() => { clearBuild(); setSentFor("") }}>
+                  Xóa cấu hình
+                </button>
+                <button type="button" className="text-primary hover:underline" onClick={() => setConsult((open) => !open)}>
+                  Nhờ cửa hàng xem lại
+                </button>
+              </div>
+              {consult ? (
+                <div className="flex flex-wrap gap-2 pt-1 text-sm">
+                  <a className="rounded-full bg-background px-3 py-1.5 font-medium hover:text-primary" href={shop.zalo} target="_blank" rel="noreferrer">
+                    Zalo
+                  </a>
+                  <a className="rounded-full bg-background px-3 py-1.5 font-medium hover:text-primary" href={shop.messenger} target="_blank" rel="noreferrer">
+                    Messenger
+                  </a>
+                  <a className="rounded-full bg-background px-3 py-1.5 font-medium hover:text-primary" href={shop.phoneTel}>
+                    Gọi {shop.phoneDisplay}
+                  </a>
+                </div>
+              ) : null}
+            </div>
+            <div>
+              <p className="text-sm font-medium">Tiền đang nằm ở đâu</p>
+              {shares.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">Chưa có món nào để chia.</p>
+              ) : (
+                <ul className="mt-3 space-y-2.5">
+                  {shares.map((share) => (
+                    <li key={share.id}>
+                      <div className="flex items-baseline justify-between gap-3 text-sm">
+                        <span>{share.name}</span>
+                        <span className="text-muted-foreground">
+                          {formatVnd(share.amount)} · {share.pct}%
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-background">
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(share.pct, 2)}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-        ) : null}
+        </div>
       </section>
+
+      {groups.map((group) => (
+        <section key={group.title}>
+          <h2 className="text-lg font-semibold tracking-tight">{group.title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{group.hint}</p>
+          <ol className="mt-3 overflow-hidden rounded-2xl border bg-card">
+            {group.ids.map((id) => {
+              const part = parts.find((item) => item.slot.id === id)
+              if (!part) return null
+              const index = parts.findIndex((item) => item.slot.id === id)
+              const { slot: item, product } = part
+              const notes = issuesOn(item.id, checks)
+              return (
+                <li key={item.id} className="border-b last:border-b-0">
+                  <div className="flex items-center gap-3 px-4 py-3">
+                    <span className="w-5 shrink-0 text-sm text-muted-foreground">{index + 1}</span>
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#efeae3]">
+                      <Image src={product?.image ?? item.image} alt="" fill sizes="56px" className="object-cover" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs text-muted-foreground">{item.required ? "Bắt buộc" : "Tuỳ chọn"} · {item.name}</p>
+                      <p className="truncate font-medium">{product?.name ?? "Chưa chọn"}</p>
+                      <p className="text-sm text-primary">{product?.price != null ? formatVnd(product.price) : "—"}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button type="button" size="sm" variant={product ? "outline" : "default"} onClick={() => setOpenSlot(item.id)}>
+                        {product ? "Đổi" : "Chọn"}
+                      </Button>
+                      {product ? (
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setPart(item.id, null)}>
+                          Xóa
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {notes.map((note) => (
+                    <p
+                      key={note.label}
+                      className={`mx-4 mb-3 rounded-lg px-3 py-2 text-xs leading-5 ${note.tone === "bad" ? "bg-primary/10 text-primary" : "bg-amber-50 text-amber-950"}`}
+                    >
+                      {note.detail}
+                    </p>
+                  ))}
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
 
       {suggested.length > 0 ? (
         <section>
-          <h2 className="text-xl font-semibold tracking-tight">PC lắp sẵn</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <h2 className="text-lg font-semibold tracking-tight">Chưa muốn tự chọn</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Hai máy lắp sẵn để xem nếu dựng từng món chưa hợp.</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {suggested.map((product) => (
               <Link key={product.handle} href={`/products/${product.handle}`} className="flex gap-3 rounded-2xl border bg-card p-3 hover:border-primary/40">
-                <span className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[#efeae3]">
-                  <Image src={product.image} alt="" fill sizes="96px" className="object-cover" />
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-[#efeae3]">
+                  <Image src={product.image} alt="" fill sizes="64px" className="object-cover" />
                 </span>
                 <span className="min-w-0">
-                  <span className="line-clamp-2 font-medium">{product.name}</span>
-                  <span className="mt-2 block text-lg font-semibold text-primary">{formatVnd(product.price ?? 0)}</span>
-                  <span className="mt-1 block text-sm text-primary">Xem chi tiết</span>
+                  <span className="line-clamp-2 text-sm font-medium">{product.name}</span>
+                  <span className="mt-1 block text-sm font-semibold text-primary">{formatVnd(product.price ?? 0)}</span>
                 </span>
               </Link>
             ))}
@@ -224,36 +249,6 @@ export function PcBuilder() {
           }}
         />
       ) : null}
-    </div>
-  )
-}
-
-function ShareBar({ shares }: { shares: { id: string; pct: number }[] }) {
-  if (shares.length === 0) return <div className="mt-3 h-2 rounded-full bg-muted" />
-  return (
-    <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-muted">
-      {shares.map((share, index) => (
-        <div key={share.id} style={{ width: `${share.pct}%`, background: shareColors[index % shareColors.length] }} />
-      ))}
-    </div>
-  )
-}
-
-function BudgetDonut({ shares }: { shares: { id: string; pct: number }[] }) {
-  if (shares.length === 0) return <div className="mx-auto size-40 rounded-full border border-dashed" />
-  const stops = shares.reduce<{ cursor: number; stops: string[] }>(
-    (state, share, index) => {
-      const next = state.cursor + share.pct
-      return {
-        cursor: next,
-        stops: [...state.stops, `${shareColors[index % shareColors.length]} ${state.cursor}% ${next}%`],
-      }
-    },
-    { cursor: 0, stops: [] },
-  ).stops
-  return (
-    <div className="mx-auto grid size-40 place-items-center rounded-full" style={{ background: `conic-gradient(${stops.join(", ")})` }}>
-      <div className="size-24 rounded-full bg-card" />
     </div>
   )
 }
