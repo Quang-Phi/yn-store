@@ -88,11 +88,12 @@ export function PcBuilder() {
           : "Các món đã chọn lắp vừa với nhau."
 
   return (
-    <div className="space-y-10">
+    <>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+      <aside className="lg:sticky lg:top-[var(--site-header)] lg:max-h-[calc(100dvh-var(--site-header)-0.75rem)] lg:overflow-y-auto">
       <section className="overflow-hidden rounded-3xl border bg-card">
-        <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.8fr)]">
-          <div className="p-5 sm:p-7">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Xây dựng cấu hình PC</h1>
+          <div className="p-5">
+            <h1 className="text-2xl font-semibold tracking-tight">Xây dựng cấu hình PC</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               {chosenCount === 0
                 ? "Chọn từng vị trí ở danh sách dưới. Socket, RAM, case và nguồn hiện ngay trên dòng bị lệch."
@@ -112,7 +113,7 @@ export function PcBuilder() {
               <p className="mt-3 text-sm text-muted-foreground">{passed} mục đã khớp.</p>
             ) : null}
           </div>
-          <div className="flex flex-col gap-4 border-t bg-muted/60 p-5 sm:p-7 lg:border-t-0 lg:border-l">
+          <div className="flex flex-col gap-4 border-t bg-muted/60 p-5">
             <div className="space-y-2">
               <Button type="button" className="w-full" disabled={review.total === 0} onClick={() => addBuild(false)}>
                 {added ? "Đã thêm vào giỏ" : "Thêm cấu hình vào giỏ"}
@@ -165,8 +166,9 @@ export function PcBuilder() {
               )}
             </div>
           </div>
-        </div>
       </section>
+      </aside>
+      <div className="space-y-10">
 
       {groups.map((group) => (
         <section key={group.title}>
@@ -236,6 +238,8 @@ export function PcBuilder() {
           </div>
         </section>
       ) : null}
+      </div>
+    </div>
 
       {slot ? (
         <PartPicker
@@ -249,7 +253,7 @@ export function PcBuilder() {
           }}
         />
       ) : null}
-    </div>
+    </>
   )
 }
 
