@@ -1,14 +1,15 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ShieldCheck, Truck, Wrench } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { shop } from "@/data/shop"
+import { galleryFor } from "@/data/catalog"
 import { categoryName, findProduct, relatedProducts } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
 import { productFacts } from "@/lib/product-facts"
+import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
 
 type Props = { params: Promise<{ handle: string }> }
@@ -46,16 +47,7 @@ export default async function ProductPage({ params }: Props) {
       </p>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <div className="relative aspect-square overflow-hidden rounded-3xl border bg-[#efeae3] shadow-sm">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 55vw"
-            className="object-cover"
-          />
-        </div>
+        <ProductGallery images={galleryFor(product)} alt={product.name} />
 
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{product.name}</h1>

@@ -213,18 +213,22 @@ const imagePools: Record<string, string[]> = {
   speaker: [I.speaker, I.desk, I.pcB],
 }
 
+function imagePool(product: SampleProduct) {
+  if (product.useCase === "office") return [I.desk, I.setup, I.pcB, I.monitor]
+  if (product.useCase === "creator") return [I.pcA, I.pcC, I.rgb, I.setup]
+  if (product.useCase === "gaming") return [I.pcB, I.setup, I.case, I.pcA, I.rgb, I.pcC]
+  return imagePools[product.category] ?? []
+}
+
+export function galleryFor(product: SampleProduct) {
+  return [...new Set([product.image, ...imagePool(product)])].slice(0, 4)
+}
+
 function varyImages(products: SampleProduct[]) {
   const count: Record<string, number> = {}
   return products.map((product) => {
-    const pool =
-      product.useCase === "office"
-        ? [I.desk, I.setup, I.pcB, I.monitor]
-        : product.useCase === "creator"
-          ? [I.pcA, I.pcC, I.rgb]
-          : product.useCase === "gaming"
-            ? [I.pcB, I.setup, I.case, I.pcA, I.rgb, I.pcC]
-            : imagePools[product.category]
-    if (!pool) return product
+    const pool = imagePool(product)
+    if (pool.length === 0) return product
     const key = `${product.category}:${product.useCase ?? "all"}`
     const index = count[key] ?? 0
     count[key] = index + 1
