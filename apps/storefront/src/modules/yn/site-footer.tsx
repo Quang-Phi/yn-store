@@ -37,20 +37,6 @@ export function SiteFooter() {
           <a className="block text-zinc-300 hover:text-white hover:underline" href={shop.emailHref}>
             {shop.email}
           </a>
-        </div>
-        <LinkColumn title="Chính sách" links={policies} />
-        <LinkColumn title="Cửa hàng" links={about} />
-        <div className="space-y-3 text-sm">
-          <p className="font-semibold text-white">Vị trí cửa hàng</p>
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
-            <iframe
-              title="Bản đồ YN Store"
-              src={shop.mapEmbed}
-              className="h-44 w-full"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
           <a
             className="block text-zinc-300 hover:text-white hover:underline"
             href={shop.mapLink}
@@ -68,6 +54,20 @@ export function SiteFooter() {
             Đã thông báo Bộ Công Thương
           </a>
           <p className="text-xs leading-5 text-zinc-500">Giá trên web là dữ liệu mẫu.</p>
+        </div>
+        <LinkColumn title="Chính sách" links={policies} />
+        <LinkColumn title="Cửa hàng" links={about} />
+        <div className="space-y-3 text-sm">
+          <p className="font-semibold text-white">Vị trí cửa hàng</p>
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
+            <iframe
+              title="Bản đồ YN Store"
+              src={shop.mapEmbed}
+              className="h-44 w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </div>
       </div>
       <div className="border-t border-white/10 pb-16">
