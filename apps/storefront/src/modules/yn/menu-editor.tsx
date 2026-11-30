@@ -1,11 +1,15 @@
 "use client"
 
-import { useState, useTransition } from "react"
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react"
+import { useMemo, useState, useTransition } from "react"
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Plus, Trash2 } from "lucide-react"
 
 import type { MenuNode } from "@/data/menu"
+import { destinationLabel, menuDestinations, type MenuDestination } from "@/lib/menu-destinations"
 import { saveNavigation } from "@/lib/navigation-actions"
 import { Button } from "@/components/ui/button"
+
+const levelName = ["Cấp 1", "Cấp 2", "Cấp 3"]
+const childName = ["cột", "mục"]
 
 function updateNode(nodes: MenuNode[], id: string, patch: Partial<MenuNode>): MenuNode[] {
   return nodes.map((node) => {
@@ -52,23 +56,71 @@ function moveNode(nodes: MenuNode[], id: string, direction: -1 | 1): MenuNode[] 
   )
 }
 
+function groupsOf(items: MenuDestination[]) {
+  const order: string[] = []
+  const map = new Map<string, MenuDestination[]>()
+  for (const item of items) {
+    const bucket = map.get(item.group)
+    if (bucket) bucket.push(item)
+    else {
+      map.set(item.group, [item])
+      order.push(item.group)
+    }
+  }
+  return order.map((group) => ({ group, items: map.get(group) ?? [] }))
+}
+
 export function MenuEditor({ initial }: { initial: MenuNode[] }) {
   const [menu, setMenu] = useState(initial)
+  const [open, setOpen] = useState<Set<string>>(new Set())
   const [message, setMessage] = useState("")
   const [pending, startTransition] = useTransition()
+  const destinations = useMemo(() => menuDestinations(), [])
+  const groups = useMemo(() => groupsOf(destinations), [destinations])
+
+  function toggle(id: string) {
+    setOpen((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl border bg-card p-3">
+        <p className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Thanh menu khách đang thấy
+        </p>
+        <div className="mt-2 flex gap-1 overflow-x-auto">
+          {menu
+            .filter((node) => !node.hidden)
+            .map((node) => (
+              <button
+                key={node.id}
+                type="button"
+                className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted hover:text-primary"
+                onClick={() => {
+                  if (!node.id) return
+                  setOpen((current) => new Set(current).add(node.id as string))
+                  document.getElementById(`menu-${node.id}`)?.scrollIntoView({ block: "nearest" })
+                }}
+              >
+                {node.label}
+              </button>
+            ))}
+        </div>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-          Ba cấp giống menu đang chạy: nhóm, cột, và mục lá. Ẩn thì khách không thấy, đường dẫn
-          vẫn còn. Xóa thì mất khỏi menu. Lưu ghi trên máy dev; bản Medusa sau này giữ đúng các
-          thao tác này.
+          Bấm một mục cấp 1 để sửa cột và dòng bên trong. Ẩn thì khách không thấy mục đó. Lưu ghi
+          trên máy dev.
         </p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => setMenu((current) => addChild(current, null))}>
             <Plus />
-            Thêm nhóm
+            Thêm cấp 1
           </Button>
           <Button
             type="button"
@@ -91,9 +143,15 @@ export function MenuEditor({ initial }: { initial: MenuNode[] }) {
             key={node.id}
             node={node}
             depth={0}
+            open={open}
+            groups={groups}
+            onToggle={toggle}
             onChange={(id, patch) => setMenu((current) => updateNode(current, id, patch))}
             onRemove={(id) => setMenu((current) => removeNode(current, id))}
-            onAdd={(id) => setMenu((current) => addChild(current, id))}
+            onAdd={(id) => {
+              setMenu((current) => addChild(current, id))
+              setOpen((current) => new Set(current).add(id))
+            }}
             onMove={(id, direction) => setMenu((current) => moveNode(current, id, direction))}
           />
         ))}
@@ -105,6 +163,9 @@ export function MenuEditor({ initial }: { initial: MenuNode[] }) {
 function MenuRow({
   node,
   depth,
+  open,
+  groups,
+  onToggle,
   onChange,
   onRemove,
   onAdd,
@@ -112,32 +173,73 @@ function MenuRow({
 }: {
   node: MenuNode
   depth: number
+  open: Set<string>
+  groups: { group: string; items: MenuDestination[] }[]
+  onToggle: (id: string) => void
   onChange: (id: string, patch: Partial<MenuNode>) => void
   onRemove: (id: string) => void
   onAdd: (id: string) => void
   onMove: (id: string, direction: -1 | 1) => void
 }) {
   const id = node.id ?? node.label
+  const expanded = open.has(id)
+  const children = node.children ?? []
+  const known = groups.some((group) => group.items.some((item) => item.href === node.href))
 
   return (
-    <li className="space-y-2" style={{ marginLeft: depth * 16 }}>
+    <li id={depth === 0 ? `menu-${id}` : undefined} className="space-y-2">
       <div
         className={`flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2 ${
           node.hidden ? "opacity-60" : ""
         }`}
       >
+        {depth < 2 ? (
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-expanded={expanded}
+            aria-label={expanded ? "Thu cấp con" : "Mở cấp con"}
+            onClick={() => onToggle(id)}
+          >
+            {expanded ? <ChevronDown /> : <ChevronRight />}
+          </Button>
+        ) : (
+          <span className="size-8 shrink-0" />
+        )}
+        <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium">{levelName[depth]}</span>
         <input
           value={node.label}
-          aria-label="Tên mục"
+          aria-label={`Tên ${levelName[depth]}`}
           onChange={(event) => onChange(id, { label: event.target.value })}
-          className="h-8 min-w-36 flex-1 rounded-lg border bg-background px-2 text-sm"
+          className="h-8 min-w-40 flex-1 rounded-lg border bg-background px-2 text-sm font-medium"
         />
-        <input
+        {depth < 2 && children.length > 0 ? (
+          <span className="text-xs text-muted-foreground">
+            {children.length} {childName[depth]}
+          </span>
+        ) : null}
+        <label className="sr-only" htmlFor={`page-${id}`}>
+          Trang của {node.label}
+        </label>
+        <select
+          id={`page-${id}`}
+          aria-label={`Trang của ${node.label}`}
           value={node.href}
-          aria-label="Đường dẫn"
           onChange={(event) => onChange(id, { href: event.target.value })}
-          className="h-8 min-w-48 flex-[2] rounded-lg border bg-background px-2 text-sm"
-        />
+          className="h-8 w-44 rounded-lg border bg-background px-2 text-sm text-muted-foreground"
+        >
+          {known ? null : <option value={node.href}>{destinationLabel(node.href)}</option>}
+          {groups.map((group) => (
+            <optgroup key={group.group} label={group.group}>
+              {group.items.map((item) => (
+                <option key={item.href} value={item.href}>
+                  {item.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
         <Button
           type="button"
           size="icon"
@@ -154,7 +256,7 @@ function MenuRow({
           <ArrowDown />
         </Button>
         {depth < 2 ? (
-          <Button type="button" size="icon" variant="outline" aria-label="Thêm mục con" onClick={() => onAdd(id)}>
+          <Button type="button" size="icon" variant="outline" aria-label={`Thêm ${childName[depth]}`} onClick={() => onAdd(id)}>
             <Plus />
           </Button>
         ) : null}
@@ -162,19 +264,25 @@ function MenuRow({
           <Trash2 />
         </Button>
       </div>
-      {node.children && node.children.length > 0 ? (
-        <ul className="space-y-2">
-          {node.children.map((child) => (
+      {expanded && depth < 2 ? (
+        <ul className="ml-4 space-y-2 border-l pl-3">
+          {children.map((child) => (
             <MenuRow
               key={child.id}
               node={child}
               depth={depth + 1}
+              open={open}
+              groups={groups}
+              onToggle={onToggle}
               onChange={onChange}
               onRemove={onRemove}
               onAdd={onAdd}
               onMove={onMove}
             />
           ))}
+          {children.length === 0 ? (
+            <li className="px-2 text-sm text-muted-foreground">Chưa có {childName[depth]}.</li>
+          ) : null}
         </ul>
       ) : null}
     </li>
