@@ -104,7 +104,7 @@ export function PcBuilder() {
             {openIssues.length > 0 ? (
               <ul className="mt-3 max-w-xl space-y-1 text-sm leading-6">
                 {openIssues.map((issue) => (
-                  <li key={issue.label} className={issue.tone === "bad" ? "text-primary" : "text-amber-900"}>
+                  <li key={issue.label} className={issue.tone === "bad" ? "text-primary" : "text-amber-800 dark:text-amber-200"}>
                     {issue.detail}
                   </li>
                 ))}
@@ -207,7 +207,7 @@ export function PcBuilder() {
                   {notes.map((note) => (
                     <p
                       key={note.label}
-                      className={`mx-4 mb-3 rounded-lg px-3 py-2 text-xs leading-5 ${note.tone === "bad" ? "bg-primary/10 text-primary" : "bg-amber-50 text-amber-950"}`}
+                      className={`mx-4 mb-3 rounded-lg px-3 py-2 text-xs leading-5 ${note.tone === "bad" ? "bg-primary/10 text-primary" : "bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"}`}
                     >
                       {note.detail}
                     </p>

@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               aria-label="Đóng hộp tài khoản"
-              className="absolute top-3 right-3 z-30 grid size-9 place-items-center rounded-full bg-white/90 text-foreground shadow-sm"
+              className="absolute top-3 right-3 z-30 grid size-9 place-items-center rounded-full bg-white/90 text-zinc-950 shadow-sm"
               onClick={() => setOpen(false)}
             >
               <X className="size-4" />

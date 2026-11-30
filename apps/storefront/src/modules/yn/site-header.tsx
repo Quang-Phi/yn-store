@@ -4,6 +4,7 @@ import type { MenuNode } from "@/data/menu"
 import { shop } from "@/data/shop"
 import { AccountActions } from "@/modules/yn/account-actions"
 import { CartButton } from "@/modules/yn/cart-button"
+import { ThemeToggle } from "@/modules/yn/theme-toggle"
 import { MegaMenu } from "@/modules/yn/mega-menu"
 import { MobileNav } from "@/modules/yn/mobile-nav"
 import { HeaderOffset } from "@/modules/yn/header-offset"
@@ -40,6 +41,7 @@ export function SiteHeader({ menu }: { menu: MenuNode[] }) {
           </Link>
           <SearchBox className="ml-auto hidden min-w-0 flex-1 md:flex md:max-w-xl" />
           <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <ThemeToggle />
             <CartButton />
             <AccountActions className="hidden items-center gap-2 sm:flex" />
           </div>

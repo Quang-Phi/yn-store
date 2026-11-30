@@ -105,7 +105,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               type="button"
               aria-label="Ảnh trước"
               onClick={() => go(index - 1, -1)}
-              className="absolute top-1/2 left-3 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-md ring-1 ring-black/10 transition hover:bg-white"
+              className="absolute top-1/2 left-3 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-zinc-950 shadow-md ring-1 ring-black/10 transition hover:bg-white"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -113,7 +113,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               type="button"
               aria-label="Ảnh sau"
               onClick={() => go(index + 1, 1)}
-              className="absolute top-1/2 right-3 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-md ring-1 ring-black/10 transition hover:bg-white"
+              className="absolute top-1/2 right-3 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-zinc-950 shadow-md ring-1 ring-black/10 transition hover:bg-white"
             >
               <ChevronRight className="size-5" />
             </button>

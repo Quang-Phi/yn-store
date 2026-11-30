@@ -1,6 +1,9 @@
+import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { Be_Vietnam_Pro } from "next/font/google"
 
+import { brandVariables, themeBootScript } from "@/lib/theme"
+import { getTheme } from "@/lib/theme-store"
 import "./globals.css"
 
 const sans = Be_Vietnam_Pro({
@@ -17,13 +20,21 @@ export const metadata: Metadata = {
   description: "Linh kiện máy tính, PC gaming, PC đồ họa và phụ kiện.",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const theme = await getTheme()
+
   return (
     <html
       lang="vi"
-      className={`${sans.variable} h-full antialiased`}
-      style={{ colorScheme: "only light" }}
+      data-theme-mode={theme.mode}
+      data-brand={theme.primary}
+      suppressHydrationWarning
+      className={`${sans.variable} h-full antialiased${theme.mode === "dark" ? " dark" : ""}`}
+      style={brandVariables(theme.primary) as CSSProperties}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   )
