@@ -36,7 +36,7 @@ export function Hero() {
         />
       ))}
       <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
-      <div className="relative flex min-h-[420px] flex-col justify-end gap-4 p-6 sm:p-10 md:min-h-[480px] md:max-w-xl">
+      <div className="relative z-10 flex min-h-[420px] flex-col justify-end gap-4 p-6 sm:p-10 md:min-h-[480px] md:max-w-xl">
         <p className="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">
           {slide.kicker}
         </p>
@@ -57,18 +57,23 @@ export function Hero() {
             Cách đặt hàng
           </Button>
         </div>
-        <div className="flex gap-2 pt-2">
-          {heroSlides.map((item, itemIndex) => (
-            <button
-              key={item.kicker}
-              type="button"
-              aria-label={item.kicker}
-              onClick={() => setIndex(itemIndex)}
-              className={`h-1.5 rounded-full transition-all ${
-                itemIndex === index ? "w-8 bg-white" : "w-3 bg-white/45"
-              }`}
-            />
-          ))}
+        <div className="flex items-center gap-2.5 pt-1">
+          {heroSlides.map((item, itemIndex) => {
+            const active = itemIndex === index
+            return (
+              <button
+                key={item.kicker}
+                type="button"
+                aria-label={item.kicker}
+                aria-current={active ? "true" : undefined}
+                onClick={() => setIndex(itemIndex)}
+                style={{ width: active ? 36 : 10, height: 10 }}
+                className={`rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.45)] transition-all ${
+                  active ? "bg-white" : "bg-white/80 hover:bg-white"
+                }`}
+              />
+            )
+          })}
         </div>
       </div>
     </section>
