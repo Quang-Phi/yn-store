@@ -49,6 +49,7 @@
 }
 
 :root {
+  color-scheme: only light;
   --site-header: 11rem;
   --background: oklch(0.972 0.008 75);
   --foreground: oklch(0.22 0.02 30);

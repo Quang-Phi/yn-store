@@ -67,10 +67,14 @@ export function Hero() {
                 aria-label={item.kicker}
                 aria-current={active ? "true" : undefined}
                 onClick={() => setIndex(itemIndex)}
-                style={{ width: active ? 36 : 10, height: 10 }}
-                className={`rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.45)] transition-all ${
-                  active ? "bg-white" : "bg-white/80 hover:bg-white"
-                }`}
+                style={{
+                  width: active ? 36 : 10,
+                  height: 10,
+                  backgroundColor: active ? "#ffffff" : "rgba(255,255,255,0.82)",
+                  colorScheme: "only light",
+                  forcedColorAdjust: "none",
+                }}
+                className="appearance-none rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.55)]"
               />
             )
           })}
