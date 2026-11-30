@@ -332,4 +332,19 @@
   html {
     @apply font-sans;
   }
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label:has(input, select),
+  input:where([type="button"], [type="reset"], [type="submit"], [type="checkbox"], [type="radio"]):not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    @apply cursor-pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    @apply cursor-not-allowed;
+  }
 }

@@ -8,7 +8,7 @@ export function MegaMenu({ menu }: { menu: MenuNode[] }) {
       <ul className="mx-auto flex max-w-7xl px-4">
         {menu.map((item) => (
           <li key={item.id ?? item.label} className="group static">
-            <span className="block cursor-default px-3 py-3 text-sm font-medium group-hover:text-primary">
+            <span className="block cursor-pointer px-3 py-3 text-sm font-medium group-hover:text-primary">
               {item.label}
             </span>
             <div className="invisible absolute inset-x-0 top-full z-40 border-b bg-background opacity-0 shadow-2xl transition duration-150 group-hover:visible group-hover:opacity-100">
