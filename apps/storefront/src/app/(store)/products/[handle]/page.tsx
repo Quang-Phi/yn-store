@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { handle } = await params
   const product = findProduct(handle)
-  if (!product) notFound()
+  if (!product || product.hidden) notFound()
   const facts = productFacts(product)
   const contact = product.price == null
   const discount =

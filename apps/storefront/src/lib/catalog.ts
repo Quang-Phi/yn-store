@@ -1,4 +1,4 @@
-import { sampleProducts, type SampleProduct } from "@/data/catalog"
+import { catalogProducts, sampleProducts, type SampleProduct } from "@/data/catalog"
 import { mainMenu, type MenuNode } from "@/data/menu"
 
 export function findMenuNode(
@@ -47,7 +47,7 @@ export function productsInCategory(slug: string): SampleProduct[] {
 }
 
 export function findProduct(handle: string) {
-  return sampleProducts.find((product) => product.handle === handle)
+  return catalogProducts.find((product) => product.handle === handle)
 }
 
 export function relatedProducts(handle: string, category: string, limit = 4) {

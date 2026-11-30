@@ -6,6 +6,7 @@ import { GitCompare, Headset } from "lucide-react"
 
 import type { SampleProduct } from "@/data/catalog"
 import { shop } from "@/data/shop"
+import { canPurchase } from "@/lib/stock"
 import { Button } from "@/components/ui/button"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 
@@ -26,6 +27,10 @@ export function BuyBox({ product }: { product: SampleProduct }) {
         <p className="rounded-2xl bg-muted px-4 py-3 text-sm">
           Sản phẩm chưa có giá niêm yết. Gọi {shop.phoneDisplay} để hỏi hàng.
         </p>
+      ) : !canPurchase(product) ? (
+        <Button type="button" disabled>
+          Tạm hết hàng
+        </Button>
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button

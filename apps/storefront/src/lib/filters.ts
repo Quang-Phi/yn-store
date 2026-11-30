@@ -175,7 +175,7 @@ export function buildFacets(products: SampleProduct[]): Facet[] {
 
 export function listingMeta(products: SampleProduct[]) {
   return {
-    stock: products.filter((product) => product.price != null).length,
+    stock: products.filter((product) => product.price != null && product.stock > 0).length,
     sale: products.filter((product) => product.compareAt && product.price && product.compareAt > product.price).length,
   }
 }
@@ -194,7 +194,7 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
 
   return products.filter((product) => {
     const attrs = productAttrs(product)
-    if (query.stock === "1" && product.price == null) return false
+    if (query.stock === "1" && (product.price == null || product.stock <= 0)) return false
     if (query.sale === "1" && !(product.compareAt && product.price && product.compareAt > product.price)) return false
     if (brands.length > 0 && !brands.includes(attrs.brand)) return false
     if (prices.length > 0) {

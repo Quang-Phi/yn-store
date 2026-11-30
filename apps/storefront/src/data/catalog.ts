@@ -1,3 +1,8 @@
+import opsFile from "./catalog-ops.json"
+
+import type { CatalogOpsFile, CreatedProduct } from "@/lib/catalog-ops"
+import { defaultStock } from "@/lib/stock"
+
 export type SampleProduct = {
   handle: string
   name: string
@@ -8,7 +13,13 @@ export type SampleProduct = {
   chips: string[]
   image: string
   badge?: string
+  stock: number
+  images?: string[]
+  hidden?: boolean
+  custom?: boolean
 }
+
+type SeedProduct = Omit<SampleProduct, "stock" | "images" | "hidden" | "custom">
 
 const I = {
   pcA: "/media/pc-a.jpg",
@@ -44,12 +55,11 @@ function row(
   chips: string[],
   image: string,
   extra?: { compareAt?: number; badge?: string; useCase?: UseCase },
-): SampleProduct {
+): SeedProduct {
   return { handle, name, price, chips, image, category, ...extra }
 }
 
-/** Dữ liệu mẫu để xem tổng quan giao diện. Giá và tồn thật sẽ lấy từ Medusa. */
-const catalogSeed: SampleProduct[] = [
+const catalogSeed: SeedProduct[] = [
   row("pc-ynstore", "pc-van-phong-a", "PC YNSTORE Văn phòng A | Core i5 14400, 16GB, SSD 512GB", 10990000, ["Core i5", "16GB", "SSD 512GB"], I.desk, { compareAt: 12490000, useCase: "office", badge: "Văn phòng" }),
   row("pc-ynstore", "pc-van-phong-b", "PC YNSTORE Văn phòng B | Core i5 14600, 16GB, SSD 1TB", 13490000, ["Core i5", "16GB", "SSD 1TB"], I.kbOffice, { useCase: "office" }),
   row("pc-ynstore", "pc-van-phong-c", "PC YNSTORE Văn phòng C | Ryzen 5 5600, 16GB, SSD 512GB", 9990000, ["Ryzen 5", "16GB", "SSD 512GB"], I.monitor, { compareAt: 11290000, useCase: "office" }),
@@ -213,7 +223,7 @@ const imagePools: Record<string, string[]> = {
   speaker: [I.speaker, I.desk, I.pcB],
 }
 
-function imagePool(product: SampleProduct) {
+function imagePool(product: Pick<SampleProduct, "category" | "useCase">) {
   if (product.useCase === "office") return [I.desk, I.setup, I.pcB, I.monitor]
   if (product.useCase === "creator") return [I.pcA, I.pcC, I.rgb, I.setup]
   if (product.useCase === "gaming") return [I.pcB, I.setup, I.case, I.pcA, I.rgb, I.pcC]
@@ -221,10 +231,13 @@ function imagePool(product: SampleProduct) {
 }
 
 export function galleryFor(product: SampleProduct) {
+  if (product.images && product.images.length > 0) {
+    return [...new Set([product.image, ...product.images])].slice(0, 6)
+  }
   return [...new Set([product.image, ...imagePool(product)])].slice(0, 4)
 }
 
-function varyImages(products: SampleProduct[]) {
+function varyImages(products: SeedProduct[]) {
   const count: Record<string, number> = {}
   return products.map((product) => {
     const pool = imagePool(product)
@@ -236,7 +249,55 @@ function varyImages(products: SampleProduct[]) {
   })
 }
 
-export const sampleProducts = varyImages(catalogSeed)
+function applyOps(products: SeedProduct[]): SampleProduct[] {
+  const ops = opsFile as CatalogOpsFile
+  const items = ops.items ?? {}
+  const seeded = products.map((product) => withOverride(product, items[product.handle]))
+  const known = new Set(seeded.map((product) => product.handle))
+  const created = (ops.created ?? []).flatMap((item) => {
+    if (!item?.handle || known.has(item.handle)) return []
+    return [fromCreated(item)]
+  })
+  return [...seeded, ...created]
+}
+
+function withOverride(product: SeedProduct, extra: CatalogOpsFile["items"][string] | undefined): SampleProduct {
+  const images = extra?.images?.filter(Boolean)
+  return {
+    ...product,
+    name: extra?.name?.trim() || product.name,
+    price: extra && "price" in extra ? extra.price ?? null : product.price,
+    compareAt: extra && "compareAt" in extra ? extra.compareAt ?? undefined : product.compareAt,
+    category: extra?.category || product.category,
+    chips: extra?.chips ?? product.chips,
+    image: extra?.image || images?.[0] || product.image,
+    images,
+    hidden: extra?.hidden === true,
+    stock: typeof extra?.stock === "number" ? extra.stock : defaultStock(product.handle),
+  }
+}
+
+function fromCreated(item: CreatedProduct): SampleProduct {
+  const images = item.images?.filter(Boolean)
+  return {
+    handle: item.handle,
+    name: item.name,
+    price: item.price,
+    compareAt: item.compareAt ?? undefined,
+    category: item.category,
+    chips: item.chips ?? [],
+    image: item.image || images?.[0] || "/media/ram.jpg",
+    images,
+    badge: undefined,
+    stock: item.stock,
+    hidden: item.hidden === true,
+    custom: true,
+  }
+}
+
+export const seedHandles = varyImages(catalogSeed).map((product) => product.handle)
+export const catalogProducts = applyOps(varyImages(catalogSeed))
+export const sampleProducts = catalogProducts.filter((product) => !product.hidden)
 
 export const heroSlides = [
   {

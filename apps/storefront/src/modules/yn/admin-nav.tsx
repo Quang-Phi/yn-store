@@ -1,45 +1,114 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { Images, LayoutDashboard, Mail, Menu, Package, Palette, ShoppingBag, Store, Warehouse } from "lucide-react"
 
-const links = [
-  { href: "/admin", label: "Tổng quan" },
-  { href: "/admin/menu", label: "Menu" },
-  { href: "/admin/giao-dien", label: "Giao diện" },
+const groups = [
+  {
+    label: "Vận hành",
+    items: [
+      { href: "/admin", label: "Bảng điều khiển", icon: LayoutDashboard },
+      { href: "/admin/don-hang", label: "Đơn hàng", icon: ShoppingBag },
+    ],
+  },
+  {
+    label: "Hàng hóa",
+    items: [
+      { href: "/admin/hang-hoa", label: "Sản phẩm", icon: Package },
+      { href: "/admin/ton-kho", label: "Tồn kho", icon: Warehouse, attention: true },
+      { href: "/admin/hinh-anh", label: "Hình ảnh", icon: Images },
+    ],
+  },
+  {
+    label: "Nội dung",
+    items: [{ href: "/admin/menu", label: "Menu", icon: Menu }],
+  },
+  {
+    label: "Hệ thống",
+    items: [
+      { href: "/admin/giao-dien", label: "Giao diện", icon: Palette },
+      { href: "/admin/cua-hang", label: "Cửa hàng", icon: Store },
+      { href: "/admin/email", label: "Email", icon: Mail },
+    ],
+  },
 ]
 
-export function AdminNav() {
-  const pathname = usePathname()
-
+export function AdminNav({ attention }: { attention: number }) {
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <div>
+    <>
+      <div className="border-b bg-card lg:hidden">
+        <details className="px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold">Mục quản trị</summary>
+          <div className="mt-3">
+            <NavLinks attention={attention} />
+          </div>
+        </details>
+      </div>
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r bg-card lg:flex">
+        <div className="border-b px-4 py-4">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Quản trị</p>
           <p className="font-semibold">YN Store</p>
         </div>
-        <Link href="/" className="text-sm font-medium text-primary hover:underline">
-          Xem cửa hàng
-        </Link>
+        <div className="flex-1 overflow-y-auto px-3 py-4">
+          <NavLinks attention={attention} />
+        </div>
+        <div className="border-t px-4 py-3">
+          <Link href="/" className="text-sm font-medium text-primary hover:underline">
+            Xem cửa hàng
+          </Link>
+        </div>
+      </aside>
+    </>
+  )
+}
+
+function NavLinks({ attention }: { attention: number }) {
+  const pathname = usePathname()
+  return (
+    <div className="space-y-5">
+      {groups.map((group) => (
+        <div key={group.label}>
+          <p className="px-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{group.label}</p>
+          <div className="mt-1 space-y-0.5">
+            {group.items.map((item) => {
+              const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(`${item.href}/`)
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${
+                    active ? "bg-primary font-medium text-primary-foreground" : "hover:bg-muted"
+                  }`}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                  {item.attention && attention > 0 ? (
+                    <span className={`rounded-full px-1.5 text-[11px] font-semibold ${active ? "bg-white/20" : "bg-primary/15 text-primary"}`}>
+                      {attention}
+                    </span>
+                  ) : null}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function AdminHeader({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        {text ? <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{text}</p> : null}
       </div>
-      <nav className="mx-auto flex max-w-6xl gap-1 px-4 pb-3">
-        {links.map((link) => {
-          const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href)
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"
-              }`}
-            >
-              {link.label}
-            </Link>
-          )
-        })}
-      </nav>
-    </header>
+      {children}
+    </div>
   )
 }

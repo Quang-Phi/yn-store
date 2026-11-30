@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 
 import { findProduct } from "@/lib/catalog"
+import { canPurchase } from "@/lib/stock"
 import { buildSlots } from "@/lib/build"
 import { productFamilyOf } from "@/lib/product-attrs"
 
@@ -166,12 +167,16 @@ function subscribeNoop() {
 
 function canBuy(handle: string) {
   const product = findProduct(handle)
-  return product != null && product.price != null
+  return product != null && canPurchase(product)
+}
+
+function stockLimit(handle: string) {
+  return findProduct(handle)?.stock ?? 0
 }
 
 function updateLine(lines: CartLine[], handle: string, nextQty: (current: number | null) => number) {
   const found = lines.find((line) => line.handle === handle)
-  const qty = nextQty(found?.qty ?? null)
+  const qty = Math.min(stockLimit(handle), nextQty(found?.qty ?? null))
   if (qty <= 0) return lines.filter((line) => line.handle !== handle)
   if (!found) return [...lines, { handle, qty, selected: true }]
   return lines.map((line) => (line.handle === handle ? { ...line, qty } : line))

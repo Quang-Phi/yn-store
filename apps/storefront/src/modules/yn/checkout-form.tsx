@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { findProduct } from "@/lib/catalog"
+import { recordOrder } from "@/lib/order-actions"
 import { formatVnd } from "@/lib/money"
 import { useCommerce, type OrderInput } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
@@ -44,7 +45,7 @@ export function CheckoutForm() {
     )
   }
 
-  function submit(formData: FormData) {
+  async function submit(formData: FormData) {
     const name = String(formData.get("name") ?? "").trim()
     const phone = String(formData.get("phone") ?? "").replace(/\D/g, "")
     const email = String(formData.get("email") ?? "").trim()
@@ -64,6 +65,7 @@ export function CheckoutForm() {
       setError("Giỏ hàng vừa trống. Quay lại để chọn sản phẩm.")
       return
     }
+    await recordOrder({ ...order, status: "new" })
     router.push(`/order-status/${order.code}?phone=${order.phone}`)
   }
 

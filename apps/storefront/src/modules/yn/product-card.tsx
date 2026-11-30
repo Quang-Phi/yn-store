@@ -24,6 +24,11 @@ export function ProductCard({ product }: { product: SampleProduct }) {
             sizes="(max-width: 640px) 50vw, 25vw"
             className="object-cover transition duration-700 ease-out group-hover:scale-105"
           />
+          {product.price != null && product.stock <= 0 ? (
+            <span className="absolute top-2.5 right-2.5 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+              Tạm hết hàng
+            </span>
+          ) : null}
           {product.badge || discount ? (
             <span className="absolute top-2.5 left-2.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground shadow-sm">
               {product.badge ?? `-${discount}%`}

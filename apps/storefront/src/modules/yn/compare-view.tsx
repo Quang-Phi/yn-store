@@ -78,8 +78,8 @@ export function CompareView() {
           <tr className="border-t">
             <th className="p-3 text-left font-medium text-muted-foreground">Tình trạng</th>
             {products.map((product) => (
-              <td key={product.handle} className={`p-3 font-medium ${product.price == null ? "text-muted-foreground" : "text-primary"}`}>
-                {product.price == null ? "Tạm hết hàng" : "Còn hàng"}
+              <td key={product.handle} className={`p-3 font-medium ${product.price != null && product.stock > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                {product.price == null || product.stock <= 0 ? "Tạm hết hàng" : "Còn hàng"}
               </td>
             ))}
           </tr>
@@ -87,7 +87,7 @@ export function CompareView() {
             <th className="p-3 text-left font-medium text-muted-foreground">Mua</th>
             {products.map((product) => (
               <td key={product.handle} className="p-3">
-                {product.price == null ? (
+                {product.price == null || product.stock <= 0 ? (
                   <Button type="button" size="sm" className="w-full" disabled>
                     Tạm hết hàng
                   </Button>

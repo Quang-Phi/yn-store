@@ -32,7 +32,7 @@ export function CartView() {
   const someSelected = items.some((item) => item.line.selected)
   const selectAll = useRef<HTMLInputElement>(null)
   const suggestions = sampleProducts
-    .filter((product) => product.price != null && !lines.some((line) => line.handle === product.handle))
+    .filter((product) => product.price != null && product.stock > 0 && !lines.some((line) => line.handle === product.handle))
     .slice(0, 4)
 
   useEffect(() => {

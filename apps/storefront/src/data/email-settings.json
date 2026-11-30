@@ -1,0 +1,11 @@
+{
+  "fromName": "YN Store",
+  "fromEmail": "support@ynstore.vn",
+  "replyTo": "support@ynstore.vn",
+  "notifyEmail": "support@ynstore.vn",
+  "host": "",
+  "port": 587,
+  "user": "",
+  "onOrder": true,
+  "onLowStock": true
+}

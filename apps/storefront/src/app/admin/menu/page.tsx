@@ -11,7 +11,7 @@ export default async function MenuAdminPage() {
   const menu = await getNavigation()
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="px-4 py-6 lg:px-8">
       <h1 className="text-2xl font-semibold tracking-tight">Menu cửa hàng</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
         Đây là thanh PC/Máy bàn, Linh kiện máy tính, Card/VGA… trên header. Cấp 1 là mục ngang.

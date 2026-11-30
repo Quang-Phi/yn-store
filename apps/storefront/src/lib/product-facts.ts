@@ -1,4 +1,5 @@
 import type { SampleProduct } from "@/data/catalog"
+import { stockLabel } from "@/lib/stock"
 
 export type Fact = { label: string; value: string }
 
@@ -32,7 +33,7 @@ export function productFacts(product: SampleProduct): ProductFacts {
     sku: `YN-${product.handle.toUpperCase()}`,
     brand,
     warranty: product.category === "pc-ynstore" ? "12 tháng phần lắp ráp, linh kiện theo hãng" : "36 tháng",
-    availability: product.price == null ? "Liên hệ để chốt hàng" : "Còn hàng",
+    availability: product.price == null ? "Liên hệ để chốt hàng" : stockLabel(product),
     summary: summaryFor(specs),
     highlights: specs.slice(0, 4),
     specs,

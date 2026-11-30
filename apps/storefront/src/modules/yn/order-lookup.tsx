@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatVnd } from "@/lib/money"
+import { lookupOrder } from "@/lib/order-actions"
+import { statusLabel, type OrderRecord, type OrderStatus } from "@/lib/order-model"
 import { useCommerce, type StoredOrder } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
 
@@ -69,13 +71,31 @@ export function OrderLookup({ initialCode = "", initialPhone = "" }: { initialCo
 
 export function OrderDetail({ code, phone }: { code: string; phone?: string }) {
   const { ready, findOrder } = useCommerce()
-  if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở đơn...</p>
-  const order = phone ? findOrder(code, phone) : undefined
+  const local = ready && phone ? findOrder(code, phone) : undefined
+  const [remote, setRemote] = useState<OrderRecord | null>(null)
+  const [checked, setChecked] = useState(false)
+
+  useEffect(() => {
+    if (!ready || !phone) return
+    let cancel = false
+    lookupOrder(code, phone).then((order) => {
+      if (cancel) return
+      setRemote(order)
+      setChecked(true)
+    })
+    return () => {
+      cancel = true
+    }
+  }, [ready, phone, code])
+
+  if (!ready || (phone && !local && !checked)) return <p className="mt-6 text-sm text-muted-foreground">Đang mở đơn...</p>
+  const order = local ?? (remote ? toStored(remote) : undefined)
+  const status = remote?.status
   if (!order) {
     return (
       <div className="mt-6">
         <p className="mb-4 text-sm text-muted-foreground">
-          {phone ? "Mã đơn và số điện thoại chưa khớp trên trình duyệt này." : "Nhập số điện thoại đã dùng khi đặt để xem đơn."}
+          {phone ? "Mã đơn và số điện thoại chưa khớp." : "Nhập số điện thoại đã dùng khi đặt để xem đơn."}
         </p>
         <OrderLookup initialCode={code} initialPhone={phone} />
       </div>
@@ -84,12 +104,12 @@ export function OrderDetail({ code, phone }: { code: string; phone?: string }) {
   return (
     <div className="mt-6">
       <CheckoutSteps current={2} />
-      <OrderCard order={order} />
+      <OrderCard order={order} status={status} />
     </div>
   )
 }
 
-function OrderCard({ order }: { order: StoredOrder }) {
+function OrderCard({ order, status }: { order: StoredOrder; status?: OrderStatus }) {
   const placed = new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Saigon",
     hour: "2-digit",
@@ -99,6 +119,7 @@ function OrderCard({ order }: { order: StoredOrder }) {
     year: "numeric",
   }).format(new Date(order.createdAt))
   const steps = ["Đã đặt", "Chờ xác nhận", "Đang giao", "Hoàn tất"]
+  const current = status === "done" ? 3 : status === "shipping" ? 2 : status === "confirmed" ? 1 : 0
   return (
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-4">
@@ -106,15 +127,20 @@ function OrderCard({ order }: { order: StoredOrder }) {
           <p className="text-sm text-muted-foreground">Mã đơn</p>
           <p className="text-2xl font-semibold">{order.code}</p>
           <p className="mt-1 text-sm text-muted-foreground">Đặt lúc {placed} giờ Việt Nam</p>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-4">
-            {steps.map((label, index) => (
-              <li key={label} className={`rounded-xl px-3 py-2 text-sm ${index === 1 ? "bg-primary text-primary-foreground" : index === 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                {label}
-              </li>
-            ))}
-          </ol>
+          {status === "cancelled" ? (
+            <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm">Đơn đã hủy.</p>
+          ) : (
+            <ol className="mt-4 grid gap-2 sm:grid-cols-4">
+              {steps.map((label, index) => (
+                <li key={label} className={`rounded-xl px-3 py-2 text-sm ${index === current ? "bg-primary text-primary-foreground" : index < current ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
           <p className="mt-4 text-sm leading-6">
-            Đơn đang chờ cửa hàng gọi xác nhận. {order.payment === "cod" ? "Thanh toán tiền mặt khi nhận hàng." : "Chuyển khoản theo số tài khoản cửa hàng gửi khi gọi."}
+            {status ? `Trạng thái: ${statusLabel(status)}. ` : "Đơn đang chờ cửa hàng gọi xác nhận. "}
+            {order.payment === "cod" ? "Thanh toán tiền mặt khi nhận hàng." : "Chuyển khoản theo số tài khoản cửa hàng gửi khi gọi."}
           </p>
         </div>
         <ul className="space-y-3">
@@ -168,4 +194,20 @@ function OrderCard({ order }: { order: StoredOrder }) {
       </aside>
     </div>
   )
+}
+
+function toStored(order: OrderRecord): StoredOrder {
+  return {
+    code: order.code,
+    createdAt: order.createdAt,
+    name: order.name,
+    phone: order.phone,
+    email: order.email,
+    city: order.city,
+    address: order.address,
+    note: order.note,
+    payment: order.payment,
+    lines: order.lines,
+    total: order.total,
+  }
 }
