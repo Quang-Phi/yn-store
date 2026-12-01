@@ -22,6 +22,7 @@ export function ProductEditor({
   media,
   types,
   suggested,
+  chipChoices,
 }: {
   title: string
   text?: string
@@ -30,6 +31,7 @@ export function ProductEditor({
   media: string[]
   types: EditorType[]
   suggested: ProductDetails
+  chipChoices: { category: string; values: string[] }[]
 }) {
   const router = useRouter()
   const initial = useRef(blankDraft(product, categories[0]?.slug ?? "ram", suggested))
@@ -40,7 +42,7 @@ export function ProductEditor({
   const [contact, setContact] = useState(product != null && product.price == null)
   const [compareAt, setCompareAt] = useState(initial.current.compareAt)
   const [stock, setStock] = useState(initial.current.stock)
-  const [chips, setChips] = useState(initial.current.chips.join(", "))
+  const [chips, setChips] = useState(initial.current.chips)
   const [details, setDetails] = useState<ProductDetails>(initial.current.details)
   const [hidden, setHidden] = useState(initial.current.hidden)
   const [images, setImages] = useState(initial.current.images)
@@ -78,7 +80,7 @@ export function ProductEditor({
         category,
         price: contact ? null : money(price),
         compareAt: compareAt.trim() ? money(compareAt) : null,
-        chips: chips.split(",").map((item) => item.trim()).filter(Boolean),
+        chips,
         stock: Math.max(0, Math.round(Number(stock) || 0)),
         hidden: nextHidden,
         image: nextImages[0],
@@ -141,10 +143,7 @@ export function ProductEditor({
           Tên hiển thị
           <input value={name} onChange={(event) => setName(event.target.value)} className={`${field} mt-1`} />
         </label>
-        <label className="block text-sm">
-          Nhãn trên thẻ sản phẩm, cách nhau bởi dấu phẩy
-          <input value={chips} onChange={(event) => setChips(event.target.value)} className={`${field} mt-1`} />
-        </label>
+        <ChipField category={category} choices={chipChoices} chips={chips} onChange={setChips} />
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block text-sm">
             Giá bán
@@ -256,6 +255,62 @@ export function ProductEditor({
       </div>
     </div>
     </>
+  )
+}
+
+function ChipField({
+  category,
+  choices,
+  chips,
+  onChange,
+}: {
+  category: string
+  choices: { category: string; values: string[] }[]
+  chips: string[]
+  onChange: (chips: string[]) => void
+}) {
+  const known = choices.find((item) => item.category === category)?.values ?? []
+  const available = known.filter((value) => !chips.includes(value))
+  return (
+    <div className="text-sm">
+      <p>Nhãn trên thẻ sản phẩm</p>
+      <p className="mt-1 text-muted-foreground">Chọn nhãn đã có trong nhóm. Thẻ hiện 3 nhãn đầu.</p>
+      {chips.length > 0 ? (
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {chips.map((chip) => (
+            <li key={chip}>
+              <button type="button" onClick={() => onChange(chips.filter((item) => item !== chip))} className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-background px-2.5">
+                {chip}
+                <span className="text-muted-foreground">Bỏ</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-muted-foreground">Chưa gắn nhãn.</p>
+      )}
+      {available.length > 0 && chips.length < 8 ? (
+        <select
+          aria-label="Thêm nhãn"
+          value=""
+          onChange={(event) => {
+            const value = event.target.value
+            if (!value || chips.includes(value) || chips.length >= 8) return
+            onChange([...chips, value])
+          }}
+          className={`${field} mt-2`}
+        >
+          <option value="">Thêm nhãn</option>
+          {available.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+      ) : known.length === 0 ? (
+        <p className="mt-2 text-muted-foreground">Nhóm này chưa có nhãn để chọn.</p>
+      ) : null}
+    </div>
   )
 }
 
@@ -424,7 +479,7 @@ function blankFromFields(fields: {
   price: string | null
   compareAt: string
   stock: string
-  chips: string
+  chips: string[]
   hidden: boolean
   images: string[]
   details: ProductDetails
@@ -436,7 +491,7 @@ function blankFromFields(fields: {
     price: fields.price,
     compareAt: fields.compareAt,
     stock: fields.stock,
-    chips: fields.chips.split(",").map((item) => item.trim()).filter(Boolean),
+    chips: fields.chips,
     hidden: fields.hidden,
     images: fields.images,
     details: fields.details,

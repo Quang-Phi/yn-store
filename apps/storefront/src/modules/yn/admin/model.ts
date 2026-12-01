@@ -42,6 +42,22 @@ export function adminProducts() {
   return catalogProducts.map(toAdminProduct)
 }
 
+export function chipChoices(products = catalogProducts) {
+  const map = new Map<string, Set<string>>()
+  for (const product of products) {
+    const values = map.get(product.category) ?? new Set<string>()
+    for (const chip of product.chips) {
+      const label = chip.trim()
+      if (label) values.add(label)
+    }
+    map.set(product.category, values)
+  }
+  return [...map.entries()].map(([category, values]) => ({
+    category,
+    values: [...values].sort((a, b) => a.localeCompare(b, "vi")),
+  }))
+}
+
 export function categoryOptions() {
   const seen = new Set<string>()
   return catalogProducts.flatMap((product) => {
