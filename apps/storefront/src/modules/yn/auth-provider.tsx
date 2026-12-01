@@ -119,10 +119,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               aria-label="Đóng hộp tài khoản"
-              className="absolute top-3 right-3 z-30 grid size-9 place-items-center rounded-full bg-white/90 text-zinc-950 shadow-sm"
+              className="auth-close group absolute top-3 right-3 z-30 grid size-9 cursor-pointer place-items-center rounded-full bg-white/90 text-zinc-950 shadow-sm transition duration-200 hover:scale-110 hover:bg-white hover:shadow-md focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-95"
               onClick={() => setOpen(false)}
             >
-              <X className="size-4" />
+              <X className="size-4 transition duration-200 group-hover:rotate-90" />
             </button>
             <AuthPanel mode={mode} onModeChange={setMode} />
           </div>

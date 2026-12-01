@@ -519,6 +519,13 @@
     opacity: 1;
     transform: none;
   }
+
+  .auth-close,
+  .auth-close svg {
+    transition: none;
+    scale: none;
+    rotate: none;
+  }
 }
 
 @layer base {
