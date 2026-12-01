@@ -49,7 +49,7 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
           <option value="selling">Đang bán</option>
           <option value="out">Hết hàng</option>
           <option value="ask">Liên hệ</option>
-          <option value="hidden">Ngừng bán</option>
+          <option value="hidden">Nháp / ngừng bán</option>
         </select>
       </div>
       <p className="mb-2 text-sm text-muted-foreground">
@@ -95,7 +95,7 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
 }
 
 function statusOf(product: AdminProduct) {
-  if (product.hidden) return "Ngừng bán"
+  if (product.hidden) return "Nháp / ngừng bán"
   if (product.price == null) return "Liên hệ"
   if (product.stock <= 0) return "Hết hàng"
   return "Đang bán"

@@ -5,7 +5,6 @@ import { catalogProducts } from "@/data/catalog"
 import { listMedia } from "@/lib/catalog-store"
 import { categoryOptions, editorTypes, suggestedDetails, toAdminProduct } from "@/modules/yn/admin/model"
 import { ProductEditor } from "@/modules/yn/admin/product-editor"
-import { AdminHeader } from "@/modules/yn/admin-nav"
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -20,8 +19,15 @@ export default async function EditProductPage({ params }: Props) {
 
   return (
     <div className="px-4 py-6 lg:px-8">
-      <AdminHeader title={product.name} text={`${product.custom ? "Hàng tự thêm" : "Hàng trong danh mục gốc"} · YN-${product.handle.toUpperCase()}`} />
-      <ProductEditor product={toAdminProduct(product)} categories={categoryOptions()} media={media} types={editorTypes()} suggested={suggestedDetails(product)} />
+      <ProductEditor
+        title={product.name}
+        text={`${product.custom ? "Hàng tự thêm" : "Hàng trong danh mục gốc"} · YN-${product.handle.toUpperCase()}`}
+        product={toAdminProduct(product)}
+        categories={categoryOptions()}
+        media={media}
+        types={editorTypes()}
+        suggested={suggestedDetails(product)}
+      />
     </div>
   )
 }

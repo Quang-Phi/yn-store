@@ -106,10 +106,11 @@ function NavLinks({ attention }: { attention: number }) {
   )
 }
 
-export function AdminHeader({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+export function AdminHeader({ title, text, children, back }: { title: string; text?: string; children?: ReactNode; back?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
+        {back ? <div className="mb-1">{back}</div> : null}
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         {text ? <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{text}</p> : null}
       </div>
