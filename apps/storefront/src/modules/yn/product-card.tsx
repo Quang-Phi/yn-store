@@ -1,9 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, PackageSearch } from "lucide-react"
 
 import type { SampleProduct } from "@/data/catalog"
 import { formatVnd } from "@/lib/money"
+import { EmptyState } from "@/modules/yn/empty-state"
 import { ProductActions } from "@/modules/yn/product-actions"
 import { SpecChip } from "@/modules/yn/spec-chip"
 
@@ -73,9 +74,7 @@ export function ProductCard({ product }: { product: SampleProduct }) {
 export function ProductGrid({ products }: { products: SampleProduct[] }) {
   if (products.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed bg-card/60 p-8 text-sm text-muted-foreground">
-        Không có sản phẩm phù hợp.
-      </p>
+      <EmptyState icon={PackageSearch} title="Không có sản phẩm phù hợp" text="Thử một từ khóa khác, hoặc chọn danh mục bên cạnh." />
     )
   }
 

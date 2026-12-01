@@ -1,4 +1,5 @@
 import type { SampleProduct } from "@/data/catalog"
+import { danhMuc } from "@/data/danh-muc"
 import { productsForListing, searchProducts } from "@/lib/catalog"
 import { productAttrs, type ProductAttrs } from "@/lib/product-attrs"
 
@@ -16,6 +17,7 @@ export type ListingQuery = {
 
 export type FacetOption = { value: string; label: string; count: number }
 export type Facet = { id: string; label: string; options: FacetOption[] }
+export type ListingGroup = { slug: string; title: string; count: number }
 
 export const priceBuckets = [
   { id: "0-1", label: "Dưới 1 triệu", min: 0, max: 1_000_000 },
@@ -213,14 +215,28 @@ function inBucket(price: number | null, min: number, max: number) {
   return price != null && price >= min && price < max
 }
 
+export function listingGroups(slug: string, products: SampleProduct[], current?: string): ListingGroup[] {
+  return danhMuc
+    .filter((entry) => entry.category === slug)
+    .map((entry) => ({
+      slug: entry.slug,
+      title: entry.title,
+      count: products.filter((product) => matchesNhom(product, entry.slug)).length,
+    }))
+    .filter((entry) => entry.count > 0 || entry.slug === current)
+}
+
 export function listProducts(slug: string | null, query: ListingQuery) {
   const found = slug ? productsForListing(slug) : searchProducts(query.search ?? "")
   const grouped = query.nhom ? found.filter((product) => matchesNhom(product, query.nhom!)) : found
+  const base = grouped.length > 0 ? grouped : found
   return {
     total: grouped.length,
+    pool: base.length,
     products: applyFilters(grouped, query),
-    facets: buildFacets(grouped),
-    meta: listingMeta(grouped),
+    facets: buildFacets(base),
+    groups: slug ? listingGroups(slug, found, query.nhom) : [],
+    meta: listingMeta(base),
   }
 }
 

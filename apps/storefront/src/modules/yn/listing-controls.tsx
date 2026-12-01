@@ -16,6 +16,7 @@ import {
   pageSize,
   toggleFacet,
   type Facet,
+  type ListingGroup,
   type ListingQuery,
 } from "@/lib/filters"
 
@@ -30,9 +31,10 @@ export function ListingControls({
   pathname,
   query,
   facets,
+  groups,
   shown,
   filtered,
-  total,
+  pool,
   page,
   pages,
   stock,
@@ -42,9 +44,10 @@ export function ListingControls({
   pathname: string
   query: ListingQuery
   facets: Facet[]
+  groups: ListingGroup[]
   shown: number
   filtered: number
-  total: number
+  pool: number
   page: number
   pages: number
   stock: number
@@ -54,7 +57,17 @@ export function ListingControls({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const count = activeFilterCount(query)
-  const visit = (next: ListingQuery) => router.push(listingHref(pathname, { ...next, page: undefined }), { scroll: false })
+  const visit = (next: ListingQuery) => {
+    const sameGroup = next.nhom === query.nhom
+    const filtersChanged =
+      !sameList(next.brand, query.brand) ||
+      !sameList(next.gia, query.gia) ||
+      !sameList(next.spec, query.spec) ||
+      next.stock !== query.stock ||
+      next.sale !== query.sale
+    const applied = pool > 0 && filtered === 0 && query.nhom && sameGroup && filtersChanged ? { ...next, nhom: undefined } : next
+    router.push(listingHref(pathname, { ...applied, page: undefined }), { scroll: false })
+  }
   const from = shown === 0 ? 0 : (page - 1) * pageSize + 1
   const to = shown === 0 ? 0 : from + shown - 1
 
@@ -62,7 +75,16 @@ export function ListingControls({
     <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
       <div className="hidden lg:block">
         <div className="sticky top-[var(--site-header)] z-20 max-h-[calc(100dvh-var(--site-header)-0.75rem)] overflow-y-auto pr-1">
-          <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
+          <FilterPanel
+            query={query}
+            facets={facets}
+            groups={groups}
+            stock={stock}
+            sale={sale}
+            pool={pool}
+            empty={filtered === 0}
+            onVisit={visit}
+          />
         </div>
       </div>
       <div>
@@ -77,7 +99,16 @@ export function ListingControls({
                 <SheetTitle>Bộ lọc</SheetTitle>
               </SheetHeader>
               <div className="px-4 pb-6">
-                <FilterPanel query={query} facets={facets} stock={stock} sale={sale} total={total} onVisit={visit} />
+                <FilterPanel
+                  query={query}
+                  facets={facets}
+                  groups={groups}
+                  stock={stock}
+                  sale={sale}
+                  pool={pool}
+                  empty={filtered === 0}
+                  onVisit={visit}
+                />
                 <Button className="mt-4 w-full" onClick={() => setOpen(false)}>
                   Xem {filtered} sản phẩm
                 </Button>
@@ -202,44 +233,93 @@ function ActiveChips({
   )
 }
 
+function sameList(left: string | string[] | undefined, right: string | string[] | undefined) {
+  const a = asList(left).slice().sort()
+  const b = asList(right).slice().sort()
+  return a.length === b.length && a.every((item, index) => item === b[index])
+}
+
 function FilterPanel({
   query,
   facets,
+  groups,
   stock,
   sale,
-  total,
+  pool,
+  empty,
   onVisit,
 }: {
   query: ListingQuery
   facets: Facet[]
+  groups: ListingGroup[]
   stock: number
   sale: number
-  total: number
+  pool: number
+  empty: boolean
   onVisit: (query: ListingQuery) => void
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const groupsOpen = expanded.groups ?? false
+  const shownGroups =
+    groupsOpen || groups.length <= 6
+      ? groups
+      : groups.some((group, index) => group.slug === query.nhom && index >= 6)
+        ? [groups.find((group) => group.slug === query.nhom)!, ...groups.filter((group) => group.slug !== query.nhom).slice(0, 5)]
+        : groups.slice(0, 6)
+  const hasRows = groups.length > 0 || facets.length > 0 || (stock > 0 && stock < pool) || (sale > 0 && sale < pool)
   return (
     <div>
       <div className="mb-3 hidden items-center justify-between lg:flex">
         <p className="font-semibold">Bộ lọc</p>
-        {activeFilterCount(query) > 0 ? (
-          <button type="button" className="text-sm text-primary hover:underline" onClick={() => onVisit(clearFacets(query))}>
+        {activeFilterCount(query) > 0 || query.nhom ? (
+          <button
+            type="button"
+            className="text-sm text-primary hover:underline"
+            onClick={() => onVisit({ ...clearFacets(query), nhom: undefined })}
+          >
             Xóa lọc
           </button>
         ) : null}
       </div>
       <div className="space-y-4 rounded-2xl border bg-card p-4">
-        {stock > 0 && stock < total ? (
+        {empty && query.nhom ? (
+          <p className="text-sm leading-5 text-muted-foreground">Chọn nhóm đang có hàng, hoặc một lọc bên dưới.</p>
+        ) : null}
+        {groups.length > 0 ? (
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-semibold">Nhóm</legend>
+            {shownGroups.map((group) => (
+              <CheckRow
+                key={group.slug}
+                label={group.title}
+                count={group.count}
+                checked={query.nhom === group.slug}
+                onChange={() => onVisit({ ...query, nhom: query.nhom === group.slug ? undefined : group.slug })}
+              />
+            ))}
+            {groups.length > 6 ? (
+              <button
+                type="button"
+                className="text-sm text-primary hover:underline"
+                onClick={() => setExpanded((current) => ({ ...current, groups: !groupsOpen }))}
+              >
+                {groupsOpen ? "Thu gọn" : `Xem thêm ${groups.length - shownGroups.length}`}
+              </button>
+            ) : null}
+          </fieldset>
+        ) : null}
+        {stock > 0 && stock < pool ? (
           <CheckRow label="Còn hàng" checked={query.stock === "1"} onChange={() => onVisit({ ...query, stock: query.stock === "1" ? undefined : "1" })} />
         ) : null}
-        {sale > 0 && sale < total ? (
+        {sale > 0 && sale < pool ? (
           <CheckRow label="Đang giảm giá" checked={query.sale === "1"} onChange={() => onVisit({ ...query, sale: query.sale === "1" ? undefined : "1" })} />
         ) : null}
+        {!hasRows ? <p className="text-sm text-muted-foreground">Danh mục này chưa có tiêu chí để lọc.</p> : null}
         {facets.map((facet) => {
           const open = expanded[facet.id] ?? false
           const options = open ? facet.options : facet.options.slice(0, 6)
           return (
-            <fieldset key={facet.id} className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
+            <fieldset key={facet.id} className="space-y-2 border-t pt-3">
               <legend className="text-sm font-semibold">{facet.label}</legend>
               {options.map((option) => (
                 <CheckRow

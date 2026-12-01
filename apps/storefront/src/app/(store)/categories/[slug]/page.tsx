@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { PackageSearch, SlidersHorizontal } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { findDanhMuc } from "@/data/danh-muc"
 import { categoryName, sortProducts } from "@/lib/catalog"
 import { listProducts, pageOf, readListingQuery, slicePage } from "@/lib/filters"
+import { EmptyState } from "@/modules/yn/empty-state"
 import { ListingControls } from "@/modules/yn/listing-controls"
 import { ProductGrid } from "@/modules/yn/product-card"
 
@@ -50,20 +53,34 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           pathname={`/categories/${slug}`}
           query={query}
           facets={result.facets}
+          groups={result.groups}
           shown={paged.items.length}
           filtered={sorted.length}
-          total={result.total}
+          pool={result.pool}
           page={paged.page}
           pages={paged.pages}
           stock={result.meta.stock}
           sale={result.meta.sale}
         >
           {sorted.length === 0 ? (
-            <p className="rounded-2xl border border-dashed bg-card/60 p-8 text-sm text-muted-foreground">
-              {result.total === 0
-                ? "Chưa có sản phẩm trong nhóm này."
-                : "Không có sản phẩm khớp bộ lọc. Hãy bỏ bớt điều kiện."}
-            </p>
+            result.total === 0 ? (
+              <EmptyState
+                icon={PackageSearch}
+                title="Nhóm này chưa có hàng"
+                text={`${title} chưa có sản phẩm đang bán. Chọn nhóm khác trong bộ lọc, hoặc xem cả danh mục.`}
+                action={
+                  <Button nativeButton={false} render={<Link href={`/categories/${slug}`} />}>
+                    Xem {categoryName(slug)}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={SlidersHorizontal}
+                title="Không có sản phẩm khớp"
+                text="Bỏ bớt điều kiện trong bộ lọc để thấy hàng còn lại của nhóm này."
+              />
+            )
           ) : (
             <ProductGrid products={paged.items} />
           )}

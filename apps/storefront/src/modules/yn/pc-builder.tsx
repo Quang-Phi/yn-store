@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Search, X } from "lucide-react"
+import { PackageSearch, Search, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/modules/yn/empty-state"
 import { Input } from "@/components/ui/input"
 import { sampleProducts, type SampleProduct } from "@/data/catalog"
 import { shop } from "@/data/shop"
@@ -390,7 +391,9 @@ function PartPicker({
               {choices.length === 0 ? "0 sản phẩm" : `Hiển thị ${(current - 1) * pickerSize + 1}–${Math.min(current * pickerSize, choices.length)} / ${choices.length} sản phẩm`}
             </p>
             {visible.length === 0 ? (
-              <p className="mt-4 rounded-2xl border border-dashed p-8 text-sm text-muted-foreground">Không có linh kiện khớp bộ lọc.</p>
+              <div className="mt-4">
+                <EmptyState compact icon={PackageSearch} title="Không có linh kiện khớp" text="Bỏ bớt lọc hoặc tắt điều kiện tương thích." />
+              </div>
             ) : (
               <ul className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-3">
                 {visible.map(({ product, note }) => {
