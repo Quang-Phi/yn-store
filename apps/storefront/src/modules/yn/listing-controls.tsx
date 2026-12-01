@@ -11,6 +11,7 @@ import {
   activeFilterCount,
   asList,
   clearFacets,
+  formatDong,
   isFacetOn,
   listingHref,
   pageSize,
@@ -64,7 +65,9 @@ export function ListingControls({
       !sameList(next.gia, query.gia) ||
       !sameList(next.spec, query.spec) ||
       next.stock !== query.stock ||
-      next.sale !== query.sale
+      next.sale !== query.sale ||
+      next.tu !== query.tu ||
+      next.den !== query.den
     const applied = pool > 0 && filtered === 0 && query.nhom && sameGroup && filtersChanged ? { ...next, nhom: undefined } : next
     router.push(listingHref(pathname, { ...applied, page: undefined }), { scroll: false })
   }
@@ -218,6 +221,12 @@ function ActiveChips({
     if (chips.some((chip) => chip.token === `brand:${brand}`)) continue
     chips.push({ token: `brand:${brand}`, label: brand, next: toggleFacet(query, "brand", brand) })
   }
+  for (const value of asList(query.gia)) {
+    if (chips.some((chip) => chip.token === `gia:${value}`)) continue
+    chips.push({ token: `gia:${value}`, label: "Khoảng giá", next: toggleFacet(query, "gia", value) })
+  }
+  if (query.tu) chips.push({ token: "tu", label: `Từ ${formatDong(Number(query.tu))}`, next: { ...query, tu: undefined } })
+  if (query.den) chips.push({ token: "den", label: `Đến ${formatDong(Number(query.den))}`, next: { ...query, den: undefined } })
   if (chips.length === 0) return null
   return (
     <div className="mt-3 flex flex-wrap gap-2">
@@ -321,13 +330,14 @@ function FilterPanel({
           return (
             <fieldset key={facet.id} className="space-y-2 border-t pt-3">
               <legend className="text-sm font-semibold">{facet.label}</legend>
+              <CheckRow label="Tất cả" checked={facetIsAll(query, facet.id)} onChange={() => onVisit(clearOneFacet(query, facet.id))} />
               {options.map((option) => (
                 <CheckRow
                   key={option.value}
                   label={option.label}
                   count={option.count}
                   checked={isFacetOn(query, facet.id, option.value)}
-                  onChange={() => onVisit(toggleFacet(query, facet.id, option.value))}
+                  onChange={() => onVisit(facet.id === "gia" ? { ...toggleFacet(query, facet.id, option.value), tu: undefined, den: undefined } : toggleFacet(query, facet.id, option.value))}
                 />
               ))}
               {facet.options.length > 6 ? (
@@ -339,12 +349,87 @@ function FilterPanel({
                   {open ? "Thu gọn" : `Xem thêm ${facet.options.length - 6}`}
                 </button>
               ) : null}
+              {facet.id === "gia" ? <PriceRange query={query} onVisit={onVisit} /> : null}
             </fieldset>
           )
         })}
       </div>
     </div>
   )
+}
+
+function facetIsAll(query: ListingQuery, id: string) {
+  if (id === "gia") return asList(query.gia).length === 0 && !query.tu && !query.den
+  if (id === "brand") return asList(query.brand).length === 0
+  return asList(query.spec).every((token) => token.slice(0, token.indexOf("|")) !== id)
+}
+
+function clearOneFacet(query: ListingQuery, id: string): ListingQuery {
+  if (id === "brand") return { ...query, brand: undefined }
+  if (id === "gia") return { ...query, gia: undefined, tu: undefined, den: undefined }
+  const spec = asList(query.spec).filter((token) => token.slice(0, token.indexOf("|")) !== id)
+  return { ...query, spec: spec.length > 0 ? spec : undefined }
+}
+
+function PriceRange({ query, onVisit }: { query: ListingQuery; onVisit: (query: ListingQuery) => void }) {
+  return (
+    <form
+      key={`${query.tu ?? ""}-${query.den ?? ""}`}
+      className="space-y-2 border-t border-dashed pt-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        let tu = dongFromMillion(data.get("tu"))
+        let den = dongFromMillion(data.get("den"))
+        if (tu && den && Number(tu) > Number(den)) {
+          const swap = tu
+          tu = den
+          den = swap
+        }
+        onVisit({ ...query, gia: undefined, tu, den })
+      }}
+    >
+      <p className="text-xs text-muted-foreground">Hoặc nhập khoảng giá (triệu)</p>
+      <div className="flex gap-2">
+        <input
+          name="tu"
+          inputMode="decimal"
+          autoComplete="off"
+          defaultValue={millionInput(query.tu)}
+          placeholder="Từ"
+          aria-label="Giá từ, triệu đồng"
+          className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm"
+        />
+        <input
+          name="den"
+          inputMode="decimal"
+          autoComplete="off"
+          defaultValue={millionInput(query.den)}
+          placeholder="Đến"
+          aria-label="Giá đến, triệu đồng"
+          className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm"
+        />
+      </div>
+      <button type="submit" className="text-sm font-medium text-primary hover:underline">
+        Áp dụng
+      </button>
+    </form>
+  )
+}
+
+function dongFromMillion(value: FormDataEntryValue | null) {
+  const text = String(value ?? "").trim().replace(",", ".")
+  if (!text) return undefined
+  const amount = Number(text)
+  if (!Number.isFinite(amount) || amount <= 0) return undefined
+  return String(Math.round(amount * 1_000_000))
+}
+
+function millionInput(value?: string) {
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount <= 0) return ""
+  const million = Math.round((amount / 1_000_000) * 10) / 10
+  return Number.isInteger(million) ? String(million) : String(million).replace(".", ",")
 }
 
 function CheckRow({

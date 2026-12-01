@@ -23,6 +23,21 @@ export type ProductAttrs = {
   psuGrade?: string
   purpose?: string
   platform?: string
+  line?: string
+  cores?: string
+  generation?: string
+  chipset?: string
+  kit?: string
+  modular?: string
+  drive?: string
+  spin?: string
+  ssdGen?: string
+  keyType?: string
+  switchType?: string
+  pointer?: string
+  caseFront?: string
+  mount?: string
+  audio?: string
   hz?: number
   inch?: number
   noGraphics: boolean
@@ -80,6 +95,21 @@ export function productAttrs(product: SampleProduct): ProductAttrs {
     psuGrade: spec("Chuẩn"),
     purpose: purposeOf(product),
     platform: platformOf(product),
+    line: product.category.startsWith("vga") ? lineOf(product.name) : undefined,
+    cores: product.category.startsWith("cpu") ? spec("Nhân") : undefined,
+    generation: product.category.startsWith("cpu") ? spec("Thế hệ") : undefined,
+    chipset: product.category.startsWith("mainboard") ? spec("Chipset") : undefined,
+    kit: product.category === "ram" ? spec("Kit") : undefined,
+    modular: product.category === "psu" ? spec("Dây") : undefined,
+    drive: product.category === "ssd" || product.category === "hdd" ? spec("Form") : undefined,
+    spin: product.category === "hdd" ? spec("Vòng quay") : undefined,
+    ssdGen: product.category === "ssd" ? spec("Chuẩn") : undefined,
+    keyType: product.category === "keyboard" ? spec("Loại") : undefined,
+    switchType: product.category === "keyboard" ? spec("Switch") : undefined,
+    pointer: product.category === "mouse" ? spec("Dạng") : undefined,
+    caseFront: product.category === "pc-case" ? spec("Mặt trước") : undefined,
+    mount: product.category === "arm-monitor-stand" ? spec("Kiểu gắn") : undefined,
+    audio: product.category === "speaker" ? spec("Cấu hình") : undefined,
     hz: numberOf(refresh),
     inch: product.category === "monitor" ? numberOf(spec("Kích thước")) : undefined,
     noGraphics: spec("Nhân đồ họa") === "Không",
@@ -112,6 +142,12 @@ function platformOf(product: SampleProduct) {
     if (/core|intel/i.test(product.name)) return "Intel"
   }
   return undefined
+}
+
+const cardLines = ["Windforce", "Ventus", "Hellhound", "Nitro", "Pulse", "Gaming Trio", "iGame", "TUF", "Dual"]
+
+function lineOf(name: string) {
+  return cardLines.find((line) => name.toLowerCase().includes(line.toLowerCase()))
 }
 
 function seriesOf(name: string) {

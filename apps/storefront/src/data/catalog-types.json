@@ -1,0 +1,145 @@
+{
+  "attributes": [
+    { "id": "gia", "label": "Khoảng giá", "field": "price" },
+    { "id": "brand", "label": "Hãng", "field": "brand" },
+    { "id": "series", "label": "Dòng", "field": "series" },
+    { "id": "line", "label": "Dòng sản phẩm", "field": "line" },
+    { "id": "vram", "label": "Bộ nhớ", "field": "vram" },
+    { "id": "socket", "label": "Socket", "field": "socket" },
+    { "id": "cores", "label": "Số nhân", "field": "cores" },
+    { "id": "generation", "label": "Thế hệ", "field": "generation" },
+    { "id": "chipset", "label": "Chipset", "field": "chipset" },
+    { "id": "ram", "label": "Loại RAM", "field": "ram" },
+    { "id": "capacity", "label": "Dung lượng", "field": "capacity" },
+    { "id": "bus", "label": "Bus", "field": "bus" },
+    { "id": "kit", "label": "Kit", "field": "kit" },
+    { "id": "interface", "label": "Giao tiếp", "field": "interface" },
+    { "id": "drive", "label": "Chuẩn ổ", "field": "drive" },
+    { "id": "ssdGen", "label": "Chuẩn", "field": "ssdGen" },
+    { "id": "spin", "label": "Vòng quay", "field": "spin" },
+    { "id": "form", "label": "Kích thước", "field": "form" },
+    { "id": "caseFront", "label": "Mặt trước", "field": "caseFront" },
+    { "id": "screen", "label": "Kích thước màn", "field": "screen" },
+    { "id": "refresh", "label": "Tần số quét", "field": "refresh" },
+    { "id": "resolution", "label": "Độ phân giải", "field": "resolution" },
+    { "id": "panel", "label": "Tấm nền", "field": "panel" },
+    { "id": "watt", "label": "Công suất", "field": "watt" },
+    { "id": "grade", "label": "Chuẩn nguồn", "field": "grade" },
+    { "id": "modular", "label": "Dây nguồn", "field": "modular" },
+    { "id": "cooler", "label": "Loại tản", "field": "cooler" },
+    { "id": "coolSize", "label": "Cỡ quạt", "field": "coolSize" },
+    { "id": "layout", "label": "Layout", "field": "layout" },
+    { "id": "keyType", "label": "Loại phím", "field": "keyType" },
+    { "id": "switchType", "label": "Switch", "field": "switchType" },
+    { "id": "connection", "label": "Kết nối", "field": "connection" },
+    { "id": "pointer", "label": "Dạng chuột", "field": "pointer" },
+    { "id": "mount", "label": "Kiểu gắn", "field": "mount" },
+    { "id": "audio", "label": "Cấu hình loa", "field": "audio" },
+    { "id": "purpose", "label": "Nhu cầu", "field": "purpose" },
+    { "id": "platform", "label": "Nền tảng", "field": "platform" }
+  ],
+  "types": [
+    {
+      "id": "pc",
+      "label": "PC lắp sẵn",
+      "match": ["pc-ynstore", "pc-desktop"],
+      "filters": ["gia", "purpose", "platform", "series"]
+    },
+    {
+      "id": "cpu",
+      "label": "CPU",
+      "match": ["cpu", "linh-kien-may-tinh"],
+      "filters": ["gia", "brand", "series", "socket", "cores", "generation"]
+    },
+    {
+      "id": "mainboard",
+      "label": "Mainboard",
+      "match": ["mainboard", "linh-kien-may-tinh"],
+      "filters": ["gia", "brand", "socket", "chipset", "ram", "form"]
+    },
+    {
+      "id": "ram",
+      "label": "RAM",
+      "match": ["ram", "linh-kien-may-tinh"],
+      "filters": ["gia", "ram", "capacity", "bus", "kit"]
+    },
+    {
+      "id": "vga",
+      "label": "Card đồ họa",
+      "match": ["vga"],
+      "filters": ["gia", "brand", "series", "line", "vram"]
+    },
+    {
+      "id": "ssd",
+      "label": "SSD",
+      "match": ["ssd", "luu-tru"],
+      "filters": ["gia", "capacity", "interface", "drive", "ssdGen"]
+    },
+    {
+      "id": "hdd",
+      "label": "HDD",
+      "match": ["hdd", "luu-tru"],
+      "filters": ["gia", "capacity", "drive", "spin"]
+    },
+    {
+      "id": "monitor",
+      "label": "Màn hình",
+      "match": ["monitor"],
+      "filters": ["gia", "screen", "refresh", "resolution", "panel"]
+    },
+    {
+      "id": "mouse",
+      "label": "Chuột",
+      "match": ["mouse", "gaming-gear-va-phu-kien"],
+      "filters": ["gia", "connection", "pointer"]
+    },
+    {
+      "id": "keyboard",
+      "label": "Bàn phím",
+      "match": ["keyboard", "gaming-gear-va-phu-kien"],
+      "filters": ["gia", "layout", "keyType", "switchType", "connection"]
+    },
+    {
+      "id": "headset",
+      "label": "Tai nghe",
+      "match": ["headset", "gaming-gear-va-phu-kien"],
+      "filters": ["gia", "connection"]
+    },
+    {
+      "id": "speaker",
+      "label": "Loa",
+      "match": ["speaker", "gaming-gear-va-phu-kien"],
+      "filters": ["gia", "audio", "connection"]
+    },
+    {
+      "id": "arm",
+      "label": "Giá đỡ màn hình",
+      "match": ["arm-monitor-stand", "gaming-gear-va-phu-kien"],
+      "filters": ["gia", "mount"]
+    },
+    {
+      "id": "case",
+      "label": "Case",
+      "match": ["pc-case", "case-psu-cooling"],
+      "filters": ["gia", "form", "caseFront"]
+    },
+    {
+      "id": "psu",
+      "label": "Nguồn",
+      "match": ["psu", "case-psu-cooling"],
+      "filters": ["gia", "watt", "grade", "modular"]
+    },
+    {
+      "id": "cooling",
+      "label": "Tản nhiệt",
+      "match": ["cooling", "air-cooling", "liquid-cooling", "case-psu-cooling"],
+      "filters": ["gia", "cooler", "coolSize"]
+    },
+    {
+      "id": "fan",
+      "label": "Quạt case",
+      "match": ["case-fan", "cooling", "case-psu-cooling"],
+      "filters": ["gia", "coolSize"]
+    }
+  ]
+}

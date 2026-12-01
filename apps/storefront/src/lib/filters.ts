@@ -1,6 +1,7 @@
 import type { SampleProduct } from "@/data/catalog"
 import { danhMuc } from "@/data/danh-muc"
 import { productsForListing, searchProducts } from "@/lib/catalog"
+import { readCatalogTypes, filtersForSlug } from "@/lib/catalog-types"
 import { productAttrs, type ProductAttrs } from "@/lib/product-attrs"
 
 export type ListingQuery = {
@@ -12,6 +13,8 @@ export type ListingQuery = {
   spec?: string | string[]
   stock?: string
   sale?: string
+  tu?: string
+  den?: string
   page?: string
 }
 
@@ -30,27 +33,42 @@ export const priceBuckets = [
 ] as const
 
 const facetDefs: { id: string; label: string; get: (product: SampleProduct, attrs: ProductAttrs) => string | undefined }[] = [
-  { id: "brand", label: "Hãng", get: (_product, attrs) => attrs.brand },
+  { id: "brand", label: "Hãng", get: (_product, attrs) => (attrs.brand !== "YN Store" ? attrs.brand : undefined) },
   { id: "platform", label: "Nền tảng", get: (_product, attrs) => attrs.platform },
   { id: "purpose", label: "Nhu cầu", get: (_product, attrs) => attrs.purpose },
   { id: "series", label: "Dòng", get: (_product, attrs) => attrs.series },
+  { id: "line", label: "Dòng sản phẩm", get: (_product, attrs) => attrs.line },
   { id: "socket", label: "Socket", get: (_product, attrs) => attrs.socket },
+  { id: "cores", label: "Số nhân", get: (_product, attrs) => attrs.cores },
+  { id: "generation", label: "Thế hệ", get: (_product, attrs) => attrs.generation },
+  { id: "chipset", label: "Chipset", get: (_product, attrs) => attrs.chipset },
   { id: "ram", label: "Loại RAM", get: (product, attrs) => (product.category === "ram" || product.category.startsWith("mainboard") ? attrs.ramType : undefined) },
-  { id: "vram", label: "VRAM", get: (_product, attrs) => attrs.vram },
+  { id: "vram", label: "Bộ nhớ", get: (_product, attrs) => attrs.vram },
   { id: "capacity", label: "Dung lượng", get: (_product, attrs) => attrs.capacity },
   { id: "bus", label: "Bus", get: (_product, attrs) => attrs.bus },
+  { id: "kit", label: "Kit", get: (_product, attrs) => attrs.kit },
   { id: "interface", label: "Giao tiếp", get: (_product, attrs) => attrs.interface },
+  { id: "drive", label: "Chuẩn ổ", get: (_product, attrs) => attrs.drive },
+  { id: "ssdGen", label: "Chuẩn", get: (_product, attrs) => attrs.ssdGen },
+  { id: "spin", label: "Vòng quay", get: (_product, attrs) => attrs.spin },
   { id: "form", label: "Kích thước", get: (_product, attrs) => attrs.form },
+  { id: "caseFront", label: "Mặt trước", get: (_product, attrs) => attrs.caseFront },
   { id: "screen", label: "Kích thước màn", get: (_product, attrs) => attrs.screen },
   { id: "refresh", label: "Tần số quét", get: (_product, attrs) => attrs.refresh },
   { id: "resolution", label: "Độ phân giải", get: (_product, attrs) => attrs.resolution },
   { id: "panel", label: "Tấm nền", get: (_product, attrs) => attrs.panel },
   { id: "watt", label: "Công suất", get: (_product, attrs) => (attrs.watts ? `${attrs.watts}W` : undefined) },
   { id: "grade", label: "Chuẩn nguồn", get: (_product, attrs) => attrs.psuGrade },
+  { id: "modular", label: "Dây nguồn", get: (_product, attrs) => attrs.modular },
   { id: "cooler", label: "Loại tản", get: (_product, attrs) => attrs.cooler },
-  { id: "coolSize", label: "Cỡ tản / quạt", get: (_product, attrs) => attrs.coolSize },
+  { id: "coolSize", label: "Cỡ quạt", get: (_product, attrs) => attrs.coolSize },
   { id: "layout", label: "Layout", get: (_product, attrs) => attrs.layout },
+  { id: "keyType", label: "Loại phím", get: (_product, attrs) => attrs.keyType },
+  { id: "switchType", label: "Switch", get: (_product, attrs) => attrs.switchType },
   { id: "connection", label: "Kết nối", get: (_product, attrs) => attrs.connection },
+  { id: "pointer", label: "Dạng chuột", get: (_product, attrs) => attrs.pointer },
+  { id: "mount", label: "Kiểu gắn", get: (_product, attrs) => attrs.mount },
+  { id: "audio", label: "Cấu hình loa", get: (_product, attrs) => attrs.audio },
 ]
 
 export function asList(value: string | string[] | undefined) {
@@ -73,6 +91,8 @@ export function readListingQuery(input: Record<string, string | string[] | undef
     spec: input.spec,
     stock: one(input.stock),
     sale: one(input.sale),
+    tu: moneyParam(one(input.tu)),
+    den: moneyParam(one(input.den)),
     page: one(input.page),
   }
 }
@@ -101,6 +121,8 @@ export function listingHref(pathname: string, query: ListingQuery) {
   for (const value of asList(query.spec)) params.append("spec", value)
   if (query.stock === "1") params.set("stock", "1")
   if (query.sale === "1") params.set("sale", "1")
+  if (query.tu) params.set("tu", query.tu)
+  if (query.den) params.set("den", query.den)
   if (query.page && query.page !== "1") params.set("page", query.page)
   const text = params.toString()
   return text ? `${pathname}?${text}` : pathname
@@ -128,7 +150,7 @@ export function toggleFacet(query: ListingQuery, id: string, value: string): Lis
 }
 
 export function clearFacets(query: ListingQuery): ListingQuery {
-  return { ...query, brand: undefined, gia: undefined, spec: undefined, stock: undefined, sale: undefined }
+  return { ...query, brand: undefined, gia: undefined, spec: undefined, stock: undefined, sale: undefined, tu: undefined, den: undefined }
 }
 
 export function activeFilterCount(query: ListingQuery) {
@@ -137,7 +159,9 @@ export function activeFilterCount(query: ListingQuery) {
     asList(query.gia).length +
     asList(query.spec).length +
     (query.stock === "1" ? 1 : 0) +
-    (query.sale === "1" ? 1 : 0)
+    (query.sale === "1" ? 1 : 0) +
+    (query.tu ? 1 : 0) +
+    (query.den ? 1 : 0)
   )
 }
 
@@ -145,34 +169,92 @@ function orUndefined(values: string[]) {
   return values.length > 0 ? values : undefined
 }
 
-export function buildFacets(products: SampleProduct[]): Facet[] {
-  const facets: Facet[] = []
-  const priceOptions = priceBuckets
-    .map((bucket) => ({
-      value: bucket.id,
-      label: bucket.label,
-      count: products.filter((product) => inBucket(product.price, bucket.min, bucket.max)).length,
-    }))
-    .filter((option) => option.count > 0)
-  if (priceOptions.length > 1) facets.push({ id: "gia", label: "Khoảng giá", options: priceOptions })
+export function formatDong(value: number) {
+  if (!Number.isFinite(value)) return ""
+  if (value >= 1_000_000) {
+    const rounded = Math.round((value / 1_000_000) * 10) / 10
+    const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(".", ",")
+    return `${text} triệu`
+  }
+  if (value >= 1_000) return `${Math.round(value / 1_000)} nghìn`
+  return `${Math.round(value)}đ`
+}
 
-  for (const def of facetDefs) {
+export function buildFacets(products: SampleProduct[], allowed: string[] | null = null): Facet[] {
+  const catalog = readCatalogTypes()
+  const labelOf = (id: string, fallback: string) => catalog.attributes.find((item) => item.id === id)?.label ?? fallback
+  const rich = allowed != null
+  const ids = allowed ?? ["gia", ...facetDefs.map((def) => def.id)]
+  const facets: Facet[] = []
+
+  for (const id of ids) {
+    if (id === "gia") {
+      const options = adaptivePrices(products)
+      if (options.length === 0 || (!rich && options.length < 2)) continue
+      facets.push({ id: "gia", label: labelOf("gia", "Khoảng giá"), options })
+      continue
+    }
+    const def = facetDefs.find((item) => item.id === id)
+    if (!def) continue
     const counts = new Map<string, number>()
     for (const product of products) {
       const value = def.get(product, productAttrs(product))
       if (!value) continue
       counts.set(value, (counts.get(value) ?? 0) + 1)
     }
-    if (counts.size < 2) continue
+    if (counts.size === 0 || (!rich && counts.size < 2)) continue
     facets.push({
-      id: def.id,
-      label: def.label,
+      id,
+      label: labelOf(id, def.label),
       options: [...counts.entries()]
         .map(([value, count]) => ({ value, label: value, count }))
         .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi")),
     })
   }
   return facets
+}
+
+function adaptivePrices(products: SampleProduct[]): FacetOption[] {
+  const prices = products
+    .map((product) => product.price)
+    .filter((price): price is number => price != null && price > 0)
+    .sort((a, b) => a - b)
+  if (prices.length === 0) return []
+  const min = prices[0]
+  const max = prices[prices.length - 1]
+  if (max - min < 1_000) {
+    return [{ value: `${min}-${max + 1}`, label: formatDong(min), count: prices.length }]
+  }
+  const parts = Math.min(4, Math.max(2, Math.round(prices.length / 3)))
+  const cuts = [min]
+  for (let index = 1; index < parts; index += 1) {
+    const sample = prices[Math.min(prices.length - 1, Math.floor((prices.length * index) / parts))]
+    const edge = snapPrice(sample)
+    if (edge > cuts[cuts.length - 1] && edge < max) cuts.push(edge)
+  }
+  cuts.push(max)
+  const options: FacetOption[] = []
+  for (let index = 0; index < cuts.length - 1; index += 1) {
+    const lo = cuts[index]
+    const hi = cuts[index + 1]
+    const last = index === cuts.length - 2
+    const count = prices.filter((price) => price >= lo && (last ? price <= hi : price < hi)).length
+    if (count === 0) continue
+    options.push({
+      value: `${lo}-${last ? hi + 1 : hi}`,
+      label: `Từ ${formatDong(lo)} - ${formatDong(hi)}`,
+      count,
+    })
+  }
+  return options
+}
+
+function snapPrice(value: number) {
+  const million = value / 1_000_000
+  if (million >= 20) return Math.round(million / 5) * 5 * 1_000_000
+  if (million >= 5) return Math.round(million) * 1_000_000
+  if (million >= 1) return (Math.round(million * 2) / 2) * 1_000_000
+  return Math.round(value / 100_000) * 100_000
 }
 
 export function listingMeta(products: SampleProduct[]) {
@@ -199,10 +281,12 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
     if (query.stock === "1" && (product.price == null || product.stock <= 0)) return false
     if (query.sale === "1" && !(product.compareAt && product.price && product.compareAt > product.price)) return false
     if (brands.length > 0 && !brands.includes(attrs.brand)) return false
-    if (prices.length > 0) {
-      const bucket = priceBuckets.find((item) => inBucket(product.price, item.min, item.max))
-      if (!bucket || !prices.includes(bucket.id)) return false
-    }
+    if (prices.length > 0 && !prices.some((token) => matchesPriceToken(product.price, token))) return false
+    const tu = moneyBound(query.tu)
+    const den = moneyBound(query.den)
+    if ((tu != null || den != null) && product.price == null) return false
+    if (tu != null && product.price! < tu) return false
+    if (den != null && product.price! > den) return false
     for (const [id, values] of grouped) {
       const current = facetDefs.find((def) => def.id === id)?.get(product, attrs)
       if (!current || !values.includes(current)) return false
@@ -213,6 +297,29 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
 
 function inBucket(price: number | null, min: number, max: number) {
   return price != null && price >= min && price < max
+}
+
+function moneyBound(value: string | undefined) {
+  if (!value || !/^\d+$/.test(value)) return null
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000_000) return null
+  return amount
+}
+
+function moneyParam(value: string | undefined) {
+  const amount = moneyBound(value)
+  return amount == null ? undefined : String(amount)
+}
+
+function matchesPriceToken(price: number | null, token: string) {
+  const bucket = priceBuckets.find((item) => item.id === token)
+  if (bucket) return inBucket(price, bucket.min, bucket.max)
+  const cut = token.indexOf("-")
+  if (cut <= 0) return false
+  const lo = Number(token.slice(0, cut))
+  const hi = Number(token.slice(cut + 1))
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < 1000) return false
+  return price != null && price >= lo && price < hi
 }
 
 export function listingGroups(slug: string, products: SampleProduct[], current?: string): ListingGroup[] {
@@ -234,7 +341,7 @@ export function listProducts(slug: string | null, query: ListingQuery) {
     total: grouped.length,
     pool: base.length,
     products: applyFilters(grouped, query),
-    facets: buildFacets(base),
+    facets: buildFacets(base, filtersForSlug(slug)),
     groups: slug ? listingGroups(slug, found, query.nhom) : [],
     meta: listingMeta(base),
   }

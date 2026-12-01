@@ -13,6 +13,7 @@ import { sampleProducts, type SampleProduct } from "@/data/catalog"
 import { shop } from "@/data/shop"
 import { findProduct } from "@/lib/catalog"
 import { budgetShares, buildChecks, buildSlots, partNote, productsForSlot, reviewBuild, type BuildCheck, type BuildSlot } from "@/lib/build"
+import { filtersForCategories } from "@/lib/catalog-types"
 import {
   activeFilterCount,
   applyFilters,
@@ -281,7 +282,7 @@ function PartPicker({
     closeRef.current = onClose
   }, [onClose])
   const catalog = useMemo(() => productsForSlot(slot), [slot])
-  const facets = useMemo(() => buildFacets(catalog), [catalog])
+  const facets = useMemo(() => buildFacets(catalog, filtersForCategories(slot.categories)), [catalog, slot.categories])
   const choices = applyFilters(catalog, filters)
     .filter((product) => {
       const words = fold(text).split(/\s+/).filter(Boolean)
