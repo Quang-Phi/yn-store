@@ -51,7 +51,7 @@ export function statusLabel(status: OrderStatus) {
   if (status === "confirmed") return "Đã xác nhận"
   if (status === "shipping") return "Đang giao"
   if (status === "done") return "Hoàn tất"
-  if (status === "expired") return "Hết hạn giữ hàng"
+  if (status === "expired") return "Đã đóng"
   return "Đã hủy"
 }
 

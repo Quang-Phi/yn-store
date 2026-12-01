@@ -279,9 +279,6 @@ export function CheckoutForm() {
               <dd className="text-lg font-semibold text-primary">{formatVnd(merchandise + (readyAddress ? fee : 0))}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            Bước này chưa tạo đơn và chưa giữ hàng. Giá và tồn được kiểm lại khi xác nhận.
-          </p>
         </aside>
       </form>
     </>

@@ -74,7 +74,7 @@ export function CheckoutConfirm() {
     quoteCheckout({ draft, payment, lines }).then((result) => {
       if (!cancel) setQuote(result)
     }).catch(() => {
-      if (!cancel) setError("Chưa kiểm được tồn. Thử lại.")
+      if (!cancel) setError("Chưa tính được đơn. Thử lại.")
     })
     return () => {
       cancel = true
@@ -141,14 +141,17 @@ export function CheckoutConfirm() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 font-medium">{line.name}</span>
-                      <span className="mt-1 block text-muted-foreground">Số lượng {line.qty} · còn {line.available}</span>
+                      <span className="mt-1 block text-muted-foreground">
+                        Số lượng {line.qty}
+                        {line.available < line.qty ? ` · chỉ còn ${line.available}` : line.available <= 5 ? ` · còn ${line.available}` : ""}
+                      </span>
                     </span>
                     <span className="font-medium">{formatVnd(line.price * line.qty)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">{quote && !quote.ok ? quote.message : "Đang kiểm tra tồn và giá."}</p>
+              <p className="text-sm text-muted-foreground">{quote && !quote.ok ? quote.message : "Đang tính lại giá."}</p>
             )}
           </Review>
           <Review title="Người đặt" href="/checkout">
@@ -174,8 +177,8 @@ export function CheckoutConfirm() {
         <aside className="rounded-2xl border bg-card p-4 shadow-sm lg:sticky lg:top-[var(--site-header)]">
           <h2 className="font-semibold">Thanh toán và xác nhận</h2>
           <div className="mt-3 grid gap-2">
-            <Pay checked={payment === "cod"} title="Tiền mặt khi nhận" text="Thu lúc giao hoặc lúc nhận tại cửa hàng. Chưa ghi đã thu." onPick={() => setPayment("cod")} />
-            <Pay checked={payment === "transfer"} title="Chuyển khoản" text="Giữ hàng 24 giờ. Hết hạn chưa ghi nhận tiền thì trả hàng về kho." onPick={() => setPayment("transfer")} />
+            <Pay checked={payment === "cod"} title="Tiền mặt khi nhận" text="Trả khi nhận hàng hoặc khi đến cửa hàng." onPick={() => setPayment("cod")} />
+            <Pay checked={payment === "transfer"} title="Chuyển khoản" text="Chuyển trong 24 giờ. Quá hạn cửa hàng chưa nhận được tiền thì đơn tự đóng." onPick={() => setPayment("transfer")} />
           </div>
           <dl className="mt-4 space-y-2 text-sm">
             <Row label="Tiền hàng" value={quote?.ok ? formatVnd(quote.merchandise) : "..."} />
@@ -188,11 +191,8 @@ export function CheckoutConfirm() {
           {short.length > 0 ? <p className="mt-3 text-sm text-destructive">{short[0].available <= 0 ? `${short[0].name} vừa hết hàng.` : `${short[0].name} chỉ còn ${short[0].available}.`}</p> : null}
           {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
           <Button type="button" className="mt-4 w-full" disabled={pending || !payKey || !quote?.ok || short.length > 0} onClick={submit}>
-            {pending ? "Đang giữ hàng..." : "Đặt hàng"}
+            {pending ? "Đang đặt hàng..." : "Đặt hàng"}
           </Button>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            Bấm Đặt hàng mới giữ tồn và tạo đơn. Bấm lại cùng nội dung không tạo thêm đơn. Nếu người khác vừa mua hết, đơn không được tạo và không ghi nhận tiền.
-          </p>
         </aside>
       </div>
     </>

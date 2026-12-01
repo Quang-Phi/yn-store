@@ -174,9 +174,11 @@ export function CartView() {
                 <dd className="text-lg font-semibold text-primary">{formatVnd(payable)}</dd>
               </div>
             </dl>
-            <p className="mt-3 text-xs leading-5 text-muted-foreground">
-              Đã chọn {chosen.length} / {items.length} sản phẩm. Giỏ chưa giữ hàng. Tồn chỉ trừ khi xác nhận đơn.
-            </p>
+            {chosen.length < items.length ? (
+              <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                Tạm tính theo {chosen.length} sản phẩm đã chọn.
+              </p>
+            ) : null}
             {payable === 0 ? (
               <Button type="button" className="mt-4 w-full" disabled>
                 Tiếp theo

@@ -137,11 +137,11 @@ function OrderCard({ order }: { order: StoredOrder }) {
           <p className="text-sm text-muted-foreground">Mã đơn</p>
           <p className="text-2xl font-semibold">{order.code}</p>
           <p className="mt-1 text-sm text-muted-foreground">Đặt lúc {placed} giờ Việt Nam</p>
-          {status === "cancelled" ? <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm">Đơn đã hủy. Hàng được trả về kho nếu chưa xuất.</p> : null}
-          {status === "expired" ? <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm">Hết hạn giữ hàng vì chưa ghi nhận tiền. Hàng được mở bán lại.</p> : null}
+          {status === "cancelled" ? <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm">Đơn đã hủy.</p> : null}
+          {status === "expired" ? <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm">Đơn đã đóng vì chưa nhận được tiền chuyển khoản trong 24 giờ.</p> : null}
           {status === "awaiting_payment" ? (
             <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-sm leading-6">
-              Đang giữ hàng{order.holdUntil ? ` đến ${when(order.holdUntil)} giờ Việt Nam` : ""}. Chưa ghi nhận tiền chuyển khoản. Hết hạn mà chưa nhận tiền thì đơn đóng và hàng về kho.
+              Chuyển khoản{order.holdUntil ? ` trước ${when(order.holdUntil)} giờ Việt Nam` : " trong 24 giờ"}. Quá hạn cửa hàng chưa nhận được tiền thì đơn tự đóng.
             </p>
           ) : null}
           {!closed ? (

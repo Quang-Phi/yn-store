@@ -425,15 +425,15 @@ export const cmsPages: Record<string, { title: string; body: string }> = {
   },
   "huong-dan-dat-hang": {
     title: "Hướng dẫn đặt hàng",
-    body: "Thêm hàng vào giỏ, điền thông tin người đặt và cách nhận hàng, rồi mở bước xác nhận. Đơn và việc giữ tồn chỉ xảy ra khi bấm Đặt hàng. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ cho đến khi cửa hàng ghi nhận tiền. Giữ mã đơn và số điện thoại để theo dõi.",
+    body: "Thêm hàng vào giỏ, điền thông tin người đặt và cách nhận hàng, xem lại ở bước xác nhận rồi bấm Đặt hàng. Tiền mặt trả khi nhận. Chuyển khoản trong 24 giờ, quá hạn cửa hàng chưa nhận được tiền thì đơn tự đóng. Giữ mã đơn và số điện thoại để theo dõi.",
   },
   "chinh-sach-van-chuyen": {
     title: "Chính sách vận chuyển",
-    body: "Nhận tại cửa hàng không tính phí. Giao tiêu chuẩn nội thành TP. Hồ Chí Minh 30.000đ, các tỉnh thành khác trong danh sách 50.000đ. Phí hiện sau khi có địa chỉ. Giỏ hàng chưa giữ tồn.",
+    body: "Nhận tại cửa hàng không tính phí. Giao tiêu chuẩn nội thành TP. Hồ Chí Minh 30.000đ, các tỉnh thành khác trong danh sách 50.000đ. Phí hiện sau khi có địa chỉ.",
   },
   "chinh-sach-thanh-toan": {
     title: "Chính sách thanh toán",
-    body: "Tiền mặt thu khi nhận hàng, chưa ghi là đã thu lúc đặt. Chuyển khoản ở trạng thái chưa nhận tiền cho đến khi nhân viên ghi nhận; hết 24 giờ thì giữ hàng được trả về kho. Bấm đặt lại cùng một lần xác nhận không tạo đơn thứ hai. Hết hàng thì không tạo đơn và không ghi nhận tiền.",
+    body: "Tiền mặt trả khi nhận hàng hoặc khi đến cửa hàng. Chuyển khoản trong 24 giờ kể từ lúc đặt. Quá hạn cửa hàng chưa nhận được tiền thì đơn tự đóng. Hết hàng thì đơn không được tạo.",
   },
   "gioi-thieu": {
     title: "Giới thiệu",
