@@ -216,7 +216,7 @@ function RegisterFields() {
 
   async function send() {
     if (password !== again) return setMessage("Mật khẩu nhập lại chưa khớp.")
-    if (!terms) return setMessage("Cần đồng ý điều khoản trước khi nhận mã.")
+    if (!terms) return
     setPending(true)
     const result = await startRegister({ name: `${lastName} ${firstName}`.trim(), target, password })
     setPending(false)
@@ -305,7 +305,7 @@ function RegisterFields() {
           .
         </span>
       </label>
-      <Button type="submit" className="h-11 w-full rounded-xl" disabled={pending}>
+      <Button type="submit" className="h-11 w-full rounded-xl" disabled={pending || !terms}>
         Nhận mã xác nhận
       </Button>
       {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
