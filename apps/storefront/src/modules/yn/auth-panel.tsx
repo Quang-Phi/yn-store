@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import Link from "next/link"
 import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -21,7 +22,7 @@ export function AuthPanel({
 
   return (
     <>
-      <div className={`auth-stage ${register ? "is-register" : ""}`}>
+      <div className={`auth-stage ${register ? "is-register" : ""}`} style={{ height: "min(576px, calc(100dvh - 3rem))" }}>
         <div className="auth-form auth-signup">
           <RegisterFields />
         </div>
@@ -140,7 +141,7 @@ function LoginFields() {
 
   if (step === "forgot" || step === "reset") {
     return (
-      <div className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8">
         <div className="mb-1 hidden md:block">
           <h2 className="text-2xl font-semibold">Quên mật khẩu</h2>
           <p className="mt-1 text-sm text-muted-foreground">Mã gửi tới đúng email hoặc số điện thoại đã nhập.</p>
@@ -174,7 +175,7 @@ function LoginFields() {
 
   return (
     <form
-      className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10"
+      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8"
       onSubmit={(event) => {
         event.preventDefault()
         void login()
@@ -236,7 +237,7 @@ function RegisterFields() {
 
   if (step === "code") {
     return (
-      <div className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8">
         <div className="mb-1 hidden md:block">
           <h2 className="text-2xl font-semibold">Nhập mã xác nhận</h2>
           <p className="mt-1 text-sm text-muted-foreground">Kiểm tra lại {target} trước khi nhập mã. Mã dùng một lần, hết hạn sau 10 phút.</p>
@@ -256,7 +257,7 @@ function RegisterFields() {
 
   return (
     <form
-      className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10"
+      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8"
       onSubmit={(event) => {
         event.preventDefault()
         void send()
@@ -264,9 +265,9 @@ function RegisterFields() {
     >
       <div className="mb-1 hidden md:block">
         <h2 className="text-2xl font-semibold">Tạo tài khoản</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Tài khoản chỉ dùng được sau khi nhập mã gửi về email hoặc số điện thoại.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Tạo tài khoản YN để mua sắm nhanh hơn và tích điểm thưởng.</p>
       </div>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <TextField label="Tên" icon={<User className="size-4" />} value={firstName} autoComplete="given-name" onChange={setFirstName} />
         <TextField label="Họ" icon={<User className="size-4" />} value={lastName} autoComplete="family-name" onChange={setLastName} />
       </div>
@@ -292,7 +293,17 @@ function RegisterFields() {
       <SecretField label="Nhập lại mật khẩu" autoComplete="new-password" value={again} onChange={setAgain} />
       <label className="flex items-start gap-2 text-left text-sm leading-5">
         <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} className="mt-1" />
-        Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật.
+        <span>
+          Tôi đồng ý với{" "}
+          <Link href="/pages/dieu-khoan-dich-vu" className="text-primary hover:underline">
+            điều khoản sử dụng
+          </Link>{" "}
+          và{" "}
+          <Link href="/pages/chinh-sach-bao-mat" className="text-primary hover:underline">
+            chính sách bảo mật
+          </Link>
+          .
+        </span>
       </label>
       <Button type="submit" className="h-11 w-full rounded-xl" disabled={pending}>
         Nhận mã xác nhận
