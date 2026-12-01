@@ -290,7 +290,7 @@
 
 .auth-stage {
   position: relative;
-  height: 576px;
+  height: 608px;
   max-height: calc(100dvh - 3rem);
   overflow: hidden;
   border-radius: 1.5rem;

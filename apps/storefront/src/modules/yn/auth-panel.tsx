@@ -22,7 +22,7 @@ export function AuthPanel({
 
   return (
     <>
-      <div className={`auth-stage ${register ? "is-register" : ""}`} style={{ height: "min(576px, calc(100dvh - 3rem))" }}>
+      <div className={`auth-stage ${register ? "is-register" : ""}`} style={{ height: "min(608px, calc(100dvh - 3rem))" }}>
         <div className="auth-form auth-signup">
           <RegisterFields />
         </div>
@@ -141,7 +141,7 @@ function LoginFields() {
 
   if (step === "forgot" || step === "reset") {
     return (
-      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8">
+      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8">
         <div className="mb-1 hidden md:block">
           <h2 className="text-2xl font-semibold">Quên mật khẩu</h2>
           <p className="mt-1 text-sm text-muted-foreground">Mã gửi tới đúng email hoặc số điện thoại đã nhập.</p>
@@ -175,7 +175,7 @@ function LoginFields() {
 
   return (
     <form
-      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8"
+      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8"
       onSubmit={(event) => {
         event.preventDefault()
         void login()
@@ -237,7 +237,7 @@ function RegisterFields() {
 
   if (step === "code") {
     return (
-      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8">
+      <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8">
         <div className="mb-1 hidden md:block">
           <h2 className="text-2xl font-semibold">Nhập mã xác nhận</h2>
           <p className="mt-1 text-sm text-muted-foreground">Kiểm tra lại {target} trước khi nhập mã. Mã dùng một lần, hết hạn sau 10 phút.</p>
@@ -257,7 +257,7 @@ function RegisterFields() {
 
   return (
     <form
-      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5 pr-14 md:px-8"
+      className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8"
       onSubmit={(event) => {
         event.preventDefault()
         void send()
