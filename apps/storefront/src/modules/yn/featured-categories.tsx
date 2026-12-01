@@ -5,16 +5,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
-import { highlightCategories } from "@/data/catalog"
-
-export function FeaturedCategories() {
-  const featured = highlightCategories.slice(0, 2)
-  const rest = highlightCategories.slice(2)
+export function FeaturedCategories({ title, items }: { title: string; items: { label: string; href: string; image: string }[] }) {
+  const featured = items.slice(0, 2)
+  const rest = items.slice(2)
 
   return (
     <section>
       <div className="mb-4 flex items-end justify-between">
-        <h2 className="text-xl font-semibold tracking-tight">Danh mục nổi bật</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {featured.map((item, index) => (
@@ -33,7 +31,7 @@ function FeatureTile({
   index,
   large = false,
 }: {
-  item: (typeof highlightCategories)[number]
+  item: { label: string; href: string; image: string }
   index: number
   large?: boolean
 }) {

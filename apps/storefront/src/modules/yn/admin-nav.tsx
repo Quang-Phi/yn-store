@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { GalleryHorizontal, Images, Layers, LayoutDashboard, Mail, Menu, Package, Palette, ShoppingBag, Store, Warehouse } from "lucide-react"
+import { GalleryHorizontal, House, Images, Layers, LayoutDashboard, Mail, Menu, Package, Palette, ShoppingBag, Store, Warehouse } from "lucide-react"
 
 const groups = [
   {
@@ -25,6 +25,7 @@ const groups = [
   {
     label: "Nội dung",
     items: [
+      { href: "/admin/trang-chu", label: "Trang chủ", icon: House },
       { href: "/admin/banner", label: "Banner", icon: GalleryHorizontal },
       { href: "/admin/menu", label: "Menu", icon: Menu },
     ],

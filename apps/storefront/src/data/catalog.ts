@@ -1,6 +1,6 @@
 import opsFile from "./catalog-ops.json"
 
-import type { CatalogOpsFile, CreatedProduct } from "@/lib/catalog-ops"
+import type { CatalogOpsFile, CreatedProduct, ProductDetails } from "@/lib/catalog-ops"
 import { defaultStock } from "@/lib/stock"
 
 export type SampleProduct = {
@@ -17,6 +17,7 @@ export type SampleProduct = {
   images?: string[]
   hidden?: boolean
   custom?: boolean
+  details?: ProductDetails
 }
 
 type SeedProduct = Omit<SampleProduct, "stock" | "images" | "hidden" | "custom">
@@ -274,6 +275,7 @@ function withOverride(product: SeedProduct, extra: CatalogOpsFile["items"][strin
     images,
     hidden: extra?.hidden === true,
     stock: typeof extra?.stock === "number" ? extra.stock : defaultStock(product.handle),
+    details: extra?.details,
   }
 }
 
@@ -292,6 +294,7 @@ function fromCreated(item: CreatedProduct): SampleProduct {
     stock: item.stock,
     hidden: item.hidden === true,
     custom: true,
+    details: item.details,
   }
 }
 

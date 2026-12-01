@@ -1,3 +1,24 @@
+export type SpecRow = {
+  id: string
+  label: string
+  value: string
+}
+
+export type StoryBlock = {
+  title: string
+  body: string
+}
+
+export type ProductDetails = {
+  brand?: string
+  warranty?: string
+  sku?: string
+  summary?: string
+  specs?: SpecRow[]
+  story?: StoryBlock[]
+  promises?: string[]
+}
+
 export type ProductOverride = {
   name?: string
   price?: number | null
@@ -8,6 +29,7 @@ export type ProductOverride = {
   hidden?: boolean
   image?: string
   images?: string[]
+  details?: ProductDetails
 }
 
 export type CreatedProduct = {
@@ -21,6 +43,7 @@ export type CreatedProduct = {
   images?: string[]
   stock: number
   hidden?: boolean
+  details?: ProductDetails
 }
 
 export type CatalogOpsFile = {
@@ -69,6 +92,8 @@ export function sanitizeOverride(value: unknown): ProductOverride | null {
     const images = raw.images.filter((image): image is string => typeof image === "string" && safeImage(image)).slice(0, 6)
     if (images.length > 0) next.images = images
   }
+  const details = sanitizeDetails(raw.details)
+  if (details) next.details = details
   return next
 }
 
@@ -90,7 +115,68 @@ export function sanitizeCreated(value: unknown): CreatedProduct | null {
     images: override?.images,
     stock: override?.stock ?? 0,
     hidden: override?.hidden,
+    details: override?.details,
   }
+}
+
+export function sanitizeDetails(value: unknown): ProductDetails | undefined {
+  if (!value || typeof value !== "object") return undefined
+  const raw = value as ProductDetails
+  const details: ProductDetails = {}
+  const brand = clip(raw.brand, 40)
+  const warranty = clip(raw.warranty, 80)
+  const sku = clip(raw.sku, 40)
+  const summary = clip(raw.summary, 280)
+  if (brand) details.brand = brand
+  if (warranty) details.warranty = warranty
+  if (sku) details.sku = sku
+  if (summary) details.summary = summary
+  if (Array.isArray(raw.specs)) {
+    const specs = raw.specs.flatMap((item) => {
+      if (!item || typeof item !== "object") return []
+      const row = item as SpecRow
+      const label = clip(row.label, 60)
+      const text = clip(row.value, 120)
+      if (!label || !text) return []
+      const id = /^[a-z0-9-]{1,60}$/.test(row.id ?? "") ? row.id : slugId(label)
+      return [{ id, label, value: text }]
+    }).slice(0, 40)
+    if (specs.length > 0) details.specs = specs
+  }
+  if (Array.isArray(raw.story)) {
+    const story = raw.story.flatMap((item) => {
+      if (!item || typeof item !== "object") return []
+      const row = item as StoryBlock
+      const title = clip(row.title, 80)
+      const body = clip(row.body, 600)
+      if (!title || !body) return []
+      return [{ title, body }]
+    }).slice(0, 6)
+    if (story.length > 0) details.story = story
+  }
+  if (Array.isArray(raw.promises)) {
+    const promises = raw.promises.flatMap((item) => {
+      const text = clip(item, 140)
+      return text ? [text] : []
+    }).slice(0, 6)
+    if (promises.length > 0) details.promises = promises
+  }
+  return Object.keys(details).length > 0 ? details : undefined
+}
+
+function clip(value: unknown, max: number) {
+  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max)
+}
+
+function slugId(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60) || "thong-so"
 }
 
 export function safeImage(value: string) {

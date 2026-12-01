@@ -5,8 +5,9 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 
 import { removeCreatedProduct, saveCatalogProduct, uploadProductImage } from "@/lib/catalog-actions"
+import type { ProductDetails, SpecRow, StoryBlock } from "@/lib/catalog-ops"
 import { formatVnd } from "@/lib/money"
-import type { AdminProduct } from "@/modules/yn/admin/model"
+import type { AdminProduct, EditorType } from "@/modules/yn/admin/model"
 import { Button } from "@/components/ui/button"
 
 const field = "h-9 w-full rounded-lg border bg-background px-2 text-sm"
@@ -15,10 +16,14 @@ export function ProductEditor({
   product,
   categories,
   media,
+  types,
+  suggested,
 }: {
   product: AdminProduct | null
   categories: { slug: string; label: string }[]
   media: string[]
+  types: EditorType[]
+  suggested: ProductDetails
 }) {
   const router = useRouter()
   const [handle, setHandle] = useState(product?.handle ?? "")
@@ -29,6 +34,7 @@ export function ProductEditor({
   const [compareAt, setCompareAt] = useState(product?.compareAt ? String(product.compareAt) : "")
   const [stock, setStock] = useState(String(product?.stock ?? 0))
   const [chips, setChips] = useState(product?.chips.join(", ") ?? "")
+  const [details, setDetails] = useState<ProductDetails>(suggested)
   const [hidden, setHidden] = useState(product?.hidden ?? false)
   const [images, setImages] = useState(product?.images ?? [])
   const [picked, setPicked] = useState(media[0] ?? "/media/ram.jpg")
@@ -50,6 +56,7 @@ export function ProductEditor({
         hidden,
         image: nextImages[0],
         images: nextImages,
+        details,
       })
       setMessage(result.message)
       if (result.ok && "handle" in result) {
@@ -88,7 +95,7 @@ export function ProductEditor({
           <input value={name} onChange={(event) => setName(event.target.value)} className={`${field} mt-1`} />
         </label>
         <label className="block text-sm">
-          Thông số ngắn, cách nhau bởi dấu phẩy
+          Nhãn trên thẻ sản phẩm, cách nhau bởi dấu phẩy
           <input value={chips} onChange={(event) => setChips(event.target.value)} className={`${field} mt-1`} />
         </label>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -120,6 +127,7 @@ export function ProductEditor({
           Ngừng bán, ẩn khỏi cửa hàng
         </label>
         {price && !contact ? <p className="text-sm text-muted-foreground">Giá đang nhập: {formatVnd(money(price))}</p> : null}
+        <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} />
         <div className="flex flex-wrap gap-2">
           <Button type="button" disabled={pending} onClick={save}>
             {pending ? "Đang lưu" : "Lưu hàng"}
@@ -196,6 +204,159 @@ export function ProductEditor({
           />
         </label>
       </div>
+    </div>
+  )
+}
+
+function ProductDetailsFields({
+  category,
+  types,
+  details,
+  onChange,
+}: {
+  category: string
+  types: EditorType[]
+  details: ProductDetails
+  onChange: (details: ProductDetails) => void
+}) {
+  const type = types.find((item) => item.slug === category)
+  const attributes = type?.attributes ?? []
+  const specs = details.specs ?? []
+  const extras = specs.filter((row) => !attributes.some((attr) => attr.id === row.id || attr.label === row.label))
+
+  function valueOf(attr: EditorType["attributes"][number]) {
+    return specs.find((row) => row.id === attr.id)?.value ?? specs.find((row) => row.label === attr.label)?.value ?? ""
+  }
+
+  function setAttr(attr: EditorType["attributes"][number], value: string) {
+    const next = specs.filter((row) => row.id !== attr.id && row.label !== attr.label)
+    onChange({ ...details, specs: value.trim() ? [...next, { id: attr.id, label: attr.label, value }] : next })
+  }
+
+  function setExtra(index: number, patch: Partial<SpecRow>) {
+    const next = extras.map((row, itemIndex) => (itemIndex === index ? { ...row, ...patch } : row))
+    const kept = specs.filter((row) => attributes.some((attr) => attr.id === row.id || attr.label === row.label))
+    onChange({ ...details, specs: [...kept, ...next] })
+  }
+
+  return (
+    <div className="space-y-4 border-t pt-4">
+      <div>
+        <p className="font-semibold">Loại đang nhập: {type?.typeLabel ?? "Chưa khớp loại hàng"}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Các ô theo đúng thuộc tính của loại này. Dòng đã điền hiện trên trang sản phẩm và phần xem thêm.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          Hãng
+          <input value={details.brand ?? ""} onChange={(event) => onChange({ ...details, brand: event.target.value })} className={`${field} mt-1`} />
+        </label>
+        <label className="block text-sm">
+          Mã hiển thị
+          <input value={details.sku ?? ""} onChange={(event) => onChange({ ...details, sku: event.target.value })} className={`${field} mt-1`} />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          Bảo hành
+          <input value={details.warranty ?? ""} onChange={(event) => onChange({ ...details, warranty: event.target.value })} className={`${field} mt-1`} />
+        </label>
+      </div>
+      {attributes.length > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {attributes.map((attr) => (
+            <label key={attr.id} className="block text-sm">
+              {attr.label}
+              <input
+                value={valueOf(attr)}
+                list={attr.values.length > 0 ? `goi-y-${attr.id}` : undefined}
+                onChange={(event) => setAttr(attr, event.target.value)}
+                className={`${field} mt-1`}
+              />
+              {attr.values.length > 0 ? (
+                <datalist id={`goi-y-${attr.id}`}>
+                  {attr.values.map((value) => (
+                    <option key={value} value={value} />
+                  ))}
+                </datalist>
+              ) : null}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">Loại này chưa có thuộc tính trong quản trị loại hàng. Thêm dòng thông số bên dưới.</p>
+      )}
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Thông số khác đang hiện trên trang</p>
+        {extras.map((row, index) => (
+          <div key={`${row.id}-${index}`} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input value={row.label} onChange={(event) => setExtra(index, { label: event.target.value })} className={field} aria-label="Tên thông số" />
+            <input value={row.value} onChange={(event) => setExtra(index, { value: event.target.value })} className={field} aria-label="Giá trị thông số" />
+            <Button type="button" variant="outline" onClick={() => onChange({ ...details, specs: specs.filter((item) => item !== row) })}>
+              Bỏ
+            </Button>
+          </div>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onChange({ ...details, specs: [...specs, { id: `them-${specs.length}`, label: "", value: "" }] })}
+        >
+          Thêm dòng thông số
+        </Button>
+      </div>
+      <label className="block text-sm">
+        Đoạn mở đầu bảng thông số
+        <textarea value={details.summary ?? ""} rows={2} onChange={(event) => onChange({ ...details, summary: event.target.value })} className="mt-1 w-full rounded-lg border bg-background px-2 py-2 text-sm" />
+      </label>
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Dòng cam kết cạnh nút mua</p>
+        {(details.promises ?? []).map((line, index) => (
+          <input
+            key={index}
+            value={line}
+            aria-label={`Cam kết ${index + 1}`}
+            onChange={(event) => {
+              const promises = [...(details.promises ?? [])]
+              promises[index] = event.target.value
+              onChange({ ...details, promises })
+            }}
+            className={field}
+          />
+        ))}
+      </div>
+      <div className="space-y-3">
+        <p className="text-sm font-medium">Phần xem thêm</p>
+        {(details.story ?? []).map((block, index) => (
+          <StoryEditor key={index} index={index} block={block} onChange={(next) => {
+            const story = [...(details.story ?? [])]
+            story[index] = next
+            onChange({ ...details, story })
+          }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function StoryEditor({
+  index,
+  block,
+  onChange,
+}: {
+  index: number
+  block: StoryBlock
+  onChange: (block: StoryBlock) => void
+}) {
+  return (
+    <div className="space-y-2 rounded-xl border p-3">
+      <label className="block text-sm">
+        Tiêu đề mục {index + 1}
+        <input value={block.title} onChange={(event) => onChange({ ...block, title: event.target.value })} className={`${field} mt-1`} />
+      </label>
+      <label className="block text-sm">
+        Nội dung
+        <textarea value={block.body} rows={3} onChange={(event) => onChange({ ...block, body: event.target.value })} className="mt-1 w-full rounded-lg border bg-background px-2 py-2 text-sm" />
+      </label>
     </div>
   )
 }

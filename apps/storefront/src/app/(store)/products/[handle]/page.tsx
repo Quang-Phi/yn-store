@@ -92,25 +92,22 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <ul className="mt-5 space-y-2 text-sm">
-            <li className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-primary" />
-              Bảo hành tại cửa hàng theo thời hạn của mã hàng
-            </li>
-            <li className="flex items-center gap-2">
-              <Truck className="size-4 text-primary" />
-              Giao và kiểm tra máy trước khi nhận
-            </li>
-            <li className="flex items-center gap-2">
-              <Wrench className="size-4 text-primary" />
-              Lắp ráp, cài đặt khi mua PC hoặc linh kiện kèm máy
-            </li>
+            {facts.promises.map((line, index) => {
+              const Icon = index === 1 ? Truck : index === 2 ? Wrench : ShieldCheck
+              return (
+                <li key={line} className="flex items-center gap-2">
+                  <Icon className="size-4 shrink-0 text-primary" />
+                  {line}
+                </li>
+              )
+            })}
           </ul>
 
           <BuyBox product={product} />
         </div>
       </div>
 
-      <ProductStory product={product} facts={facts} image={images[1] ?? images[0]} />
+      <ProductStory sections={facts.story} image={images[1] ?? images[0]} />
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold tracking-tight">Thông số kỹ thuật</h2>

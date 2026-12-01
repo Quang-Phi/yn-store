@@ -11,7 +11,15 @@ export type ProductFacts = {
   summary: string
   highlights: Fact[]
   specs: Fact[]
+  promises: string[]
+  story: { title: string; body: string }[]
 }
+
+export const defaultPromises = [
+  "Bảo hành tại cửa hàng theo thời hạn của mã hàng",
+  "Giao và kiểm tra máy trước khi nhận",
+  "Lắp ráp, cài đặt khi mua PC hoặc linh kiện kèm máy",
+]
 
 const brands = [
   "ASUS",
@@ -27,17 +35,45 @@ const brands = [
 ]
 
 export function productFacts(product: SampleProduct): ProductFacts {
-  const brand = brands.find((item) => product.name.toLowerCase().includes(item.toLowerCase())) ?? "YN Store"
-  const specs = specsFor(product)
-  return {
-    sku: `YN-${product.handle.toUpperCase()}`,
+  const inferredBrand = brands.find((item) => product.name.toLowerCase().includes(item.toLowerCase())) ?? "YN Store"
+  const saved = product.details?.specs?.filter((item) => item.label.trim() && item.value.trim()) ?? []
+  const specs = saved.length > 0 ? saved.map((item) => ({ label: item.label, value: item.value })) : specsFor(product)
+  const brand = product.details?.brand?.trim() || inferredBrand
+  const warranty = product.details?.warranty?.trim() || (product.category === "pc-ynstore" ? "12 tháng phần lắp ráp, linh kiện theo hãng" : "36 tháng")
+  const sku = product.details?.sku?.trim() || `YN-${product.handle.toUpperCase()}`
+  const summary = product.details?.summary?.trim() || summaryFor(specs)
+  const promises = product.details?.promises?.filter(Boolean) ?? []
+  const story = product.details?.story?.filter((item) => item.title.trim() && item.body.trim()) ?? []
+  const facts = {
+    sku,
     brand,
-    warranty: product.category === "pc-ynstore" ? "12 tháng phần lắp ráp, linh kiện theo hãng" : "36 tháng",
+    warranty,
     availability: product.price == null ? "Liên hệ để chốt hàng" : stockLabel(product),
-    summary: summaryFor(specs),
+    summary,
     highlights: specs.slice(0, 4),
     specs,
+    promises: promises.length > 0 ? promises : defaultPromises,
+    story: [] as { title: string; body: string }[],
   }
+  facts.story = story.length > 0 ? story : defaultStory(product, facts)
+  return facts
+}
+
+export function defaultStory(product: { name: string }, facts: Pick<ProductFacts, "summary" | "brand" | "sku" | "highlights" | "warranty" | "availability">) {
+  return [
+    {
+      title: `Giới thiệu ${product.name}`,
+      body: `${product.name} đang được YN Store niêm yết để xem cấu hình trước khi chốt. ${facts.summary} Hãng ghi trên trang là ${facts.brand}, mã hàng ${facts.sku}.`,
+    },
+    {
+      title: "Điểm cần xem trước khi mua",
+      body: facts.highlights.length > 0 ? `${facts.highlights.map((fact) => `${fact.label}: ${fact.value}`).join(". ")}.` : "Các thông số chi tiết nằm ở bảng bên dưới.",
+    },
+    {
+      title: "Bảo hành và nhận hàng",
+      body: `Thời hạn ghi với mã này là ${facts.warranty}. Tình trạng niêm yết: ${facts.availability}. Cửa hàng giao trong nội thành và kiểm tra cùng khách trước khi nhận. Đổi trả theo chính sách đang đăng trên trang.`,
+    },
+  ]
 }
 
 function summaryFor(specs: Fact[]) {

@@ -28,6 +28,7 @@ export async function saveCatalogProduct(input: CreatedProduct) {
         hidden: product.hidden === true,
         image: product.image,
         images: product.images,
+        details: product.details,
       }
     } else {
       const index = ops.created.findIndex((item) => item.handle === product.handle)
