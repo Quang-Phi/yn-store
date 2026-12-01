@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 
 import { catalogProducts } from "@/data/catalog"
 import { confirmRegisterInBook, confirmResetInBook, loginWithPassword, startRegisterInBook, startResetInBook } from "@/lib/account-engine"
+import { deliverCode, smsBody } from "@/lib/otp-delivery"
 import { putStock, readCatalogOps, stockOf, writeCatalogOps } from "@/lib/catalog-store"
 import { emptyDraft, type CheckoutDraft } from "@/lib/checkout-policy"
 import { readBook, writeBook } from "@/lib/sale-book"
@@ -68,6 +69,18 @@ async function sellable(handle: string) {
 }
 
 async function main() {
+  assert.equal(smsBody("CODE la ma xac nhan YN Store cua ban", "123456"), "123456 la ma xac nhan YN Store cua ban")
+  assert.equal(smsBody("Ma {CODE} cua ban", "123456"), "Ma 123456 cua ban")
+  if (!process.env.SMTP_HOST && !process.env.SMTP_PASSWORD && !process.env.ESMS_API_KEY) {
+    const blockedMail = await deliverCode({ channel: "email", target: "a@example.com", code: "123456", requestId: "sale-check-mail" })
+    const blockedSms = await deliverCode({ channel: "phone", target: "0901437001", code: "123456", requestId: "sale-check-sms" })
+    const foreign = await deliverCode({ channel: "phone", target: "+6591234567", code: "123456", requestId: "sale-check-foreign" })
+    assert.equal(blockedMail.ok, false)
+    assert.equal(blockedSms.ok, false)
+    assert.equal(foreign.ok, false)
+  }
+  process.env.OTP_DELIVERY = "skip"
+
   await copyFile(opsPath, backup)
   await rm(bookPath, { force: true })
   if (process.env.DATABASE_URL) {

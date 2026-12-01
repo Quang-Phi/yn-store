@@ -59,7 +59,9 @@ export function EmailForm({ initial }: { initial: EmailSettings }) {
           Tài khoản SMTP
           <input value={mail.user} onChange={(event) => set("user", event.target.value)} className={field} />
         </label>
-        <p className="text-sm text-muted-foreground">Mật khẩu SMTP nhập trên máy chủ khi nối gửi thư, không lưu trong trang này.</p>
+        <p className="text-sm text-muted-foreground">
+          Mật khẩu SMTP để ở biến SMTP_PASSWORD trên máy chủ, không lưu trong trang này. Máy chủ, tài khoản và email gửi có thể khai ở đây hoặc bằng SMTP_HOST, SMTP_USER, SMTP_FROM.
+        </p>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={mail.onOrder} onChange={(event) => set("onOrder", event.target.checked)} />
           Báo đơn mới cho cửa hàng và gửi biên nhận cho khách
@@ -87,6 +89,8 @@ export function EmailForm({ initial }: { initial: EmailSettings }) {
         </p>
         <p className="mt-3 text-muted-foreground">
           {mail.host ? `Máy chủ ${mail.host}:${mail.port} đã được khai.` : "Chưa có máy chủ SMTP, nên thư chưa gửi ra ngoài."}
+          {" "}
+          Mã qua số điện thoại đi bằng eSMS: cần ESMS_API_KEY, ESMS_SECRET_KEY, ESMS_BRANDNAME và mẫu tin đã đăng ký với nhà mạng. Mẫu mặc định là «CODE la ma xac nhan YN Store cua ban»; đổi bằng ESMS_TEMPLATE nếu mẫu đã duyệt khác câu này.
         </p>
       </aside>
     </div>

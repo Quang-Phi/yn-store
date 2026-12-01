@@ -14,6 +14,7 @@ import {
   type Challenge,
 } from "@/lib/sale-book"
 import { toStoredPhone } from "@/lib/dial-codes"
+import { deliverCode } from "@/lib/otp-delivery"
 import { withSaleLock } from "@/lib/sale-lock"
 
 const scryptAsync = promisify(scrypt)
@@ -30,6 +31,11 @@ type AccountResult =
   | { ok: true; challengeId: string; devCode?: string; message: string }
   | { ok: false; message: string }
 
+type PreparedCode =
+  | { ok: false; message: string }
+  | { ok: true; challengeId: string; message: string }
+  | { ok: true; challengeId: string; code: string; channel: "email" | "phone"; target: string }
+
 export async function startRegisterInBook(input: {
   name: string
   target: string
@@ -41,7 +47,7 @@ export async function startRegisterInBook(input: {
   if (!target) return { ok: false, message: "Nhập email hoặc số điện thoại hợp lệ." }
   if (input.password.length < 8 || input.password.length > 72) return { ok: false, message: "Mật khẩu cần từ 8 ký tự." }
   const passwordHash = await hashPassword(input.password)
-  return withSaleLock(async () => {
+  const prepared = await withSaleLock(async (): Promise<PreparedCode> => {
     const book = await readBook()
     if (book.accounts.some((account) => account.email === target.value || account.phone === target.value)) {
       return { ok: false, message: "Tài khoản này đã có. Đăng nhập hoặc đặt lại mật khẩu." }
@@ -69,9 +75,11 @@ export async function startRegisterInBook(input: {
     }
     replaceChallenge(book, challenge)
     const failed = await saveBook(book)
-    if (failed) return { ok: false, message: failed }
-    return { ok: true, challengeId: challenge.id, ...devDelivery(code), message: sentMessage(target.channel) }
+    if (failed) return { ok: false as const, message: failed }
+    return { ok: true as const, challengeId: challenge.id, code, channel: target.channel, target: target.value }
   })
+  if (!prepared.ok || !("code" in prepared)) return prepared
+  return finishDelivery(prepared, sentMessage(prepared.channel))
 }
 
 export async function confirmRegisterInBook(challengeId: string, code: string) {
@@ -124,7 +132,7 @@ export async function loginWithPassword(target: string, password: string) {
 export async function startResetInBook(target: string): Promise<AccountResult> {
   const normalized = normalizeTarget(target)
   if (!normalized) return { ok: true, challengeId: "", message: resetMessage }
-  return withSaleLock(async () => {
+  const prepared = await withSaleLock(async (): Promise<PreparedCode> => {
     const book = await readBook()
     const account = book.accounts.find((item) => item.email === normalized.value || item.phone === normalized.value)
     if (!account) {
@@ -149,9 +157,11 @@ export async function startResetInBook(target: string): Promise<AccountResult> {
     }
     replaceChallenge(book, challenge)
     const failed = await saveBook(book)
-    if (failed) return { ok: false, message: failed }
-    return { ok: true, challengeId: challenge.id, ...devDelivery(code), message: resetMessage }
+    if (failed) return { ok: false as const, message: failed }
+    return { ok: true as const, challengeId: challenge.id, code, channel: normalized.channel, target: normalized.value }
   })
+  if (!prepared.ok || !("code" in prepared)) return prepared
+  return finishDelivery(prepared, resetMessage)
 }
 
 export async function confirmResetInBook(challengeId: string, code: string, password: string) {
@@ -299,13 +309,29 @@ async function saveBook(book: Book) {
 
 function sentMessage(channel: "email" | "phone") {
   return channel === "email"
-    ? "Mã 6 số đã tạo cho email này. Mã có hiệu lực 10 phút và chỉ dùng một lần."
-    : "Mã 6 số đã tạo cho số điện thoại này. Mã có hiệu lực 10 phút và chỉ dùng một lần."
+    ? "Mã 6 số đã gửi tới email này. Mã có hiệu lực 10 phút và chỉ dùng một lần."
+    : "Mã 6 số đã gửi tới số điện thoại này. Mã có hiệu lực 10 phút và chỉ dùng một lần."
 }
 
-function devDelivery(code: string) {
-  if (process.env.NODE_ENV === "production") return {}
-  return { devCode: code }
+async function finishDelivery(
+  prepared: { challengeId: string; code: string; channel: "email" | "phone"; target: string },
+  message: string,
+): Promise<AccountResult> {
+  const sent = await deliverCode({
+    channel: prepared.channel,
+    target: prepared.target,
+    code: prepared.code,
+    requestId: prepared.challengeId,
+  })
+  if (!sent.ok) {
+    await withSaleLock(async () => {
+      const book = await readBook()
+      book.challenges = book.challenges.filter((item) => item.id !== prepared.challengeId)
+      await saveBook(book)
+    })
+    return { ok: false, message: sent.message }
+  }
+  return { ok: true, challengeId: prepared.challengeId, ...(sent.exposeCode ? { devCode: prepared.code } : {}), message }
 }
 
 function normalizeTarget(value: string) {

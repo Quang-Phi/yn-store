@@ -16,7 +16,7 @@ Mở http://localhost:4187
 
 ## Luồng bán
 
-Giỏ chưa giữ hàng. Khách điền thông tin giao nhận, xem lại ở bước xác nhận, rồi bấm Đặt hàng. Lúc đó sổ bán giữ đủ số lượng của mọi dòng hoặc không giữ dòng nào, và cùng một lần bấm không tạo hai đơn. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ; hết hạn hoặc hủy trước khi giao thì nhả phần đang giữ. Khi đơn chuyển sang đang giao, số trong kho mới giảm. Đăng ký và quên mật khẩu dùng mã 6 số. Máy dev hiện mã trên form vì chưa nối email hoặc SMS. Tài khoản đã đăng nhập xem đơn và đổi mật khẩu ở `/accounts`.
+Giỏ chưa giữ hàng. Khách điền thông tin giao nhận, xem lại ở bước xác nhận, rồi bấm Đặt hàng. Lúc đó sổ bán giữ đủ số lượng của mọi dòng hoặc không giữ dòng nào, và cùng một lần bấm không tạo hai đơn. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ; hết hạn hoặc hủy trước khi giao thì nhả phần đang giữ. Khi đơn chuyển sang đang giao, số trong kho mới giảm. Đăng ký và quên mật khẩu gửi mã 6 số. Thư đi qua SMTP với `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` và `SMTP_FROM` (máy chủ và tài khoản trong trang quản trị cũng được dùng khi biến máy chủ để trống). Tin nhắn đi qua eSMS với `ESMS_API_KEY`, `ESMS_SECRET_KEY`, `ESMS_BRANDNAME` và mẫu `ESMS_TEMPLATE` có chữ `CODE`. Chưa có các biến này thì form báo chưa gửi được, không hiện mã. Tài khoản đã đăng nhập xem đơn và đổi mật khẩu ở `/accounts`.
 
 Khi chạy nhiều máy chủ, đặt `DATABASE_URL` trỏ tới PostgreSQL (Neon hoặc Postgres 16). Mọi lần ghi sổ nằm trong một transaction và khóa lẫn nhau. Không có `DATABASE_URL` thì bản nhiều máy chủ không ghi được file, nên từ chối xác nhận đơn và không báo đã giữ hàng.
 
