@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import { danhMuc } from "./src/data/danh-muc";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["postgres"],
   cacheComponents: true,
   partialPrefetching: true,
   allowedDevOrigins: ["127.0.0.1"],

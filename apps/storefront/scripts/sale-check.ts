@@ -38,10 +38,20 @@ function request(handle: string, qty: number, key: string, payment: "cod" | "tra
 async function setStock(handle: string, stock: number) {
   const ops = await readCatalogOps()
   putStock(ops, handle, stock)
+  if (process.env.DATABASE_URL) {
+    const { upsertInventory } = await import("../src/lib/sale-db")
+    await upsertInventory(handle, stock)
+    return
+  }
   await writeCatalogOps(ops)
 }
 
 async function stock(handle: string) {
+  if (process.env.DATABASE_URL) {
+    const { readOnHand } = await import("../src/lib/sale-db")
+    const onHand = await readOnHand(handle)
+    if (onHand != null) return onHand
+  }
   return stockOf(await readCatalogOps(), handle)
 }
 
@@ -60,6 +70,10 @@ async function sellable(handle: string) {
 async function main() {
   await copyFile(opsPath, backup)
   await rm(bookPath, { force: true })
+  if (process.env.DATABASE_URL) {
+    const { resetSaleTables } = await import("../src/lib/sale-db")
+    await resetSaleTables()
+  }
   const keys = new Set<string>()
   const key = () => {
     const value = crypto.randomUUID()
@@ -218,6 +232,10 @@ main()
   })
   .finally(async () => {
     await copyFile(backup, opsPath).catch(() => undefined)
+    if (process.env.DATABASE_URL) {
+      const { resetSaleTables } = await import("../src/lib/sale-db")
+      await resetSaleTables().catch(() => undefined)
+    }
     await rm(bookPath, { force: true })
     await rm(`${bookPath}.tmp`, { force: true })
     await rm("src/data/sale-book.lock", { force: true })

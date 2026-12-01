@@ -73,6 +73,10 @@ export function emptyBook(): Book {
 }
 
 export async function readBook(): Promise<Book> {
+  if (process.env.DATABASE_URL) {
+    const db = await import("@/lib/sale-db")
+    return db.readBookFromDatabase()
+  }
   try {
     return sanitizeBook(JSON.parse(await readFile(filePath, "utf8")))
   } catch (error) {
@@ -82,6 +86,10 @@ export async function readBook(): Promise<Book> {
 }
 
 export async function writeBook(book: Book) {
+  if (process.env.DATABASE_URL) {
+    const db = await import("@/lib/sale-db")
+    return db.writeBookToDatabase(book)
+  }
   const next = sanitizeBook(book)
   const tmp = `${filePath}.tmp`
   await writeFile(tmp, `${JSON.stringify(next, null, 2)}\n`)

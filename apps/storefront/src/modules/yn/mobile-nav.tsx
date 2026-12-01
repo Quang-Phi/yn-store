@@ -45,7 +45,9 @@ export function MobileNav({ menu }: { menu: MenuNode[] }) {
           <div className="flex gap-3 text-sm">
             {viewer ? (
               <>
-                <span className="font-medium">{viewer.name}</span>
+                <Link href="/accounts" className="font-medium" onClick={() => setOpen(false)}>
+                  {viewer.name}
+                </Link>
                 <button type="button" className="text-muted-foreground" onClick={() => { setOpen(false); logout() }}>
                   Đăng xuất
                 </button>

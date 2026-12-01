@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { stockOf, readCatalogOps } from "@/lib/catalog-store"
+import { overlayInventory } from "@/lib/sale-db"
 import { reservedCounts } from "@/lib/sale-engine"
 import { lowStockAt } from "@/lib/stock"
 import { adminProducts } from "@/modules/yn/admin/model"
@@ -10,7 +12,14 @@ export const metadata: Metadata = { title: "Tồn kho" }
 export const instant = false
 
 export default async function InventoryPage() {
-  const products = adminProducts().filter((product) => !product.hidden)
+  const ops = await readCatalogOps()
+  await overlayInventory(ops)
+  const products = adminProducts()
+    .filter((product) => !product.hidden)
+    .map((product) => {
+      const onHand = stockOf(ops, product.handle)
+      return onHand == null ? product : { ...product, stock: onHand }
+    })
   const reserved = await reservedCounts()
   return (
     <div className="px-4 py-6 lg:px-8">

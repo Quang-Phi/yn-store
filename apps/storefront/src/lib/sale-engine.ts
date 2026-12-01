@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { findProduct } from "@/lib/catalog"
 import type { CatalogOpsFile } from "@/lib/catalog-ops"
 import { putStock, readCatalogOps, stockOf, writeCatalogOps } from "@/lib/catalog-store"
+import { overlayInventory, persistSale } from "@/lib/sale-db"
 import {
   addressReady,
   draftProblems,
@@ -51,7 +52,7 @@ export async function quoteSale(input: unknown): Promise<Quote | SaleFailure> {
   const parsed = parseRequest(input, false)
   if ("error" in parsed) return { ok: false, code: "invalid", message: parsed.error }
   return withSaleLock(async () => {
-    const ops = await readCatalogOps()
+    const ops = await readOps()
     const book = await readBook()
     const before = structuredClone(ops)
     if (sweep(book, ops)) {
@@ -66,7 +67,7 @@ export async function placeSaleInBook(input: unknown): Promise<{ ok: true; repla
   const parsed = parseRequest(input, true)
   if ("error" in parsed) return { ok: false, code: "invalid", message: parsed.error }
   return withSaleLock(async () => {
-    const ops = await readCatalogOps()
+    const ops = await readOps()
     const book = await readBook()
     let before = structuredClone(ops)
     if (sweep(book, ops)) {
@@ -158,7 +159,7 @@ export async function placeSaleInBook(input: unknown): Promise<{ ok: true; repla
 
 export async function transitionOrder(code: string, next: OrderStatus) {
   return withSaleLock(async () => {
-    const ops = await readCatalogOps()
+    const ops = await readOps()
     const book = await readBook()
     let before = structuredClone(ops)
     if (sweep(book, ops)) {
@@ -200,7 +201,7 @@ export async function transitionOrder(code: string, next: OrderStatus) {
 
 export async function recordPaymentInBook(code: string) {
   return withSaleLock(async () => {
-    const ops = await readCatalogOps()
+    const ops = await readOps()
     const book = await readBook()
     let before = structuredClone(ops)
     if (sweep(book, ops)) {
@@ -226,7 +227,7 @@ export async function findOrderForCustomer(code: string, phone: string) {
   const digits = phone.replace(/\D/g, "")
   try {
     return await withSaleLock(async () => {
-      const ops = await readCatalogOps()
+      const ops = await readOps()
       const book = await readBook()
       const before = structuredClone(ops)
       if (sweep(book, ops)) await save(before, ops, book)
@@ -320,19 +321,19 @@ function releaseHold(_ops: CatalogOpsFile, hold: Hold) {
 }
 
 export async function sellableStock(handles: string[]) {
-  const ops = await readCatalogOps()
+  const ops = await readOps()
   const book = await readBook()
   return handles.slice(0, 30).map((handle) => ({ handle, available: sellable(ops, book, handle) }))
 }
 
 export async function withSellable<T extends { handle: string; stock: number }>(products: T[]) {
-  const ops = await readCatalogOps()
+  const ops = await readOps()
   const book = await readBook()
   return products.map((product) => ({ ...product, stock: sellable(ops, book, product.handle) }))
 }
 
 export async function reservedCounts() {
-  const ops = await readCatalogOps()
+  const ops = await readOps()
   const book = await readBook()
   const counts: Record<string, number> = {}
   for (const hold of book.holds) {
@@ -384,7 +385,21 @@ async function pickupAddress() {
   }
 }
 
+async function readOps() {
+  const ops = await readCatalogOps()
+  await overlayInventory(ops)
+  return ops
+}
+
 async function save(before: CatalogOpsFile, ops: CatalogOpsFile, book: Book) {
+  if (process.env.DATABASE_URL) {
+    try {
+      await persistSale(before, ops, book)
+      return null
+    } catch (error) {
+      return persistMessage(error)
+    }
+  }
   const stockChanged = JSON.stringify(before) !== JSON.stringify(ops)
   try {
     if (stockChanged) await writeCatalogOps(ops)

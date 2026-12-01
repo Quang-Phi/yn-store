@@ -1,6 +1,6 @@
 # YN Store
 
-Storefront Next.js cho cửa hàng linh kiện và PC. Hồ sơ nghiệp vụ nằm ở [YNSTORE.md](./YNSTORE.md). Backend Medusa chưa gắn. Sản phẩm trên web là dữ liệu mẫu.
+Storefront Next.js cho cửa hàng linh kiện và PC. Hồ sơ nghiệp vụ nằm ở [YNSTORE.md](./YNSTORE.md). Framework backend là Next.js. PostgreSQL giữ đơn, giữ hàng, tồn và tài khoản khi có `DATABASE_URL`. Chưa có biến này thì máy dev vẫn ghi sổ vào file. Sản phẩm trên web là dữ liệu mẫu.
 
 ## Chạy giao diện
 
@@ -16,4 +16,10 @@ Mở http://localhost:4187
 
 ## Luồng bán
 
-Giỏ chưa giữ hàng. Khách điền thông tin giao nhận, xem lại ở bước xác nhận, rồi bấm Đặt hàng. Lúc đó sổ bán giữ đủ số lượng của mọi dòng hoặc không giữ dòng nào, và cùng một lần bấm không tạo hai đơn. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ; hết hạn hoặc hủy trước khi giao thì nhả phần đang giữ. Khi đơn chuyển sang đang giao, số trong kho mới giảm. Đăng ký và quên mật khẩu dùng mã 6 số. Máy dev hiện mã trên form vì chưa nối email hoặc SMS. Bản nhiều máy chủ không ghi được sổ thì từ chối xác nhận đơn, không báo đã giữ hàng.
+Giỏ chưa giữ hàng. Khách điền thông tin giao nhận, xem lại ở bước xác nhận, rồi bấm Đặt hàng. Lúc đó sổ bán giữ đủ số lượng của mọi dòng hoặc không giữ dòng nào, và cùng một lần bấm không tạo hai đơn. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ; hết hạn hoặc hủy trước khi giao thì nhả phần đang giữ. Khi đơn chuyển sang đang giao, số trong kho mới giảm. Đăng ký và quên mật khẩu dùng mã 6 số. Máy dev hiện mã trên form vì chưa nối email hoặc SMS. Tài khoản đã đăng nhập xem đơn và đổi mật khẩu ở `/accounts`.
+
+Khi chạy nhiều máy chủ, đặt `DATABASE_URL` trỏ tới PostgreSQL (Neon hoặc Postgres 16). Mọi lần ghi sổ nằm trong một transaction và khóa lẫn nhau. Không có `DATABASE_URL` thì bản nhiều máy chủ không ghi được file, nên từ chối xác nhận đơn và không báo đã giữ hàng.
+
+```bash
+DATABASE_URL=postgres://ynstore:ynstore@127.0.0.1:5432/ynstore
+```

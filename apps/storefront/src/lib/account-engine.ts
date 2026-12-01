@@ -177,11 +177,40 @@ export async function confirmResetInBook(challengeId: string, code: string, pass
 export async function accountForToken(token: string) {
   if (!token) return null
   const book = await readBook()
-  const session = book.sessions.find((item) => item.tokenHash === hashToken(token) && Date.parse(item.expiresAt) > Date.now())
-  if (!session) return null
-  const account = book.accounts.find((item) => item.id === session.accountId)
+  const account = accountFromToken(book, token)
   if (!account) return null
   return { name: account.name, email: account.email, phone: account.phone }
+}
+
+export async function ordersForToken(token: string) {
+  if (!token) return []
+  const book = await readBook()
+  const account = accountFromToken(book, token)
+  if (!account) return []
+  const email = account.email.toLowerCase()
+  return book.orders.filter(
+    (order) => (account.phone && order.phone === account.phone) || (email && order.email.toLowerCase() === email),
+  )
+}
+
+export async function changePasswordInBook(token: string, current: string, next: string) {
+  if (!token) return { ok: false as const, message: "Phiên đăng nhập đã hết. Đăng nhập lại." }
+  if (next.length < 8 || next.length > 72) return { ok: false as const, message: "Mật khẩu mới cần từ 8 ký tự." }
+  if (next === current) return { ok: false as const, message: "Mật khẩu mới cần khác mật khẩu đang dùng." }
+  const passwordHash = await hashPassword(next)
+  return withSaleLock(async () => {
+    const book = await readBook()
+    const account = accountFromToken(book, token)
+    if (!account) return { ok: false as const, message: "Phiên đăng nhập đã hết. Đăng nhập lại." }
+    const valid = await verifyPassword(current, account.passwordHash)
+    if (!valid) return { ok: false as const, message: "Mật khẩu hiện tại chưa đúng." }
+    account.passwordHash = passwordHash
+    const hash = hashToken(token)
+    book.sessions = book.sessions.filter((session) => session.accountId !== account.id || session.tokenHash === hash)
+    const failed = await saveBook(book)
+    if (failed) return { ok: false as const, message: failed }
+    return { ok: true as const, message: "Đã đổi mật khẩu." }
+  })
 }
 
 export async function deleteSession(token: string) {
@@ -192,6 +221,12 @@ export async function deleteSession(token: string) {
     book.sessions = book.sessions.filter((session) => session.tokenHash !== hash)
     await saveBook(book)
   })
+}
+
+function accountFromToken(book: Book, token: string) {
+  const session = book.sessions.find((item) => item.tokenHash === hashToken(token) && Date.parse(item.expiresAt) > Date.now())
+  if (!session) return null
+  return book.accounts.find((item) => item.id === session.accountId) ?? null
 }
 
 function takeChallenge(book: Book, challengeId: string, code: string, purpose: Challenge["purpose"]) {

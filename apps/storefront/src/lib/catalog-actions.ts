@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { seedHandles } from "@/data/catalog"
 import { sanitizeCreated, sanitizeOverride, type CreatedProduct } from "@/lib/catalog-ops"
 import { devWriteBlocked, putStock, readCatalogOps, saveUpload, writeCatalogOps } from "@/lib/catalog-store"
+import { overlayInventory, persistInventoryDiff, upsertInventory, usesDatabase } from "@/lib/sale-db"
 import { withSaleLock } from "@/lib/sale-lock"
 
 export async function saveCatalogProduct(input: CreatedProduct) {
@@ -34,6 +35,7 @@ export async function saveCatalogProduct(input: CreatedProduct) {
       else ops.created.push(product)
     }
     await writeCatalogOps(ops)
+    if (usesDatabase()) await upsertInventory(product.handle, product.stock)
     revalidatePath("/", "layout")
     return { ok: true as const, message: "Đã lưu hàng hóa.", handle: product.handle }
   })
@@ -54,16 +56,19 @@ export async function removeCreatedProduct(handle: string) {
 }
 
 export async function saveStocks(rows: { handle: string; stock: number }[]) {
-  const blocked = devWriteBlocked("Bản đang chạy không ghi được tồn kho.")
+  const blocked = usesDatabase() ? null : devWriteBlocked("Bản đang chạy không ghi được tồn kho.")
   if (blocked) return blocked
   return withSaleLock(async () => {
     const ops = await readCatalogOps()
+    await overlayInventory(ops)
+    const before = structuredClone(ops)
     let changed = 0
     for (const row of rows) {
       if (putStock(ops, row.handle, row.stock)) changed += 1
     }
     if (changed === 0) return { ok: false as const, message: "Không có mã hàng nào để cập nhật." }
-    await writeCatalogOps(ops)
+    if (usesDatabase()) await persistInventoryDiff(before, ops)
+    else await writeCatalogOps(ops)
     revalidatePath("/", "layout")
     return { ok: true as const, message: `Đã cập nhật tồn của ${changed} mã.` }
   })

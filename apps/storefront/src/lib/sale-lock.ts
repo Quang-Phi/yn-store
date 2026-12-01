@@ -6,6 +6,9 @@ const lockPath = path.join(process.cwd(), "src/data/sale-book.lock")
 let tail: Promise<unknown> = Promise.resolve()
 
 export function withSaleLock<T>(task: () => Promise<T>): Promise<T> {
+  if (process.env.DATABASE_URL) {
+    return import("@/lib/sale-db").then((db) => db.withDatabaseLock(task))
+  }
   const run = tail.then(() => lockFile(task), () => lockFile(task))
   tail = run.then(
     () => undefined,

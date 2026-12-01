@@ -4,10 +4,12 @@ import { cookies } from "next/headers"
 
 import {
   accountForToken,
+  changePasswordInBook,
   confirmRegisterInBook,
   confirmResetInBook,
   deleteSession,
   loginWithPassword,
+  ordersForToken,
   startRegisterInBook,
   startResetInBook,
 } from "@/lib/account-engine"
@@ -43,6 +45,16 @@ export async function confirmReset(input: { challengeId: string; code: string; p
 export async function currentAccount() {
   const jar = await cookies()
   return accountForToken(jar.get(cookieName)?.value ?? "")
+}
+
+export async function listMyOrders() {
+  const jar = await cookies()
+  return ordersForToken(jar.get(cookieName)?.value ?? "")
+}
+
+export async function changePassword(input: { current: string; next: string }) {
+  const jar = await cookies()
+  return changePasswordInBook(jar.get(cookieName)?.value ?? "", input.current, input.next)
 }
 
 export async function logoutAccount() {
