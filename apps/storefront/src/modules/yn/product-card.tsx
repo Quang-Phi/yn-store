@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
 
 import type { SampleProduct } from "@/data/catalog"
 import { formatVnd } from "@/lib/money"
@@ -22,13 +23,17 @@ export function ProductCard({ product }: { product: SampleProduct }) {
             alt=""
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
-            className="object-cover transition duration-700 ease-out group-hover:scale-105"
+            className="product-shot object-cover"
           />
           {product.price != null && product.stock <= 0 ? (
             <span className="absolute top-2.5 right-2.5 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold text-white">
               Tạm hết hàng
             </span>
           ) : null}
+          <span className="pointer-events-none absolute inset-x-3 bottom-1.5 z-10 flex items-center justify-between text-[11px] font-semibold tracking-wide text-zinc-800 opacity-0 transition delay-100 duration-500 group-hover:opacity-100">
+            <span>Xem chi tiết</span>
+            <ArrowUpRight className="size-3.5" />
+          </span>
           {product.badge || discount ? (
             <span className="absolute top-2.5 left-2.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground shadow-sm">
               {product.badge ?? `-${discount}%`}

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import Link from "next/link"
 
 import type { MenuNode } from "@/data/menu"
@@ -8,6 +9,7 @@ import { ThemeToggle } from "@/modules/yn/theme-toggle"
 import { MegaMenu } from "@/modules/yn/mega-menu"
 import { MobileNav } from "@/modules/yn/mobile-nav"
 import { HeaderOffset } from "@/modules/yn/header-offset"
+import { RouteProgress } from "@/modules/yn/route-progress"
 import { SearchBox } from "@/modules/yn/search-box"
 
 export function SiteHeader({ menu }: { menu: MenuNode[] }) {
@@ -49,6 +51,9 @@ export function SiteHeader({ menu }: { menu: MenuNode[] }) {
         <SearchBox className="mt-3 md:hidden" />
       </div>
       <MegaMenu menu={menu} />
+      <Suspense fallback={null}>
+        <RouteProgress />
+      </Suspense>
     </header>
   )
 }

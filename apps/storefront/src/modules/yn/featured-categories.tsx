@@ -90,7 +90,7 @@ function FeatureTile({
           <ArrowUpRight className="size-4 transition duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </span>
-      <span className="absolute inset-x-4 bottom-0 h-px origin-left scale-x-0 bg-white/80 transition duration-500 group-hover:scale-x-100" />
+      <span className="feature-line pointer-events-none absolute inset-x-5 bottom-2 z-20 rounded-full" />
     </Link>
   )
 }
