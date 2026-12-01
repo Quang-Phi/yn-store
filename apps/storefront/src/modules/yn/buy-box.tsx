@@ -31,20 +31,23 @@ export function BuyBox({ product }: { product: SampleProduct }) {
     else setQty(product.handle, qtyToSave)
   }
 
+  const purchasable = product.price != null && canPurchase(product)
+
   return (
     <div className="mt-6 space-y-3">
       {product.price == null ? (
         <p className="rounded-2xl bg-muted px-4 py-3 text-sm">
           Sản phẩm chưa có giá niêm yết. Gọi {shop.phoneDisplay} để hỏi hàng.
         </p>
-      ) : !canPurchase(product) ? (
-        <Button type="button" disabled>
-          Tạm hết hàng
-        </Button>
       ) : null}
-      {gift ? <p className="text-sm">Quà kèm: {gift}. Cửa hàng xác nhận khi soạn hàng.</p> : null}
+      {gift && purchasable ? <p className="text-sm">Quà kèm: {gift}. Cửa hàng xác nhận khi soạn hàng.</p> : null}
       <div className="flex flex-wrap items-center gap-2">
-        {product.price != null && canPurchase(product) ? (
+        {product.price != null && !canPurchase(product) ? (
+          <Button type="button" disabled>
+            Tạm hết hàng
+          </Button>
+        ) : null}
+        {purchasable ? (
           <>
             <QtyStepper qty={qty} onChange={setLocalQty} />
             <Button
@@ -93,7 +96,9 @@ export function BuyBox({ product }: { product: SampleProduct }) {
           </a>
         </div>
       ) : null}
-      <p className="text-xs leading-5 text-muted-foreground">Thêm vào giỏ mở giỏ bên. Mua ngay đi tới thanh toán.</p>
+      {purchasable ? (
+        <p className="text-xs leading-5 text-muted-foreground">Thêm vào giỏ mở giỏ bên. Mua ngay đi tới thanh toán.</p>
+      ) : null}
     </div>
   )
 }
