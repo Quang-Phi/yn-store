@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronLeft } from "lucide-react"
+import { ChevronLeft, ImagePlus } from "lucide-react"
 
 import { removeCreatedProduct, saveCatalogProduct, uploadProductImage } from "@/lib/catalog-actions"
 import { appendAttributeValue } from "@/lib/catalog-type-actions"
@@ -48,7 +48,9 @@ export function ProductEditor({
   const [details, setDetails] = useState<ProductDetails>(initial.current.details)
   const [hidden, setHidden] = useState(initial.current.hidden)
   const [images, setImages] = useState(initial.current.images)
-  const [picked, setPicked] = useState(media[0] ?? "/media/ram.jpg")
+  const [library, setLibrary] = useState(media)
+  const [dragOver, setDragOver] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState("")
   const [pending, startTransition] = useTransition()
   const creating = product == null
@@ -73,8 +75,31 @@ export function ProductEditor({
     router.push("/admin/hang-hoa")
   }
 
+  function addImage(url: string) {
+    setImages((current) => (current.includes(url) || current.length >= 6 ? current : [...current, url]))
+  }
+
+  function uploadFile(file: File | undefined) {
+    if (!file) return
+    const body = new FormData()
+    body.set("file", file)
+    startTransition(async () => {
+      const result = await uploadProductImage(body)
+      if (result.ok && result.url) {
+        setLibrary((current) => (current.includes(result.url) ? current : [result.url, ...current]))
+        setImages((current) => {
+          if (current.includes(result.url) || current.length >= 6) return current
+          return [...current, result.url]
+        })
+        setMessage(images.length >= 6 ? "Đã tải vào thư viện. Mã này đã đủ 6 ảnh." : result.message)
+        return
+      }
+      setMessage(result.message)
+    })
+  }
+
   function save(mode: "keep" | "draft") {
-    const nextImages = images.length > 0 ? images : [picked]
+    const nextImages = images.length > 0 ? images : [library[0] ?? "/media/ram.jpg"]
     const nextHidden = mode === "draft" ? true : hidden
     startTransition(async () => {
       const result = await saveCatalogProduct({
@@ -129,60 +154,98 @@ export function ProductEditor({
       </AdminHeader>
     <div className="space-y-6">
       <div className="rounded-2xl border bg-card p-4">
-        <h2 className="font-semibold">Hình ảnh</h2>
-        <ul className="mt-3 flex flex-wrap gap-3">
-          {images.map((image, index) => (
-            <li key={`${image}-${index}`} className="w-36">
-              <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#efeae3]">
-                <Image src={image} alt="" fill sizes="144px" className="object-cover" />
-              </span>
-              <p className="mt-1 truncate text-xs text-muted-foreground">{index === 0 ? "Ảnh chính" : image.replace("/media/", "")}</p>
-              <div className="mt-1 flex gap-1">
-                <Button type="button" size="sm" variant="outline" onClick={() => setImages([image, ...images.filter((item, itemIndex) => itemIndex !== index)])}>
-                  Chính
-                </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setImages(images.filter((_, itemIndex) => itemIndex !== index))}>
-                  Bỏ
-                </Button>
-              </div>
-            </li>
-          ))}
-          {images.length === 0 ? <li className="text-sm text-muted-foreground">Chưa chọn ảnh. Ảnh đầu tiên là ảnh trên thẻ sản phẩm.</li> : null}
-        </ul>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="block min-w-52 flex-1 text-sm">
-            Chọn từ thư viện
-            <select value={picked} onChange={(event) => setPicked(event.target.value)} className={`${field} mt-1`}>
-              {media.map((image) => (
-                <option key={image} value={image}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Hình ảnh</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Ảnh đầu tiên hiện trên thẻ sản phẩm. Một mã gắn tối đa 6 ảnh.</p>
+          </div>
+          <p className="text-sm text-muted-foreground">{images.length}/6</p>
+        </div>
+        {images.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-muted px-3 py-6 text-center text-sm text-muted-foreground">Chưa gắn ảnh cho mã này.</p>
+        ) : (
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {images.map((image, index) => (
+              <li key={`${image}-${index}`} className="min-w-0">
+                <span className="relative block aspect-square overflow-hidden rounded-xl border bg-[#efeae3]">
+                  <Image src={image} alt="" fill sizes="160px" className="object-cover" />
+                  {index === 0 ? (
+                    <span className="absolute top-2 left-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Ảnh chính</span>
+                  ) : null}
+                </span>
+                <p className="mt-1.5 truncate text-xs text-muted-foreground" title={image.replace("/media/", "")}>
                   {image.replace("/media/", "")}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="button" variant="outline" onClick={() => setImages([...images, picked].slice(0, 6))}>
-            Thêm ảnh này
-          </Button>
-          <label className="block text-sm">
-            Tải ảnh mới
+                </p>
+                <div className="mt-1 flex gap-1">
+                  {index > 0 ? (
+                    <Button type="button" size="sm" variant="outline" onClick={() => setImages([image, ...images.filter((item, itemIndex) => itemIndex !== index)])}>
+                      Đặt chính
+                    </Button>
+                  ) : null}
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setImages(images.filter((_, itemIndex) => itemIndex !== index))}>
+                    Gỡ
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 grid gap-3 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <div
+            onDragOver={(event) => {
+              event.preventDefault()
+              setDragOver(true)
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragOver(false)
+              uploadFile(event.dataTransfer.files?.[0])
+            }}
+            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed px-4 py-5 text-center ${dragOver ? "border-primary bg-primary/5" : "bg-muted/40"}`}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-background text-muted-foreground">
+              <ImagePlus className="size-5" />
+            </span>
+            <p className="mt-3 text-sm font-medium">Tải ảnh lên</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Kéo thả vào đây. JPG, PNG hoặc WebP, dưới 2,5 MB.</p>
+            <Button type="button" variant="outline" className="mt-3" disabled={pending} onClick={() => fileRef.current?.click()}>
+              {pending ? "Đang tải" : "Chọn ảnh"}
+            </Button>
             <input
+              ref={fileRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              className="mt-1 block w-full text-sm"
+              className="sr-only"
               onChange={(event) => {
-                const file = event.target.files?.[0]
+                uploadFile(event.target.files?.[0])
                 event.target.value = ""
-                if (!file) return
-                const body = new FormData()
-                body.set("file", file)
-                startTransition(async () => {
-                  const result = await uploadProductImage(body)
-                  setMessage(result.message)
-                  if (result.ok && result.url) setImages((current) => [...current, result.url].slice(0, 6))
-                })
               }}
             />
-          </label>
+          </div>
+          <div className="min-w-0 rounded-xl border p-3">
+            <p className="text-sm font-medium">Thư viện</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Bấm một ảnh để gắn vào mã này.</p>
+            <div className="mt-3 grid max-h-64 grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6 xl:grid-cols-8">
+              {library.map((image) => {
+                const attached = images.includes(image)
+                const name = image.replace("/media/", "")
+                return (
+                  <button
+                    key={image}
+                    type="button"
+                    disabled={!attached && images.length >= 6}
+                    onClick={() => addImage(image)}
+                    title={attached ? `${name} đã gắn` : name}
+                    aria-label={attached ? `${name} đã gắn` : `Gắn ${name}`}
+                    className={`relative aspect-square overflow-hidden rounded-lg border bg-[#efeae3] ${attached ? "ring-2 ring-primary" : "hover:border-primary/50"} disabled:opacity-40`}
+                  >
+                    <Image src={image} alt="" fill sizes="80px" className="object-cover" />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
       <div className="space-y-4 rounded-2xl border bg-card p-4">
@@ -206,14 +269,16 @@ export function ProductEditor({
               ))}
             </select>
           </label>
-        </div>
-        <label className="block text-sm">
-          Tên hiển thị
-          <input value={name} onChange={(event) => setName(event.target.value)} className={`${field} mt-1`} />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-3">
           <label className="block text-sm">
-            Giá bán
+            Tên hiển thị
+            <input value={name} onChange={(event) => setName(event.target.value)} className={`${field} mt-1`} />
+          </label>
+          <label className="block text-sm">
+            Ghi chú
+            <input value={note} onChange={(event) => setNote(event.target.value)} className={`${field} mt-1`} />
+          </label>
+          <label className="block text-sm">
+            Giá mới
             <input
               value={contact ? "" : price}
               disabled={contact}
@@ -223,12 +288,8 @@ export function ProductEditor({
             />
           </label>
           <label className="block text-sm">
-            Giá gạch
+            Giá cũ
             <input value={compareAt} inputMode="numeric" onChange={(event) => setCompareAt(event.target.value.replace(/[^\d]/g, ""))} className={`${field} mt-1`} />
-          </label>
-          <label className="block text-sm">
-            Tồn kho
-            <input value={stock} inputMode="numeric" onChange={(event) => setStock(event.target.value.replace(/[^\d]/g, ""))} className={`${field} mt-1`} />
           </label>
           <label className="block text-sm">
             Giá vốn
@@ -245,7 +306,11 @@ export function ProductEditor({
               className={`${field} mt-1`}
             />
           </label>
-          <label className="block text-sm sm:col-span-2">
+          <label className="block text-sm">
+            Tồn kho
+            <input value={stock} inputMode="numeric" onChange={(event) => setStock(event.target.value.replace(/[^\d]/g, ""))} className={`${field} mt-1`} />
+          </label>
+          <label className="block text-sm">
             Nhà cung cấp
             <input
               value={details.supplier ?? ""}
@@ -259,11 +324,6 @@ export function ProductEditor({
               className={`${field} mt-1`}
             />
           </label>
-        </div>
-        {price && !contact && details.cost != null ? (
-          <p className="text-sm text-muted-foreground">Lời trên một cái: {formatVnd(money(price) - details.cost)}</p>
-        ) : null}
-        <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             Tình trạng
             <input value={condition} list="goi-y-tinh-trang" onChange={(event) => setCondition(event.target.value)} placeholder="Fullbox, Nobox, Like new…" className={`${field} mt-1`} />
@@ -275,11 +335,10 @@ export function ProductEditor({
               <option value="Hết bảo hành" />
             </datalist>
           </label>
-          <label className="block text-sm">
-            Ghi chú
-            <input value={note} onChange={(event) => setNote(event.target.value)} className={`${field} mt-1`} />
-          </label>
         </div>
+        {price && !contact && details.cost != null ? (
+          <p className="text-sm text-muted-foreground">Lời trên một cái: {formatVnd(money(price) - details.cost)}</p>
+        ) : null}
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={contact} onChange={(event) => setContact(event.target.checked)} />
           Giá liên hệ
@@ -288,7 +347,7 @@ export function ProductEditor({
           <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />
           Không hiện trên cửa hàng (nháp hoặc ngừng bán)
         </label>
-        {price && !contact ? <p className="text-sm text-muted-foreground">Giá đang nhập: {formatVnd(money(price))}</p> : null}
+        {price && !contact ? <p className="text-sm text-muted-foreground">Giá mới: {formatVnd(money(price))}</p> : null}
         <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} cardSpecIds={cardSpecIds} onCardSpecIds={setCardSpecIds} images={images} />
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={pending} onClick={() => save("draft")}>

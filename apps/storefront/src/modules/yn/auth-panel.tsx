@@ -8,7 +8,7 @@ import { ChevronDown, Eye, EyeOff, Lock, Mail, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { confirmRegister, confirmReset, loginAccount, startRegister, startReset } from "@/lib/account-session"
-import { composeDialTarget, dialCodes, formatDial } from "@/lib/dial-codes"
+import { composeDialTarget, dialCodes, formatDial, toStoredPhone } from "@/lib/dial-codes"
 import { useAuth } from "@/modules/yn/auth-provider"
 
 type Mode = "login" | "register"
@@ -103,14 +103,30 @@ function LoginFields() {
   const [code, setCode] = useState("")
   const [challengeId, setChallengeId] = useState("")
   const [message, setMessage] = useState("")
+  const [targetError, setTargetError] = useState("")
+  const [passwordError, setPasswordError] = useState("")
   const [pending, setPending] = useState(false)
 
   async function login() {
+    const nextTarget = loginTargetError(target)
+    const nextPassword = password ? (password.length < 8 ? "Mật khẩu cần từ 8 ký tự." : "") : "Nhập mật khẩu."
+    setTargetError(nextTarget)
+    setPasswordError(nextPassword)
+    setMessage("")
+    if (nextTarget || nextPassword) return
     setPending(true)
     const result = await loginAccount({ target, password })
     setPending(false)
+    if (result.ok) {
+      complete({ name: result.name })
+      return
+    }
+    if (result.message === "Email, số điện thoại hoặc mật khẩu chưa đúng.") {
+      setTargetError("Email hoặc số điện thoại chưa đúng.")
+      setPasswordError("Mật khẩu chưa đúng.")
+      return
+    }
     setMessage(result.message)
-    if (result.ok) complete({ name: result.name })
   }
 
   async function requestReset() {
@@ -186,8 +202,27 @@ function LoginFields() {
         <h2 className="text-2xl font-semibold">Đăng nhập</h2>
         <p className="mt-1 text-sm text-muted-foreground">Email hoặc số điện thoại và mật khẩu của tài khoản.</p>
       </div>
-      <TextField label="Email hoặc số điện thoại" icon={<Mail className="size-4" />} value={target} autoComplete="username" onChange={setTarget} />
-      <SecretField label="Mật khẩu" autoComplete="current-password" value={password} onChange={setPassword} />
+      <TextField
+        label="Email hoặc số điện thoại"
+        icon={<Mail className="size-4" />}
+        value={target}
+        autoComplete="username"
+        error={targetError}
+        onChange={(value) => {
+          setTarget(value)
+          setTargetError("")
+        }}
+      />
+      <SecretField
+        label="Mật khẩu"
+        autoComplete="current-password"
+        value={password}
+        error={passwordError}
+        onChange={(value) => {
+          setPassword(value)
+          setPasswordError("")
+        }}
+      />
       <button type="button" className="text-left text-sm text-primary" onClick={() => { setStep("forgot"); setMessage("") }}>
         Quên mật khẩu
       </button>
@@ -459,6 +494,13 @@ function DialCode({ value, onChange }: { value: string; onChange: (code: string)
   )
 }
 
+function loginTargetError(value: string) {
+  const text = value.trim()
+  if (!text) return "Nhập email hoặc số điện thoại."
+  if (text.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? "" : "Email chưa đúng định dạng."
+  return toStoredPhone(text) ? "" : "Số điện thoại chưa đúng."
+}
+
 function TextField({
   label,
   icon,
@@ -467,6 +509,7 @@ function TextField({
   type = "text",
   autoComplete,
   inputMode,
+  error,
 }: {
   label: string
   icon?: ReactNode
@@ -475,6 +518,7 @@ function TextField({
   type?: string
   autoComplete?: string
   inputMode?: "numeric" | "tel" | "email" | "text"
+  error?: string
 }) {
   return (
     <label className="block text-left text-sm">
@@ -486,10 +530,12 @@ function TextField({
           value={value}
           autoComplete={autoComplete}
           inputMode={inputMode}
+          aria-invalid={error ? true : undefined}
           onChange={(event) => onChange(event.target.value)}
-          className={`h-11 rounded-xl border-transparent bg-[#f3efe9] px-3 ${icon ? "pl-10" : ""}`}
+          className={`h-11 rounded-xl bg-[#f3efe9] px-3 ${icon ? "pl-10" : ""} ${error ? "border-destructive" : "border-transparent"}`}
         />
       </span>
+      {error ? <span className="mt-1.5 block text-xs text-destructive">{error}</span> : null}
     </label>
   )
 }
@@ -499,11 +545,13 @@ function SecretField({
   value,
   onChange,
   autoComplete,
+  error,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   autoComplete: string
+  error?: string
 }) {
   const [visible, setVisible] = useState(false)
   return (
@@ -515,8 +563,9 @@ function SecretField({
           type={visible ? "text" : "password"}
           value={value}
           autoComplete={autoComplete}
+          aria-invalid={error ? true : undefined}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 rounded-xl border-transparent bg-[#f3efe9] pr-11 pl-10"
+          className={`h-11 rounded-xl bg-[#f3efe9] pr-11 pl-10 ${error ? "border-destructive" : "border-transparent"}`}
         />
         <button
           type="button"
@@ -527,6 +576,7 @@ function SecretField({
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
       </span>
+      {error ? <span className="mt-1.5 block text-xs text-destructive">{error}</span> : null}
     </label>
   )
 }
