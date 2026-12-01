@@ -23,14 +23,14 @@ export function ProductCard({ product }: { product: SampleProduct }) {
             alt=""
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
-            className="product-shot object-cover"
+            className="object-cover"
           />
           {product.price != null && product.stock <= 0 ? (
-            <span className="absolute top-2.5 right-2.5 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+            <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-zinc-950/80 px-2 py-0.5 text-[11px] font-semibold text-white">
               Tạm hết hàng
             </span>
           ) : null}
-          <span className="pointer-events-none absolute inset-x-3 bottom-1.5 z-10 flex items-center justify-between text-[11px] font-semibold tracking-wide text-zinc-800 opacity-0 transition delay-100 duration-500 group-hover:opacity-100">
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex translate-y-full items-center justify-between border-t-2 border-primary bg-zinc-950/92 px-3 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition duration-500 ease-out group-hover:translate-y-0 motion-reduce:transition-none">
             <span>Xem chi tiết</span>
             <ArrowUpRight className="size-3.5" />
           </span>

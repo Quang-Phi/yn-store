@@ -29,6 +29,8 @@ export function AuthPanel({
         </div>
         <div className="auth-overlay-wrap">
           <div className="auth-overlay">
+            <img src="/media/setup.jpg" alt="" className="auth-photo" fetchPriority="high" decoding="sync" />
+            <div className="auth-wash" />
             <div className="auth-overlay-panel auth-overlay-left">
               <p className="text-xs font-semibold tracking-[0.18em] uppercase">YN Store</p>
               <h2 className="text-3xl font-semibold">Chào mừng trở lại</h2>
@@ -55,15 +57,8 @@ export function AuthPanel({
 
       <div className="auth-mobile overflow-hidden rounded-3xl bg-card shadow-2xl">
         <div className="relative overflow-hidden px-5 py-6 text-white">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                "linear-gradient(155deg, oklch(0.42 0.16 27 / 0.94), oklch(0.22 0.04 25 / 0.92)), url(/media/setup.jpg)",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          />
+          <img src="/media/setup.jpg" alt="" className="absolute inset-0 size-full object-cover" fetchPriority="high" decoding="sync" />
+          <div className="auth-wash" />
           <div className="relative">
             <p className="text-xs font-semibold tracking-[0.18em] uppercase">YN Store</p>
             <h2 className="mt-1 text-2xl font-semibold">

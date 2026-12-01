@@ -226,21 +226,6 @@
   transform: scaleX(1);
 }
 
-.product-shot {
-  transform: scale(1);
-  border-radius: 0;
-  transition:
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .product-shot {
-  transform: scale(0.82);
-  border-radius: 1rem;
-  box-shadow: 0 16px 30px -18px rgba(40, 16, 16, 0.65);
-}
-
 .route-progress {
   transform-origin: left center;
   box-shadow: 0 0 12px var(--brand);
@@ -290,14 +275,6 @@
   }
 
   .feature-line {
-    transition: none;
-  }
-
-  .product-shot,
-  .group:hover .product-shot {
-    transform: none;
-    border-radius: 0;
-    box-shadow: none;
     transition: none;
   }
 
@@ -383,10 +360,27 @@
   width: 200%;
   height: 100%;
   color: white;
-  background:
-    linear-gradient(155deg, oklch(0.42 0.16 27 / 0.93), oklch(0.24 0.06 25 / 0.9)),
-    url("/media/setup.jpg") center / cover;
+  background: transparent;
   transition: transform 0.6s ease-in-out;
+}
+
+.auth-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.auth-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--primary) 86%, transparent),
+    color-mix(in srgb, var(--primary) 70%, #140606)
+  );
 }
 
 .auth-stage.is-register .auth-overlay {
@@ -405,6 +399,7 @@
   gap: 0.75rem;
   padding: 2.5rem;
   text-align: center;
+  z-index: 1;
   transition: transform 0.6s ease-in-out;
 }
 

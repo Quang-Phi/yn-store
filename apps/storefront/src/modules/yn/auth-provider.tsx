@@ -20,6 +20,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("login")
 
   useEffect(() => {
+    const img = new Image()
+    img.src = "/media/setup.jpg"
+    img.decode?.().catch(() => {})
+  }, [])
+
+  useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false)

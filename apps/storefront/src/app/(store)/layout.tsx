@@ -14,6 +14,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <AuthProvider>
+      <link rel="preload" as="image" href="/media/setup.jpg" fetchPriority="high" />
       <CommerceProvider>
         <SiteHeader menu={menu} />
         <main className="flex-1">{children}</main>
