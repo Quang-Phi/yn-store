@@ -15,6 +15,7 @@ import {
   type CheckoutDraft,
 } from "@/lib/checkout-policy"
 import { type OrderRecord, type OrderStatus } from "@/lib/order-model"
+import { readPromos } from "@/lib/promo-store"
 import { readShopSettings } from "@/lib/settings"
 import { type Book, type Hold, readBook, writeBook } from "@/lib/sale-book"
 import { withSaleLock } from "@/lib/sale-lock"
@@ -253,7 +254,8 @@ function present(order: OrderRecord | null) {
 }
 
 function priceRequest(ops: CatalogOpsFile, book: Book, parsed: Request): Quote | SaleFailure {
-  const problem = draftProblems(parsed.draft)
+  const rules = readPromos()
+  const problem = draftProblems(parsed.draft, rules)
   if (problem) return { ok: false, code: "invalid", message: problem }
   if (!addressReady(parsed.draft)) return { ok: false, code: "invalid", message: "Chưa đủ địa chỉ để tính phí vận chuyển." }
   const lines = []
@@ -265,7 +267,7 @@ function priceRequest(ops: CatalogOpsFile, book: Book, parsed: Request): Quote |
   }
   if (lines.length === 0) return { ok: false, code: "invalid", message: "Chưa có sản phẩm để đặt." }
   const merchandise = lines.reduce((sum, line) => sum + line.price * line.qty, 0)
-  const promo = applyPromo(parsed.draft.promo, merchandise, shippingFee(parsed.draft))
+  const promo = applyPromo(parsed.draft.promo, merchandise, shippingFee(parsed.draft), rules)
   if (!promo) return { ok: false, code: "invalid", message: "Mã giảm không dùng được." }
   return {
     ok: true,

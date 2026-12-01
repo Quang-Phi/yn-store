@@ -14,6 +14,7 @@ import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
 import { ProductStory } from "@/modules/yn/product-story"
 import { SpecSheet } from "@/modules/yn/spec-sheet"
+import { reviewsForProduct } from "@/lib/review-store"
 import { ProductNotes } from "@/modules/yn/product-notes"
 import { RecentlyViewed } from "@/modules/yn/recently-viewed"
 
@@ -117,7 +118,7 @@ export default async function ProductPage({ params }: Props) {
 
       <ProductStory sections={facts.story} image={storyImageOf(product.details?.storyImage, images)} />
 
-      <ProductNotes handle={product.handle} />
+      <ProductNotes handle={product.handle} reviews={await reviewsForProduct(product.handle)} />
 
       {related.length > 0 ? (
         <section className="mt-12">

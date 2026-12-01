@@ -51,3 +51,9 @@ src/data/home.json
 src/data/sale-book.json
 src/data/sale-book.json.tmp
 src/data/sale-book.lock
+
+# phiên quản trị, đánh giá, ghi chú đơn và bản nội dung đã sửa
+src/data/staff.json
+src/data/reviews.json
+src/data/order-notes.json
+src/data/site-content.json

@@ -1,19 +1,9 @@
 import Link from "next/link"
 
 import { shop } from "@/data/shop"
+import { readContent } from "@/lib/content-store"
 
-const policies = [
-  ["Chính sách đổi trả và bảo hành", "/pages/chinh-sach-bao-hanh-doi-tra"],
-  ["Hướng dẫn đặt hàng", "/pages/huong-dan-dat-hang"],
-  ["Chính sách vận chuyển", "/pages/chinh-sach-van-chuyen"],
-  ["Chính sách thanh toán", "/pages/chinh-sach-thanh-toan"],
-] as const
-
-const about = [
-  ["Giới thiệu", "/pages/gioi-thieu"],
-  ["Liên hệ", "/pages/thong-tin-lien-he"],
-  ["Điều khoản dịch vụ", "/pages/dieu-khoan-dich-vu"],
-  ["Chính sách bảo mật", "/pages/chinh-sach-bao-mat"],
+const extras = [
   ["Tin tức", "/tin-tuc"],
   ["Thương hiệu", "/thuong-hieu"],
   ["Xây dựng cấu hình PC", "/pc-builder"],
@@ -21,7 +11,13 @@ const about = [
   ["So sánh sản phẩm", "/so-sanh"],
 ] as const
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const content = await readContent()
+  const policies = content.pages.filter((page) => page.group === "policy").map((page) => [page.title, `/pages/${page.slug}`] as const)
+  const about = [
+    ...content.pages.filter((page) => page.group === "about").map((page) => [page.title, `/pages/${page.slug}`] as const),
+    ...extras,
+  ]
   return (
     <footer className="mt-auto bg-zinc-950 text-zinc-100">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">

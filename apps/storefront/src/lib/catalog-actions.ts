@@ -9,7 +9,7 @@ import { overlayInventory, persistInventoryDiff, upsertInventory, usesDatabase }
 import { withSaleLock } from "@/lib/sale-lock"
 
 export async function saveCatalogProduct(input: CreatedProduct) {
-  const blocked = devWriteBlocked("Bản đang chạy không ghi được hàng hóa. Sửa trên máy dev.")
+  const blocked = await devWriteBlocked("Bản đang chạy không ghi được hàng hóa. Sửa trên máy dev.")
   if (blocked) return blocked
   const product = sanitizeCreated(input)
   if (!product) return { ok: false as const, message: "Mã hàng chỉ gồm chữ thường, số và gạch ngang. Tên không được trống." }
@@ -45,7 +45,7 @@ export async function saveCatalogProduct(input: CreatedProduct) {
 }
 
 export async function removeCreatedProduct(handle: string) {
-  const blocked = devWriteBlocked("Bản đang chạy không xóa được hàng.")
+  const blocked = await devWriteBlocked("Bản đang chạy không xóa được hàng.")
   if (blocked) return blocked
   return withSaleLock(async () => {
     const ops = await readCatalogOps()
@@ -59,7 +59,7 @@ export async function removeCreatedProduct(handle: string) {
 }
 
 export async function saveStocks(rows: { handle: string; stock: number }[]) {
-  const blocked = usesDatabase() ? null : devWriteBlocked("Bản đang chạy không ghi được tồn kho.")
+  const blocked = await devWriteBlocked("Bản đang chạy không ghi được tồn kho.")
   if (blocked) return blocked
   return withSaleLock(async () => {
     const ops = await readCatalogOps()
@@ -78,7 +78,7 @@ export async function saveStocks(rows: { handle: string; stock: number }[]) {
 }
 
 export async function uploadProductImage(formData: FormData) {
-  const blocked = devWriteBlocked("Bản đang chạy không lưu được ảnh mới.")
+  const blocked = await devWriteBlocked("Bản đang chạy không lưu được ảnh mới.")
   if (blocked) return { ...blocked, url: "" }
   const file = formData.get("file")
   if (!(file instanceof File)) return { ok: false as const, url: "", message: "Chưa chọn ảnh." }
@@ -95,7 +95,7 @@ export async function assignPrimaryImage(handle: string, image: string) {
   const override = sanitizeOverride({ image, images: [image] })
   const imageUrl = override?.image
   if (!imageUrl) return { ok: false as const, message: "Đường ảnh không dùng được." }
-  const blocked = devWriteBlocked("Bản đang chạy không gán được ảnh.")
+  const blocked = await devWriteBlocked("Bản đang chạy không gán được ảnh.")
   if (blocked) return blocked
   return withSaleLock(async () => {
     const ops = await readCatalogOps()

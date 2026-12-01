@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-
-type Review = { name: string; score: number; body: string; at: string }
+import { submitReview } from "@/lib/desk-actions"
+import type { StoreReview } from "@/lib/review-store"
 
 const questions = [
   ["Bảo hành tính từ khi nào?", "Từ ngày trên hóa đơn hoặc phiếu bán của mã hàng đó."],
@@ -14,46 +14,30 @@ const questions = [
   ["Nhận tại cửa hàng được không?", "Được. Chọn nhận tại cửa hàng khi điền thông tin giao nhận."],
 ] as const
 
-export function ProductNotes({ handle }: { handle: string }) {
-  const key = `ynstore.reviews.${handle}`
-  const [rows, setRows] = useState<Review[]>([])
+export function ProductNotes({ handle, reviews }: { handle: string; reviews: StoreReview[] }) {
   const [name, setName] = useState("")
   const [score, setScore] = useState(5)
   const [body, setBody] = useState("")
   const [note, setNote] = useState("")
+  const [pending, setPending] = useState(false)
 
-  useEffect(() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key) ?? "[]") as Review[]
-      if (Array.isArray(parsed)) setRows(parsed.filter((item) => item && item.body && item.name).slice(0, 20))
-    } catch {
-      setRows([])
-    }
-  }, [key])
-
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
-    const nextName = name.trim().slice(0, 40)
-    const nextBody = body.trim().slice(0, 400)
-    if (nextName.length < 2 || nextBody.length < 8) {
-      setNote("Nhập tên và nội dung từ 8 ký tự.")
-      return
-    }
-    const next = [{ name: nextName, score, body: nextBody, at: new Date().toISOString() }, ...rows].slice(0, 20)
-    localStorage.setItem(key, JSON.stringify(next))
-    setRows(next)
-    setBody("")
-    setNote("Đã lưu trên trình duyệt này.")
+    setPending(true)
+    const result = await submitReview({ handle, name, score, body })
+    setPending(false)
+    setNote(result.message)
+    if (result.ok) setBody("")
   }
 
   return (
     <section className="mt-12 grid gap-6 lg:grid-cols-2">
       <div className="rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
         <h2 className="text-xl font-semibold tracking-tight">Đánh giá</h2>
-        {rows.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Chưa có đánh giá trên trình duyệt này.</p> : (
+        {reviews.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Chưa có đánh giá đã được cửa hàng hiện.</p> : (
           <ul className="mt-4 space-y-3">
-            {rows.map((row) => (
-              <li key={`${row.at}-${row.name}`} className="rounded-2xl bg-muted px-3 py-3 text-sm">
+            {reviews.map((row) => (
+              <li key={row.id} className="rounded-2xl bg-muted px-3 py-3 text-sm">
                 <p className="font-medium">{row.name} · {row.score}/5</p>
                 <p className="mt-1 leading-6">{row.body}</p>
               </li>
@@ -75,7 +59,7 @@ export function ProductNotes({ handle }: { handle: string }) {
             Nội dung
             <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={3} className="mt-1 w-full rounded-lg border px-3 py-2" />
           </label>
-          <Button type="submit" variant="outline">Gửi đánh giá</Button>
+          <Button type="submit" variant="outline" disabled={pending}>{pending ? "Đang gửi" : "Gửi đánh giá"}</Button>
           {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
         </form>
       </div>

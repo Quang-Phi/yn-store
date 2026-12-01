@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Headset, ShieldCheck, Truck, Wrench } from "lucide-react"
 
 import { sampleProducts } from "@/data/catalog"
-import { newsPosts } from "@/data/news"
+import { readContent } from "@/lib/content-store"
 import { readHeroSlides } from "@/lib/hero-store"
 import { readHomeContent } from "@/lib/home-store"
 import type { HomeService } from "@/lib/home-content"
@@ -19,7 +19,7 @@ const serviceIcons = {
 } satisfies Record<HomeService["icon"], typeof ShieldCheck>
 
 export default async function HomePage() {
-  const [slides, home] = await Promise.all([readHeroSlides(), readHomeContent()])
+  const [slides, home, content] = await Promise.all([readHeroSlides(), readHomeContent(), readContent()])
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-6">
       <Hero slides={slides} />
@@ -47,7 +47,7 @@ export default async function HomePage() {
           <Link href="/tin-tuc" className="text-sm text-primary hover:underline">Xem tin</Link>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          {newsPosts.map((post) => (
+          {content.posts.slice(0, 3).map((post) => (
             <Link key={post.slug} href={`/tin-tuc/${post.slug}`} className="rounded-2xl border bg-card p-4 shadow-sm hover:border-primary/40">
               <p className="font-semibold">{post.title}</p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{post.summary}</p>

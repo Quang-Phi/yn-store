@@ -20,6 +20,7 @@ export type AdminProduct = {
   condition: string
   note: string
   sku: string
+  cost?: number
 }
 
 export function toAdminProduct(product: SampleProduct): AdminProduct {
@@ -39,6 +40,7 @@ export function toAdminProduct(product: SampleProduct): AdminProduct {
     condition: product.condition ?? "",
     note: product.note ?? "",
     sku: `YN-${product.handle.toUpperCase()}`,
+    cost: product.details?.cost,
   }
 }
 
@@ -109,5 +111,7 @@ export function suggestedDetails(product: SampleProduct | null): ProductDetails 
       : facts.specs.map((fact, index) => ({ id: `hien-${index}`, label: fact.label, value: fact.value })),
     story: product.details?.story?.length ? product.details.story : facts.story,
     promises: product.details?.promises?.length ? product.details.promises : facts.promises,
+    cost: product.details?.cost,
+    supplier: product.details?.supplier,
   }
 }

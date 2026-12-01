@@ -3,7 +3,9 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { GalleryHorizontal, House, Images, Layers, LayoutDashboard, Mail, Menu, Package, Palette, ShoppingBag, Store, Warehouse } from "lucide-react"
+import { FileText, GalleryHorizontal, House, Images, KeyRound, Layers, LayoutDashboard, Mail, Menu, MessageSquare, Package, Palette, ShoppingBag, Store, TicketPercent, Warehouse } from "lucide-react"
+
+import { StaffLogout } from "@/modules/yn/admin/staff-gate"
 
 const groups = [
   {
@@ -28,6 +30,9 @@ const groups = [
       { href: "/admin/trang-chu", label: "Trang chủ", icon: House },
       { href: "/admin/banner", label: "Banner", icon: GalleryHorizontal },
       { href: "/admin/menu", label: "Menu", icon: Menu },
+      { href: "/admin/noi-dung", label: "Trang và tin", icon: FileText },
+      { href: "/admin/danh-gia", label: "Đánh giá", icon: MessageSquare },
+      { href: "/admin/khuyen-mai", label: "Khuyến mãi", icon: TicketPercent },
     ],
   },
   {
@@ -36,6 +41,7 @@ const groups = [
       { href: "/admin/giao-dien", label: "Giao diện", icon: Palette },
       { href: "/admin/cua-hang", label: "Cửa hàng", icon: Store },
       { href: "/admin/email", label: "Email", icon: Mail },
+      { href: "/admin/mat-khau", label: "Mật khẩu", icon: KeyRound },
     ],
   },
 ]
@@ -43,7 +49,7 @@ const groups = [
 export function AdminNav({ attention }: { attention: number }) {
   return (
     <>
-      <div className="border-b bg-card lg:hidden">
+      <div className="border-b bg-card print:hidden lg:hidden">
         <details className="px-4 py-3">
           <summary className="cursor-pointer text-sm font-semibold">Mục quản trị</summary>
           <div className="mt-3">
@@ -51,7 +57,7 @@ export function AdminNav({ attention }: { attention: number }) {
           </div>
         </details>
       </div>
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r bg-card lg:flex">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r bg-card print:hidden lg:flex">
         <div className="border-b px-4 py-4">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Quản trị</p>
           <p className="font-semibold">YN Store</p>
@@ -63,6 +69,9 @@ export function AdminNav({ attention }: { attention: number }) {
           <Link href="/" className="text-sm font-medium text-primary hover:underline">
             Xem cửa hàng
           </Link>
+          <div className="mt-2">
+            <StaffLogout />
+          </div>
         </div>
       </aside>
     </>

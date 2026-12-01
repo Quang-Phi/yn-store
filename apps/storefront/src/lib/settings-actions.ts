@@ -6,7 +6,7 @@ import { devWriteBlocked } from "@/lib/catalog-store"
 import { sanitizeEmail, sanitizeShop, writeEmailSettings, writeShopSettings, type EmailSettings, type ShopSettings } from "@/lib/settings"
 
 export async function saveShopSettings(input: ShopSettings) {
-  const blocked = devWriteBlocked("Bản đang chạy không ghi được thông tin cửa hàng.")
+  const blocked = await devWriteBlocked("Bản đang chạy không ghi được thông tin cửa hàng.")
   if (blocked) return blocked
   await writeShopSettings(sanitizeShop(input))
   revalidatePath("/", "layout")
@@ -14,7 +14,7 @@ export async function saveShopSettings(input: ShopSettings) {
 }
 
 export async function saveEmailSettings(input: EmailSettings) {
-  const blocked = devWriteBlocked("Bản đang chạy không ghi được cấu hình thư.")
+  const blocked = await devWriteBlocked("Bản đang chạy không ghi được cấu hình thư.")
   if (blocked) return blocked
   await writeEmailSettings(sanitizeEmail(input))
   revalidatePath("/admin/email")

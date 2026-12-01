@@ -5,6 +5,7 @@ import path from "node:path"
 import { revalidatePath } from "next/cache"
 
 import type { MenuNode } from "@/data/menu"
+import { devWriteBlocked } from "@/lib/catalog-store"
 import { ensureMenuIds, sanitizeMenu } from "@/lib/menu-tree"
 
 export async function saveNavigation(input: MenuNode[]) {
@@ -12,12 +13,8 @@ export async function saveNavigation(input: MenuNode[]) {
   if (menu.length === 0) {
     return { ok: false as const, message: "Menu trống hoặc có đường dẫn không hợp lệ." }
   }
-  if (process.env.NODE_ENV !== "development") {
-    return {
-      ok: false as const,
-      message: "Bản đang chạy chỉ cho sửa menu trên máy dev.",
-    }
-  }
+  const blocked = await devWriteBlocked("Bản đang chạy chỉ cho sửa menu trên máy dev.")
+  if (blocked) return blocked
 
   const filePath = path.join(process.cwd(), "src/data/navigation.json")
   await writeFile(filePath, JSON.stringify(menu, null, 2))

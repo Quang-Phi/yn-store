@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 
 import { removeCreatedProduct, saveCatalogProduct, uploadProductImage } from "@/lib/catalog-actions"
+import { appendAttributeValue } from "@/lib/catalog-type-actions"
 import type { ProductDetails, StoryBlock } from "@/lib/catalog-ops"
 import { formatVnd } from "@/lib/money"
 import type { AdminProduct, EditorType } from "@/modules/yn/admin/model"
@@ -229,7 +230,39 @@ export function ProductEditor({
             Tồn kho
             <input value={stock} inputMode="numeric" onChange={(event) => setStock(event.target.value.replace(/[^\d]/g, ""))} className={`${field} mt-1`} />
           </label>
+          <label className="block text-sm">
+            Giá vốn
+            <input
+              value={details.cost ?? ""}
+              inputMode="numeric"
+              onChange={(event) => {
+                const digits = event.target.value.replace(/[^\d]/g, "")
+                const next = { ...details }
+                if (digits) next.cost = Number(digits)
+                else delete next.cost
+                setDetails(next)
+              }}
+              className={`${field} mt-1`}
+            />
+          </label>
+          <label className="block text-sm sm:col-span-2">
+            Nhà cung cấp
+            <input
+              value={details.supplier ?? ""}
+              onChange={(event) => {
+                const supplier = event.target.value
+                const next = { ...details }
+                if (supplier.trim()) next.supplier = supplier
+                else delete next.supplier
+                setDetails(next)
+              }}
+              className={`${field} mt-1`}
+            />
+          </label>
         </div>
+        {price && !contact && details.cost != null ? (
+          <p className="text-sm text-muted-foreground">Lời trên một cái: {formatVnd(money(price) - details.cost)}</p>
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             Tình trạng
@@ -305,7 +338,11 @@ function ProductDetailsFields({
   onCardSpecIds: (ids: string[]) => void
   images: string[]
 }) {
-  const type = types.find((item) => item.slug === category)
+  const [typeList, setTypeList] = useState(types)
+  const [added, setAdded] = useState<Record<string, string>>({})
+  const [addNote, setAddNote] = useState("")
+  const [adding, startAdd] = useTransition()
+  const type = typeList.find((item) => item.slug === category)
   const attributes = type?.attributes ?? []
   const specs = details.specs ?? []
   const tags = cardTags(cardSpecIds, category, types, details)
@@ -387,6 +424,36 @@ function ProductDetailsFields({
                     Hiện trên thẻ
                   </label>
                 ) : null}
+                <form
+                  className="mt-1 flex gap-1"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    const label = (added[attr.id] ?? "").trim()
+                    if (!label) return
+                    startAdd(async () => {
+                      const result = await appendAttributeValue(attr.id, label)
+                      setAddNote(result.message)
+                      if (!result.ok || !result.label) return
+                      setTypeList((current) => current.map((item) => ({
+                        ...item,
+                        attributes: item.attributes.map((row) => (
+                          row.id === attr.id && !row.values.includes(result.label) ? { ...row, values: [...row.values, result.label] } : row
+                        )),
+                      })))
+                      setAttr(attr, result.label)
+                      setAdded((current) => ({ ...current, [attr.id]: "" }))
+                    })
+                  }}
+                >
+                  <input
+                    value={added[attr.id] ?? ""}
+                    onChange={(event) => setAdded((current) => ({ ...current, [attr.id]: event.target.value }))}
+                    placeholder="Thêm lựa chọn"
+                    aria-label={`Thêm lựa chọn ${attr.label}`}
+                    className={field}
+                  />
+                  <Button type="submit" size="sm" variant="outline" disabled={adding}>Thêm</Button>
+                </form>
               </div>
             )
           })}
@@ -394,6 +461,7 @@ function ProductDetailsFields({
       ) : (
         <p className="text-sm text-muted-foreground">Loại này chưa có thuộc tính trong quản trị loại hàng.</p>
       )}
+      {addNote ? <p className="text-sm text-primary">{addNote}</p> : null}
       <label className="block text-sm">
         Đoạn mở đầu bảng thông số
         <textarea value={details.summary ?? ""} rows={2} onChange={(event) => onChange({ ...details, summary: event.target.value })} className="mt-1 w-full rounded-lg border bg-background px-2 py-2 text-sm" />

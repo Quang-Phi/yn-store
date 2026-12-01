@@ -18,6 +18,8 @@ export type ProductDetails = {
   specs?: SpecRow[]
   story?: StoryBlock[]
   promises?: string[]
+  cost?: number
+  supplier?: string
 }
 
 export type ProductOverride = {
@@ -142,6 +144,9 @@ export function sanitizeDetails(value: unknown): ProductDetails | undefined {
   if (warranty) details.warranty = warranty
   if (sku) details.sku = sku
   if (summary) details.summary = summary
+  if (typeof raw.cost === "number" && raw.cost >= 0) details.cost = Math.min(500_000_000, Math.round(raw.cost))
+  const supplier = clip(raw.supplier, 80)
+  if (supplier) details.supplier = supplier
   if (typeof raw.storyImage === "string" && safeImage(raw.storyImage)) details.storyImage = raw.storyImage
   if (Array.isArray(raw.specs)) {
     const specs = raw.specs.flatMap((item) => {

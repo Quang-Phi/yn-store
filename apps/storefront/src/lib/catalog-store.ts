@@ -55,7 +55,7 @@ export async function saveUpload(name: string, bytes: Buffer) {
   await writeFile(path.join(dir, name), bytes)
 }
 
-export function devWriteBlocked(message: string) {
-  if (process.env.NODE_ENV === "development") return null
-  return { ok: false as const, message }
+export async function devWriteBlocked(_message: string) {
+  const { guardStaffWrite } = await import("@/lib/staff-gate")
+  return guardStaffWrite()
 }

@@ -70,12 +70,12 @@ function groupsOf(items: MenuDestination[]) {
   return order.map((group) => ({ group, items: map.get(group) ?? [] }))
 }
 
-export function MenuEditor({ initial }: { initial: MenuNode[] }) {
+export function MenuEditor({ initial, pages = [] }: { initial: MenuNode[]; pages?: { href: string; label: string }[] }) {
   const [menu, setMenu] = useState(initial)
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [message, setMessage] = useState("")
   const [pending, startTransition] = useTransition()
-  const destinations = useMemo(() => menuDestinations(), [])
+  const destinations = useMemo(() => menuDestinations(pages), [pages])
   const groups = useMemo(() => groupsOf(destinations), [destinations])
 
   function toggle(id: string) {

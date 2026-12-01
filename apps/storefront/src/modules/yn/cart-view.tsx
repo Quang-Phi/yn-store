@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { sampleProducts } from "@/data/catalog"
 import { findProduct } from "@/lib/catalog"
-import { applyPromo } from "@/lib/checkout-policy"
+import { applyPromo, promoHint, type PromoRule } from "@/lib/checkout-policy"
 import { giftLabel } from "@/lib/gifts"
 import { formatVnd } from "@/lib/money"
 import { stockSnapshot } from "@/lib/order-actions"
@@ -21,7 +21,7 @@ import { QtyStepper } from "@/modules/yn/qty-stepper"
 
 const promoKey = "ynstore.promo"
 
-export function CartView({ initial = [] }: { initial?: CartLine[] }) {
+export function CartView({ initial = [], promos }: { initial?: CartLine[]; promos?: PromoRule[] }) {
   const { ready, lines, setQty, setSelected, setAllSelected, remove } = useCommerce()
   const source = ready ? lines : initial
   const items = source.flatMap((line) => {
@@ -71,7 +71,7 @@ export function CartView({ initial = [] }: { initial?: CartLine[] }) {
     if (selectAll.current) selectAll.current.indeterminate = someSelected && !allSelected
   }, [someSelected, allSelected])
 
-  const offer = applyPromo(promo, payable, 0)
+  const offer = applyPromo(promo, payable, 0, promos)
   const codeOff = offer?.discount ?? 0
   const promoInvalid = promo.trim().length > 0 && !offer
 
@@ -206,7 +206,7 @@ export function CartView({ initial = [] }: { initial?: CartLine[] }) {
               <Input value={promoInput} onChange={(event) => setPromoInput(event.target.value)} placeholder="Mã giảm" aria-label="Mã giảm" className="h-10" />
               <Button type="submit" variant="outline">Áp dụng</Button>
             </form>
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">YN10 giảm 10% tiền hàng, tối đa 500.000đ. FREESHIP miễn phí vận chuyển ở bước sau.</p>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">{promoHint(promos ?? [])}</p>
             {promoInvalid ? <p className="mt-1 text-xs text-destructive">Mã này không dùng được.</p> : null}
             {chosen.length < items.length ? (
               <p className="mt-3 text-xs leading-5 text-muted-foreground">

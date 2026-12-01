@@ -87,14 +87,36 @@ export function shippingLabel(draft: Pick<CheckoutDraft, "fulfillment" | "shippi
   return draft.shipping === "fast" ? "Giao nhanh" : "Vận chuyển tiêu chuẩn"
 }
 
-export function applyPromo(code: string, merchandise: number, fee: number) {
+export type PromoRule = {
+  code: string
+  kind: "percent" | "ship"
+  percent: number
+  cap: number
+  active: boolean
+  label: string
+}
+
+export const builtinPromos: PromoRule[] = [
+  { code: "YN10", kind: "percent", percent: 10, cap: 500_000, active: true, label: "Giảm 10% tiền hàng, tối đa 500.000đ" },
+  { code: "FREESHIP", kind: "ship", percent: 0, cap: 0, active: true, label: "Miễn phí vận chuyển" },
+]
+
+export function applyPromo(code: string, merchandise: number, fee: number, rules: PromoRule[] = builtinPromos) {
   const key = code.trim().toUpperCase()
   if (!key) return { label: "", discount: 0, fee }
-  if (key === "YN10") {
-    return { label: "YN10 · giảm 10%, tối đa 500.000đ", discount: Math.min(500_000, Math.round(merchandise * 0.1)), fee }
-  }
-  if (key === "FREESHIP") return { label: "FREESHIP · miễn phí vận chuyển", discount: 0, fee: 0 }
-  return null
+  const rule = rules.find((item) => item.active && item.code === key)
+  if (!rule) return null
+  if (rule.kind === "ship") return { label: `${rule.code} · ${rule.label}`, discount: 0, fee: 0 }
+  const percent = Math.min(100, Math.max(0, rule.percent))
+  const raw = Math.round(merchandise * (percent / 100))
+  const discount = rule.cap > 0 ? Math.min(rule.cap, raw) : raw
+  return { label: `${rule.code} · ${rule.label}`, discount, fee }
+}
+
+export function promoHint(rules: PromoRule[]) {
+  const open = rules.filter((item) => item.active)
+  if (open.length === 0) return "Hiện không có mã giảm."
+  return open.map((item) => `${item.code}: ${item.label}`).join(". ") + "."
 }
 
 export function addressReady(draft: CheckoutDraft) {
@@ -133,7 +155,7 @@ export function parseDraft(value: unknown): CheckoutDraft | null {
   }
 }
 
-export function draftProblems(draft: CheckoutDraft) {
+export function draftProblems(draft: CheckoutDraft, rules: PromoRule[] = builtinPromos) {
   if (draft.name.length < 2) return "Nhập họ tên người đặt."
   if (!validPhone(draft.phone)) return "Số điện thoại cần 10 số, bắt đầu bằng 0."
   if (!validEmail(draft.email)) return "Nhập email để nhận mã đơn và thông báo giao hàng."
@@ -148,7 +170,10 @@ export function draftProblems(draft: CheckoutDraft) {
     if (!/^\d{10}$|^\d{13}$/.test(draft.taxCode)) return "Mã số thuế gồm 10 hoặc 13 số."
     if (draft.invoiceAddress.length < 8) return "Nhập địa chỉ trên hóa đơn."
   }
-  if (draft.promo.trim() && !applyPromo(draft.promo, 0, 0)) return "Mã giảm không dùng được. Đang có YN10 và FREESHIP, hoặc để trống."
+  if (draft.promo.trim() && !applyPromo(draft.promo, 0, 0, rules)) {
+    const open = rules.filter((item) => item.active).map((item) => item.code)
+    return open.length > 0 ? `Mã giảm không dùng được. Đang mở: ${open.join(", ")}.` : "Mã giảm không dùng được."
+  }
   if (draft.otherReceiver) {
     if (draft.receiverName.length < 2) return "Nhập tên người nhận hộ."
     if (!validPhone(draft.receiverPhone)) return "Số điện thoại người nhận hộ cần 10 số, bắt đầu bằng 0."

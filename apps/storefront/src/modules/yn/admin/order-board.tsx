@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import Link from "next/link"
 
 import { formatVnd } from "@/lib/money"
 import { recordPayment, setOrderStatus } from "@/lib/order-actions"
@@ -42,7 +43,9 @@ export function OrderBoard({ orders }: { orders: OrderRecord[] }) {
             {shown.map((order) => (
               <tr key={order.code} className="border-t align-top">
                 <td className="px-3 py-3">
-                  <p className="font-medium">{order.code}</p>
+                  <p className="font-medium">
+                    <Link href={`/admin/don-hang/${order.code}`} className="hover:underline">{order.code}</Link>
+                  </p>
                   <p className="text-xs text-muted-foreground">{when(order.createdAt)}</p>
                   <ul className="mt-1 text-xs text-muted-foreground">
                     {order.lines.map((line) => (

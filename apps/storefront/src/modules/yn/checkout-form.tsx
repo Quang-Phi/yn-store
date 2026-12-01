@@ -19,6 +19,7 @@ import {
   pickupPoint,
   shippingFee,
   type CheckoutDraft,
+  type PromoRule,
 } from "@/lib/checkout-policy"
 import { draftCookie } from "@/lib/cart-cookie"
 import { formatVnd } from "@/lib/money"
@@ -31,9 +32,11 @@ const addressKey = "ynstore.last-address"
 export function CheckoutForm({
   account,
   initialLines = [],
+  promos,
 }: {
   account: { name: string; email: string; phone: string } | null
   initialLines?: CartLine[]
+  promos?: PromoRule[]
 }) {
   const router = useRouter()
   const { ready, lines } = useCommerce()
@@ -50,7 +53,7 @@ export function CheckoutForm({
   })
   const merchandise = items.reduce((sum, item) => sum + item.price * item.qty, 0)
   const readyAddress = addressReady(draft)
-  const offer = applyPromo(draft.promo, merchandise, readyAddress ? shippingFee(draft) : 0)
+  const offer = applyPromo(draft.promo, merchandise, readyAddress ? shippingFee(draft) : 0, promos)
   const fee = readyAddress ? (offer ? offer.fee : shippingFee(draft)) : 0
   const discount = offer?.discount ?? 0
 
@@ -120,7 +123,7 @@ export function CheckoutForm({
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const problem = draftProblems(draft)
+    const problem = draftProblems(draft, promos)
     if (problem) return setError(problem)
     const over = items.find((item) => item.qty > item.stock)
     if (over) return setError(`${over.name} chỉ còn ${over.stock}. Giảm số lượng trong giỏ trước khi tiếp tục.`)
@@ -362,7 +365,7 @@ export function CheckoutForm({
                 value={draft.promo}
                 onChange={(event) => patch({ promo: event.target.value.toUpperCase() })}
                 className="mt-1 h-10 w-full rounded-lg border px-3 uppercase"
-                placeholder="YN10 hoặc FREESHIP"
+                placeholder="Mã giảm"
               />
             </label>
             <div className="flex justify-between gap-3 border-t pt-3">

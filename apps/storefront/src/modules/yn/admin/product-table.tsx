@@ -84,7 +84,14 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
                 </td>
                 <td className="px-3 py-2 text-muted-foreground">{product.categoryLabel}</td>
                 <td className="max-w-48 px-3 py-2">{product.condition || "—"}</td>
-                <td className="px-3 py-2">{product.price == null ? "Liên hệ" : formatVnd(product.price)}</td>
+                <td className="px-3 py-2">
+                  <span>{product.price == null ? "Liên hệ" : formatVnd(product.price)}</span>
+                  {product.cost != null && product.price != null ? (
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      Vốn {formatVnd(product.cost)} · lời {formatVnd(product.price - product.cost)}
+                    </span>
+                  ) : null}
+                </td>
                 <td className="px-3 py-2">
                   <span className="font-medium">{product.stock}</span>
                   <span className={`mt-1 block w-fit rounded-full px-2 py-0.5 text-[11px] font-medium ${stockTone(product)}`}>{stockLabel(product)}</span>

@@ -2,22 +2,22 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { findNews, newsPosts } from "@/data/news"
+import { pageParagraphs, readContent } from "@/lib/content-store"
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return newsPosts.map((post) => ({ slug: post.slug }))
-}
+export const instant = false
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  return { title: findNews(slug)?.title ?? "Tin tức" }
+  const content = await readContent()
+  return { title: content.posts.find((post) => post.slug === slug)?.title ?? "Tin tức" }
 }
 
 export default async function NewsArticle({ params }: Props) {
   const { slug } = await params
-  const post = findNews(slug)
+  const content = await readContent()
+  const post = content.posts.find((item) => item.slug === slug)
   if (!post) notFound()
   const [year, month, day] = post.date.split("-")
   return (
@@ -28,7 +28,7 @@ export default async function NewsArticle({ params }: Props) {
       <h1 className="mt-3 text-2xl font-semibold tracking-tight text-balance">{post.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{day}/{month}/{year}</p>
       <div className="mt-6 space-y-4 text-sm leading-7">
-        {post.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {pageParagraphs(post.body).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       </div>
     </article>
   )

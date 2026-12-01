@@ -4,7 +4,7 @@ import { mainMenu, type MenuNode } from "@/data/menu"
 
 export type MenuDestination = { href: string; label: string; group: string }
 
-export function menuDestinations(): MenuDestination[] {
+export function menuDestinations(extra: { href: string; label: string }[] = []): MenuDestination[] {
   const items: MenuDestination[] = []
   const seen = new Set<string>()
 
@@ -28,6 +28,7 @@ export function menuDestinations(): MenuDestination[] {
   walk(mainMenu, "Thanh menu")
   for (const entry of danhMuc) add(`/danh-muc/${entry.slug}`, entry.title, "Bộ lọc danh mục")
   for (const [slug, page] of Object.entries(cmsPages)) add(`/pages/${slug}`, page.title, "Trang nội dung")
+  for (const page of extra) add(page.href, page.label, "Trang nội dung")
   return items
 }
 

@@ -1,0 +1,18 @@
+[
+  {
+    "code": "YN10",
+    "kind": "percent",
+    "percent": 10,
+    "cap": 500000,
+    "active": true,
+    "label": "Giảm 10% tiền hàng, tối đa 500.000đ"
+  },
+  {
+    "code": "FREESHIP",
+    "kind": "ship",
+    "percent": 0,
+    "cap": 0,
+    "active": true,
+    "label": "Miễn phí vận chuyển"
+  }
+]
