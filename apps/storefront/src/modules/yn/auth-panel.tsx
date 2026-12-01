@@ -1,12 +1,14 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
-import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react"
+import { ChevronDown, Eye, EyeOff, Lock, Mail, User } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { confirmRegister, confirmReset, loginAccount, startRegister, startReset } from "@/lib/account-session"
+import { composeDialTarget, dialCodes, formatDial } from "@/lib/dial-codes"
 import { useAuth } from "@/modules/yn/auth-provider"
 
 type Mode = "login" | "register"
@@ -208,6 +210,8 @@ function RegisterFields() {
   const [again, setAgain] = useState("")
   const [terms, setTerms] = useState(false)
   const [code, setCode] = useState("")
+  const [dial, setDial] = useState("84")
+  const [sentTo, setSentTo] = useState("")
   const [challengeId, setChallengeId] = useState("")
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
@@ -215,11 +219,13 @@ function RegisterFields() {
   async function send() {
     if (password !== again) return setMessage("Mật khẩu nhập lại chưa khớp.")
     if (!terms) return
+    const destination = channel === "email" ? target.trim() : composeDialTarget(dial, target)
     setPending(true)
-    const result = await startRegister({ name: `${lastName} ${firstName}`.trim(), target, password })
+    const result = await startRegister({ name: `${lastName} ${firstName}`.trim(), target: destination, password })
     setPending(false)
     if (!result.ok) return setMessage(result.message)
     setMessage("")
+    setSentTo(channel === "email" ? destination : formatDial(dial, target))
     setChallengeId(result.challengeId)
     setStep("code")
   }
@@ -237,7 +243,7 @@ function RegisterFields() {
       <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8">
         <div className="mb-1">
           <h2 className="hidden text-2xl font-semibold md:block">Nhập mã xác nhận</h2>
-          <p className="text-sm text-muted-foreground md:mt-1">Mã 6 số đã gửi tới {target}. Mã có hiệu lực trong 10 phút.</p>
+          <p className="text-sm text-muted-foreground md:mt-1">Mã 6 số đã gửi tới {sentTo}. Mã có hiệu lực trong 10 phút.</p>
         </div>
         <TextField label="Mã xác nhận" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
         <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={() => void verify()}>
@@ -277,14 +283,18 @@ function RegisterFields() {
           Số điện thoại
         </label>
       </div>
-      <TextField
-        label={channel === "email" ? "Email" : "Số điện thoại"}
-        icon={channel === "email" ? <Mail className="size-4" /> : <Phone className="size-4" />}
-        value={target}
-        type={channel === "email" ? "email" : "tel"}
-        autoComplete={channel === "email" ? "email" : "tel"}
-        onChange={setTarget}
-      />
+      {channel === "email" ? (
+        <TextField
+          label="Email"
+          icon={<Mail className="size-4" />}
+          value={target}
+          type="email"
+          autoComplete="email"
+          onChange={setTarget}
+        />
+      ) : (
+        <PhoneField dial={dial} national={target} onDial={setDial} onNational={setTarget} />
+      )}
       <SecretField label="Mật khẩu" autoComplete="new-password" value={password} onChange={setPassword} />
       <SecretField label="Nhập lại mật khẩu" autoComplete="new-password" value={again} onChange={setAgain} />
       <label className="flex items-start gap-2 text-left text-sm leading-5">
@@ -306,6 +316,146 @@ function RegisterFields() {
       </Button>
       {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
     </form>
+  )
+}
+
+function PhoneField({
+  dial,
+  national,
+  onDial,
+  onNational,
+}: {
+  dial: string
+  national: string
+  onDial: (code: string) => void
+  onNational: (value: string) => void
+}) {
+  return (
+    <label className="block text-left text-sm">
+      <span className="mb-1.5 block text-xs font-medium text-muted-foreground">Số điện thoại</span>
+      <span className="flex h-11 items-center rounded-xl bg-[#f3efe9] focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30">
+        <DialCode value={dial} onChange={onDial} />
+        <span className="h-5 w-px bg-foreground/15" />
+        <Input
+          type="tel"
+          value={national}
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder={dial === "84" ? "394 444 516" : "Số điện thoại"}
+          onChange={(event) => {
+            let digits = event.target.value.replace(/\D/g, "")
+            if (dial !== "1") digits = digits.replace(/^0+/, "")
+            onNational(digits.slice(0, 12))
+          }}
+          className="h-11 rounded-none border-0 bg-transparent px-3 shadow-none focus-visible:ring-0 dark:bg-transparent"
+        />
+      </span>
+    </label>
+  )
+}
+
+function DialCode({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const [box, setBox] = useState({ top: 0, left: 0, width: 240 })
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const needle = query.trim().toLowerCase().replace(/^\+/, "")
+  const options = dialCodes.filter((item) => !needle || item.name.toLowerCase().includes(needle) || item.code.startsWith(needle))
+
+  function place() {
+    const rect = buttonRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const height = 280
+    const below = window.innerHeight - rect.bottom
+    const openUp = below < height && rect.top > below
+    setBox({
+      left: rect.left,
+      width: 240,
+      top: openUp ? Math.max(8, rect.top - height - 6) : rect.bottom + 6,
+    })
+  }
+
+  useEffect(() => {
+    if (!open) return
+    place()
+    function onPointer(event: MouseEvent) {
+      const node = event.target as Node
+      if (buttonRef.current?.contains(node) || menuRef.current?.contains(node)) return
+      setOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false)
+    }
+    document.addEventListener("mousedown", onPointer)
+    document.addEventListener("keydown", onKey)
+    window.addEventListener("resize", place)
+    window.addEventListener("scroll", place, true)
+    return () => {
+      document.removeEventListener("mousedown", onPointer)
+      document.removeEventListener("keydown", onKey)
+      window.removeEventListener("resize", place)
+      window.removeEventListener("scroll", place, true)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="flex h-full shrink-0 items-center gap-1 pr-2 pl-3 text-sm font-medium"
+        aria-label="Mã quốc gia"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        onClick={() => {
+          setQuery("")
+          setOpen((current) => !current)
+        }}
+      >
+        +{value}
+        <ChevronDown className="size-3.5 text-muted-foreground" />
+      </button>
+      {open
+        ? createPortal(
+            <div
+              ref={menuRef}
+              className="fixed z-[80] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg"
+              style={{ top: box.top, left: box.left, width: box.width }}
+            >
+              <div className="border-b p-2">
+                <Input
+                  value={query}
+                  autoFocus
+                  placeholder="Tìm quốc gia hoặc mã"
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="h-9"
+                />
+              </div>
+              <div role="listbox" aria-label="Mã quốc gia" className="max-h-60 overflow-y-auto p-1">
+                {options.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">Không có mã khớp.</p> : null}
+                {options.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    role="option"
+                    aria-selected={item.code === value}
+                    className={`flex w-full items-center justify-between rounded-lg px-2 py-2 text-left text-sm hover:bg-muted ${item.code === value ? "bg-muted font-medium" : ""}`}
+                    onClick={() => {
+                      onChange(item.code)
+                      setOpen(false)
+                    }}
+                  >
+                    <span>{item.name}</span>
+                    <span className="text-muted-foreground">+{item.code}</span>
+                  </button>
+                ))}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }
 

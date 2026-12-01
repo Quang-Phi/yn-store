@@ -13,6 +13,7 @@ import {
   type Book,
   type Challenge,
 } from "@/lib/sale-book"
+import { toStoredPhone } from "@/lib/dial-codes"
 import { withSaleLock } from "@/lib/sale-lock"
 
 const scryptAsync = promisify(scrypt)
@@ -37,7 +38,7 @@ export async function startRegisterInBook(input: {
   const name = input.name.trim().slice(0, 80)
   const target = normalizeTarget(input.target)
   if (name.length < 2) return { ok: false, message: "Nhập họ tên." }
-  if (!target) return { ok: false, message: "Nhập email hoặc số điện thoại 10 số." }
+  if (!target) return { ok: false, message: "Nhập email hoặc số điện thoại hợp lệ." }
   if (input.password.length < 8 || input.password.length > 72) return { ok: false, message: "Mật khẩu cần từ 8 ký tự." }
   const passwordHash = await hashPassword(input.password)
   return withSaleLock(async () => {
@@ -313,8 +314,8 @@ function normalizeTarget(value: string) {
     const email = text.toLowerCase()
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { channel: "email" as const, value: email } : null
   }
-  const phone = text.replace(/\D/g, "")
-  return /^0\d{9}$/.test(phone) ? { channel: "phone" as const, value: phone } : null
+  const phone = toStoredPhone(text)
+  return phone ? { channel: "phone" as const, value: phone } : null
 }
 
 function parsePayload(value: string) {

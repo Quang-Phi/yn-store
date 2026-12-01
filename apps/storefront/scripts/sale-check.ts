@@ -199,6 +199,15 @@ async function main() {
   const goodLogin = await loginWithPassword(email, password)
   assert.equal(goodLogin.ok, true)
 
+  const national = `9${String(Date.now()).slice(-8)}`
+  const phoneStart = await startRegisterInBook({ name: "Lê Minh", target: `+84${national}`, password })
+  assert.equal(phoneStart.ok, true)
+  if (!phoneStart.ok || !phoneStart.devCode) throw new Error("Không có mã cho số điện thoại.")
+  const phoneAccount = await confirmRegisterInBook(phoneStart.challengeId, phoneStart.devCode)
+  assert.equal(phoneAccount.ok, true)
+  assert.equal((await loginWithPassword(`0${national}`, password)).ok, true)
+  assert.equal((await loginWithPassword(`+84 ${national}`, password)).ok, true)
+
   const missing = await startResetInBook("khong-co@example.com")
   assert.equal(missing.ok, true)
   if (!missing.ok) return
