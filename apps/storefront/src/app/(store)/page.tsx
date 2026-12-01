@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Headset, ShieldCheck, Truck, Wrench } from "lucide-react"
 
-import { highlightCategories, homeBlocks } from "@/data/catalog"
+import { homeBlocks } from "@/data/catalog"
+import { FeaturedCategories } from "@/modules/yn/featured-categories"
 import { Hero } from "@/modules/yn/hero"
 import { HomeBlock } from "@/modules/yn/home-block"
 
@@ -32,9 +32,6 @@ const services = [
 ]
 
 export default function HomePage() {
-  const featured = highlightCategories.slice(0, 2)
-  const rest = highlightCategories.slice(2)
-
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-6">
       <Hero />
@@ -52,51 +49,7 @@ export default function HomePage() {
         ))}
       </section>
 
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-xl font-semibold tracking-tight">Danh mục nổi bật</h2>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {featured.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group relative col-span-1 aspect-[16/10] overflow-hidden rounded-2xl lg:col-span-2"
-            >
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
-              />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <span className="absolute bottom-4 left-4 text-lg font-semibold text-white">
-                {item.label}
-              </span>
-            </Link>
-          ))}
-          {rest.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group relative aspect-[4/3] overflow-hidden rounded-2xl"
-            >
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 50vw, 25vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
-              />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-              <span className="absolute bottom-3 left-3 text-sm font-semibold text-white">
-                {item.label}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <FeaturedCategories />
 
       {homeBlocks.map((block) => (
         <HomeBlock key={block.title} title={block.title} tabs={block.tabs} />

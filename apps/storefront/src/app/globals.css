@@ -120,22 +120,113 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@keyframes ken {
+@keyframes hero-clip-next {
   from {
-    transform: scale(1);
+    clip-path: inset(0 0 0 100%);
   }
   to {
-    transform: scale(1.08);
+    clip-path: inset(0 0 0 0);
   }
 }
 
-.hero-ken {
-  animation: ken 16s ease-in-out alternate infinite;
+@keyframes hero-clip-prev {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1.08) translate3d(1.4%, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.4%, 0, 0);
+  }
+}
+
+@keyframes hero-copy {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-clip-next {
+  animation: hero-clip-next 900ms cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.hero-clip-prev {
+  animation: hero-clip-prev 900ms cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.hero-drift {
+  animation: hero-drift 7.4s ease-out both;
+}
+
+.hero-line {
+  animation: hero-copy 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-progress {
+  transform-origin: left center;
+  animation: hero-progress 6.5s linear both;
+}
+
+.feature-pan {
+  transform: scale(1.14)
+    translate3d(calc((var(--px, 0.5) - 0.5) * -7%), calc((var(--py, 0.5) - 0.5) * -7%), 0);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.feature-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%),
+    rgba(255, 255, 255, 0.2),
+    transparent 46%
+  );
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.group:hover .feature-glow {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-ken {
+  .hero-clip-next,
+  .hero-clip-prev,
+  .hero-drift,
+  .hero-line,
+  .hero-progress {
     animation: none;
+  }
+
+  .feature-pan {
+    transform: none;
+    transition: none;
+  }
+
+  .feature-glow {
+    display: none;
   }
 }
 
