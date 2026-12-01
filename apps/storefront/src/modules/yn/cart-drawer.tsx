@@ -44,6 +44,9 @@ export function CartDrawer() {
                 <ShoppingBag className="size-7" />
               </span>
               <p className="text-sm font-medium">Giỏ trống</p>
+              <Button type="button" onClick={closeCart}>
+                Tiếp tục mua sắm
+              </Button>
             </div>
           ) : (
             <ul>
