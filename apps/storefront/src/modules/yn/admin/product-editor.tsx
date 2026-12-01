@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 
@@ -114,8 +115,71 @@ export function ProductEditor({
             Quay lại
           </button>
         }
-      />
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      >
+        {product && !product.hidden ? (
+          <Link href={`/products/${product.handle}`} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary hover:underline">
+            Xem trên cửa hàng
+          </Link>
+        ) : null}
+      </AdminHeader>
+    <div className="space-y-6">
+      <div className="rounded-2xl border bg-card p-4">
+        <h2 className="font-semibold">Hình ảnh</h2>
+        <ul className="mt-3 flex flex-wrap gap-3">
+          {images.map((image, index) => (
+            <li key={`${image}-${index}`} className="w-36">
+              <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#efeae3]">
+                <Image src={image} alt="" fill sizes="144px" className="object-cover" />
+              </span>
+              <p className="mt-1 truncate text-xs text-muted-foreground">{index === 0 ? "Ảnh chính" : image.replace("/media/", "")}</p>
+              <div className="mt-1 flex gap-1">
+                <Button type="button" size="sm" variant="outline" onClick={() => setImages([image, ...images.filter((item, itemIndex) => itemIndex !== index)])}>
+                  Chính
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setImages(images.filter((_, itemIndex) => itemIndex !== index))}>
+                  Bỏ
+                </Button>
+              </div>
+            </li>
+          ))}
+          {images.length === 0 ? <li className="text-sm text-muted-foreground">Chưa chọn ảnh. Ảnh đầu tiên là ảnh trên thẻ sản phẩm.</li> : null}
+        </ul>
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="block min-w-52 flex-1 text-sm">
+            Chọn từ thư viện
+            <select value={picked} onChange={(event) => setPicked(event.target.value)} className={`${field} mt-1`}>
+              {media.map((image) => (
+                <option key={image} value={image}>
+                  {image.replace("/media/", "")}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="button" variant="outline" onClick={() => setImages([...images, picked].slice(0, 6))}>
+            Thêm ảnh này
+          </Button>
+          <label className="block text-sm">
+            Tải ảnh mới
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="mt-1 block w-full text-sm"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ""
+                if (!file) return
+                const body = new FormData()
+                body.set("file", file)
+                startTransition(async () => {
+                  const result = await uploadProductImage(body)
+                  setMessage(result.message)
+                  if (result.ok && result.url) setImages((current) => [...current, result.url].slice(0, 6))
+                })
+              }}
+            />
+          </label>
+        </div>
+      </div>
       <div className="space-y-4 rounded-2xl border bg-card p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
@@ -197,59 +261,6 @@ export function ProductEditor({
           ) : null}
         </div>
         {message ? <p className="text-sm text-primary">{message}</p> : null}
-      </div>
-      <div className="space-y-3 rounded-2xl border bg-card p-4">
-        <h2 className="font-semibold">Hình ảnh</h2>
-        <ul className="space-y-2">
-          {images.map((image, index) => (
-            <li key={`${image}-${index}`} className="flex items-center gap-2">
-              <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-[#efeae3]">
-                <Image src={image} alt="" fill sizes="48px" className="object-cover" />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{index === 0 ? "Ảnh chính · " : ""}{image}</span>
-              <Button type="button" size="sm" variant="outline" onClick={() => setImages([image, ...images.filter((item, itemIndex) => itemIndex !== index)])}>
-                Chính
-              </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => setImages(images.filter((_, itemIndex) => itemIndex !== index))}>
-                Bỏ
-              </Button>
-            </li>
-          ))}
-          {images.length === 0 ? <li className="text-sm text-muted-foreground">Chưa chọn ảnh. Ảnh đầu tiên là ảnh trên thẻ sản phẩm.</li> : null}
-        </ul>
-        <label className="block text-sm">
-          Chọn từ thư viện
-          <select value={picked} onChange={(event) => setPicked(event.target.value)} className={`${field} mt-1`}>
-            {media.map((image) => (
-              <option key={image} value={image}>
-                {image.replace("/media/", "")}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="button" variant="outline" onClick={() => setImages([...images, picked].slice(0, 6))}>
-          Thêm ảnh này
-        </Button>
-        <label className="block text-sm">
-          Tải ảnh mới
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="mt-1 block w-full text-sm"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              event.target.value = ""
-              if (!file) return
-              const body = new FormData()
-              body.set("file", file)
-              startTransition(async () => {
-                const result = await uploadProductImage(body)
-                setMessage(result.message)
-                if (result.ok && result.url) setImages((current) => [...current, result.url].slice(0, 6))
-              })
-            }}
-          />
-        </label>
       </div>
     </div>
     </>
