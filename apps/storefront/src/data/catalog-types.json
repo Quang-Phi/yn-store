@@ -2030,10 +2030,6 @@
           "label": "Không"
         },
         {
-          "id": "ddr4-khong-co-expo-chi-ddr5-moi-co",
-          "label": "(DDR4 không có EXPO;chỉ DDR5 mới có)"
-        },
-        {
           "id": "6600",
           "label": "6600"
         },
@@ -2238,10 +2234,6 @@
           "label": "RTX 5060 Ti"
         },
         {
-          "id": "rtx-5070-rtx-5070ti-rtx-5080-rtx-5090",
-          "label": "RTX 5070;RTX 5070Ti;RTX 5080;RTX 5090"
-        },
-        {
           "id": "rtx-pro-5000",
           "label": "RTX PRO 5000"
         }
@@ -2330,10 +2322,6 @@
         {
           "id": "2560",
           "label": "2560"
-        },
-        {
-          "id": "6144-ai-tops-988",
-          "label": "6144;AI TOPS: 988"
         },
         {
           "id": "8-960",
@@ -2595,14 +2583,6 @@
           "label": "3x DisplayPort 2.1b"
         },
         {
-          "id": "displayport-x-3-hdmi-x-1",
-          "label": "DisplayPort x 3;HDMI x 1"
-        },
-        {
-          "id": "displayport-1-4-hdmi-2-0b-dvi-d",
-          "label": "DisplayPort 1.4;HDMI 2.0b;DVI-D"
-        },
-        {
           "id": "hdmi-2-1a",
           "label": "HDMI 2.1a"
         },
@@ -2611,16 +2591,8 @@
           "label": "1x DisplayPort 1.4a"
         },
         {
-          "id": "1x-dvi-d-1x-hdmi-2-0b-1x-displayport-1-4",
-          "label": "1x DVI-D;1x HDMI 2.0b;1x DisplayPort 1.4a"
-        },
-        {
           "id": "1x-hdmi-2-1a",
           "label": "1x HDMI 2.1a"
-        },
-        {
-          "id": "1x-native-hdmi-2-0b-displayport-1x-nativ",
-          "label": "1x Native HDMI 2.0b;DisplayPort;1x Native DVI-D"
         },
         {
           "id": "2-x-displayport-2-1a",
@@ -2679,10 +2651,6 @@
           "label": "DisplayPort x 3 (v1.4a)"
         },
         {
-          "id": "displayport-x3-hdmi-x1",
-          "label": "DisplayPort x3;HDMI x1"
-        },
-        {
           "id": "dvi-d-hdmi-vga",
           "label": "DVI-D, HDMI, VGA"
         },
@@ -2701,10 +2669,6 @@
         {
           "id": "hdmi-displayport",
           "label": "HDMI, DisplayPort"
-        },
-        {
-          "id": "hdmi-displayport-dvi-d",
-          "label": "HDMI;DisplayPort;DVI-D"
         }
       ]
     },
@@ -4037,10 +4001,6 @@
           "label": "99% DCI-P3"
         },
         {
-          "id": "104-srgb-72-ntsc",
-          "label": "104% sRGB, 72% NTSC"
-        },
-        {
           "id": "95-dci-p3",
           "label": "95% DCI-P3"
         },
@@ -4065,20 +4025,8 @@
           "label": "105% SRGB"
         },
         {
-          "id": "135-srgb-99-dci-p3",
-          "label": "135% sRGB;99% DCI-P3"
-        },
-        {
           "id": "85-ntsc",
           "label": "85% NTSC"
-        },
-        {
-          "id": "100-srgb-95-dci-p3",
-          "label": "100% sRGB;95% DCI-P3"
-        },
-        {
-          "id": "100-srgb-99-dci-p3",
-          "label": "100% sRGB;99% DCI-P3"
         },
         {
           "id": "102-srgb",
@@ -4089,48 +4037,16 @@
           "label": "104% SRGB"
         },
         {
-          "id": "112-srgb-85-adobe-rgb-87-dci-p3",
-          "label": "112% sRGB;85% Adobe RGB;87% DCI-P3"
-        },
-        {
           "id": "120-srgb",
           "label": "120% sRGB"
-        },
-        {
-          "id": "125-srgb-90-dci-p3",
-          "label": "125% sRGB;90% DCI-P3"
-        },
-        {
-          "id": "138-srgb-98-adobe-rgb-99-dci-p3",
-          "label": "138% sRGB;98% Adobe RGB;99% DCI-P3"
-        },
-        {
-          "id": "93-srgb-67-adobe-rgb-62-ntsc-68-dci-p3",
-          "label": "93% sRGB;67% Adobe RGB;62% NTSC;68% DCI-P3"
-        },
-        {
-          "id": "98-adobe-rgb-99-dci-p3-138-srgb",
-          "label": "98% Adobe RGB;99% DCI-P3;138% sRGB"
         },
         {
           "id": "98-5-dci-p3",
           "label": "98.5% DCI-P3"
         },
         {
-          "id": "99-dci-p3-100-srgb",
-          "label": "99% DCI-P3;100% sRGB"
-        },
-        {
-          "id": "99-dci-p3-135-srgb",
-          "label": "99% DCI-P3;135% sRGB"
-        },
-        {
           "id": "99-srgb-82-dci-p3-77-adobe-rgb-74-ntsc",
           "label": "99% sRGB, 82% DCI-P3, 77% Adobe RGB, 74% NTSC"
-        },
-        {
-          "id": "99-srgb-95-dci-p3",
-          "label": "99% sRGB, 95% DCI-P3"
         },
         {
           "id": "99-srgb-97-dci-p3",
@@ -4141,10 +4057,6 @@
           "label": "99.5% DCI-P3"
         },
         {
-          "id": "100-srgb-98-dci-p3",
-          "label": "100 % sRGB;98 % DCI-P3"
-        },
-        {
           "id": "100-dci-p3",
           "label": "100% DCI-P3"
         },
@@ -4153,80 +4065,12 @@
           "label": "100% sRGB, 100% Rec.709, 87% DCI-P3, 81% Adobe RGB"
         },
         {
-          "id": "100-srgb-72-ntsc",
-          "label": "100% sRGB, 72% NTSC"
-        },
-        {
-          "id": "100-srgb-90-dci-p3",
-          "label": "100% sRGB, 90% DCI-P3"
-        },
-        {
-          "id": "100-srgb-99-dci-p3-2",
-          "label": "100% sRGB, 99% DCI-P3"
-        },
-        {
-          "id": "100-srgb-100-bt-709-85-dci-p3-delta-e-2",
-          "label": "100% sRGB;100% BT.709;85% DCI-P3;Delta E < 2"
-        },
-        {
-          "id": "100-srgb-100-rec-709-e-2",
-          "label": "100% sRGB;100% Rec. 709;ΔE <2"
-        },
-        {
-          "id": "100-srgb-100-rec-709",
-          "label": "100% sRGB;100% Rec.709"
-        },
-        {
-          "id": "100-srgb-85-dci-p3-delta-e-2",
-          "label": "100% sRGB;85% DCI-P3;Delta E < 2"
-        },
-        {
-          "id": "100-srgb-95-dci-p3-deltae-2",
-          "label": "100% sRGB;95% DCI-P3;DeltaE < 2"
-        },
-        {
-          "id": "100-srgb-98-dci-p3-delta-e-2",
-          "label": "100% sRGB;98% DCI-P3;Delta E < 2"
-        },
-        {
-          "id": "100-srgb-99-adobe-rgb-99-dci-p3",
-          "label": "100% sRGB;99% Adobe RGB;99% DCI-P3"
-        },
-        {
           "id": "100-srgb-98-dci-p3-2",
           "label": "100%sRGB, 98% DCI-P3"
         },
         {
-          "id": "101-srgb-86-adobergb-81-dci-p3",
-          "label": "101 % sRGB;86 % AdobeRGB;81 % DCI-P3"
-        },
-        {
-          "id": "101-ntsc-114-srgb-93-dci-p3",
-          "label": "101% NTSC;114% sRGB;93% DCI-P3"
-        },
-        {
-          "id": "102-srgb-82-dci-p3",
-          "label": "102% SRGB;82% DCI-P3"
-        },
-        {
-          "id": "102-srgb-88-adobe-rgb-83-dci-p3",
-          "label": "102% sRGB;88% Adobe RGB;83% DCI-P3"
-        },
-        {
-          "id": "103-dci-p3-111-adobe-rgb-130-srgb",
-          "label": "103% DCI-P3;111% Adobe RGB;130% sRGB"
-        },
-        {
           "id": "103-srgb",
           "label": "103% sRGB"
-        },
-        {
-          "id": "103-srgb-72-ntsc",
-          "label": "103% sRGB, 72% NTSC"
-        },
-        {
-          "id": "104-srgb-72-ntsc-2",
-          "label": "104% sRGB, 72%NTSC"
         }
       ]
     },
@@ -4502,20 +4346,12 @@
       "field": "text",
       "values": [
         {
-          "id": "hdmi-x1-usb-c-x2-audio-out-x1",
-          "label": "HDMI x1;USB-C x2;Audio Out x1"
-        },
-        {
           "id": "displayport",
           "label": "DisplayPort"
         },
         {
           "id": "mini-hdmi-x-1",
           "label": "Mini HDMI x 1"
-        },
-        {
-          "id": "mini-hdmi-x1-usb-c-x2",
-          "label": "Mini HDMI x1;USB-C x2"
         },
         {
           "id": "usb-c-x-2-ho-tro-displayport-alt-mode",
@@ -4616,18 +4452,6 @@
           "label": "250 nits, Peak 1000"
         },
         {
-          "id": "sdr-350-cd-m-hdr-450",
-          "label": "SDR: 350 cd;m²;HDR: 450"
-        },
-        {
-          "id": "sdr-550-hdr-600",
-          "label": "SDR: 550;HDR: 600"
-        },
-        {
-          "id": "typ-250-nits-peak-1000",
-          "label": "Typ. 250 nits;Peak 1000"
-        },
-        {
           "id": "250-nits",
           "label": "250 nits"
         },
@@ -4664,20 +4488,8 @@
           "label": "335"
         },
         {
-          "id": "335-nits-toi-da-1500-nits",
-          "label": "335 nits;tối đa 1500 nits"
-        },
-        {
           "id": "350-cd-m-typ",
           "label": "350 cd/m² (typ)"
-        },
-        {
-          "id": "350-cd-m-400-cd",
-          "label": "350 cd;m²;400 cd"
-        },
-        {
-          "id": "350-cd-hdr-peak-600",
-          "label": "350 cd;㎡;HDR;Peak: 600"
         },
         {
           "id": "380",
@@ -4710,62 +4522,6 @@
         {
           "id": "hdr-peak-1000",
           "label": "HDR, Peak: 1000"
-        },
-        {
-          "id": "sdr-200-hdr-400",
-          "label": "SDR: 200; HDR: 400"
-        },
-        {
-          "id": "sdr-200-hdr-400-2",
-          "label": "SDR: 200;HDR: 400"
-        },
-        {
-          "id": "sdr-250-cd-hdr-1000",
-          "label": "SDR: 250 cd;㎡;HDR: 1000"
-        },
-        {
-          "id": "sdr-250-nits-hdr-1000",
-          "label": "SDR: 250 nits;HDR: 1000"
-        },
-        {
-          "id": "sdr-250-hdr-1000",
-          "label": "SDR: 250;HDR: 1000"
-        },
-        {
-          "id": "sdr-250-hdr-1300",
-          "label": "SDR: 250;HDR: 1300"
-        },
-        {
-          "id": "sdr-300-cd-m-hdr-400",
-          "label": "SDR: 300 cd;m²;HDR: 400"
-        },
-        {
-          "id": "sdr-300-cd-m-hdr-515-cd-peak-1000",
-          "label": "SDR: 300 cd;m²;HDR: 515 cd;Peak: 1000"
-        },
-        {
-          "id": "sdr-300-hdr-1300",
-          "label": "SDR: 300;HDR: 1300"
-        },
-        {
-          "id": "sdr-300-hdr-400",
-          "label": "SDR: 300;HDR: 400"
-        },
-        {
-          "id": "sdr-350-hdr-400",
-          "label": "SDR: 350;HDR: 400"
-        },
-        {
-          "id": "sdr-350-hdr-500",
-          "label": "SDR: 350;HDR: 500"
-        },
-        {
-          "id": "sdr-400-cd-m-hdr-500",
-          "label": "SDR: 400 cd;m²;HDR: 500"
-        },
-        {
-          "id": "sdr-400-cd-hdr-500",
-          "label": "SDR: 400 cd;㎡;HDR: 500"
         }
       ]
     },
@@ -4897,10 +4653,6 @@
         {
           "id": "chuyen-nghiep",
           "label": "Chuyên nghiệp"
-        },
-        {
-          "id": "gaming-van-phong-giai-tri",
-          "label": "Gaming;Văn phòng;Giải trí"
         },
         {
           "id": "lap-trinh",
@@ -5077,14 +4829,6 @@
         {
           "id": "usb-c",
           "label": "USB-C"
-        },
-        {
-          "id": "co-day-usb-wireless-2-4ghz-bluetooth",
-          "label": "Có dây USB;Wireless 2.4GHz;Bluetooth"
-        },
-        {
-          "id": "wireless-lightspeed-polling-rate-8k",
-          "label": "Wireless LIGHTSPEED;Polling Rate 8K"
         }
       ]
     },
@@ -5327,10 +5071,6 @@
           "label": "Razer Focus Pro 30K"
         },
         {
-          "id": "razer-focus-optical-sensor",
-          "label": "Razer™ Focus;Optical Sensor"
-        },
-        {
           "id": "rog-aimpoint",
           "label": "ROG AimPoint"
         }
@@ -5476,10 +5216,6 @@
           "label": "100"
         },
         {
-          "id": "125-250-500-1000-2000-4000-8000",
-          "label": "125;250;500;1000;2000;4000;8000"
-        },
-        {
           "id": "32000",
           "label": "32000"
         },
@@ -5557,10 +5293,6 @@
         {
           "id": "switch-lightforce",
           "label": "Switch Lightforce"
-        },
-        {
-          "id": "co-hoc-loai-silent-click",
-          "label": "Cơ học;loại Silent click"
         },
         {
           "id": "cong-nghe-inbat-tu-in",
@@ -6382,10 +6114,6 @@
           "label": "LED đơn sắc"
         },
         {
-          "id": "aura-sync-rgb-3-vung-logo-banh-xe-cuon-d",
-          "label": "Aura Sync RGB 3 vùng;Logo;Bánh xe cuộn;dải sáng bên"
-        },
-        {
           "id": "khong-co-den",
           "label": "Không có đèn"
         }
@@ -6439,10 +6167,6 @@
         {
           "id": "logi-options-2",
           "label": "Logi Options+"
-        },
-        {
-          "id": "armoury-crate-gear-link",
-          "label": "Armoury Crate;Gear Link ."
         },
         {
           "id": "hyperwork-macro",
@@ -6772,10 +6496,6 @@
           "label": "Vải"
         },
         {
-          "id": "acrylic-trong-suot-lightsync-rgb",
-          "label": "Acrylic trong suốt;LIGHTSYNC RGB"
-        },
-        {
           "id": "nhua-pbt",
           "label": "Nhựa PBT"
         },
@@ -7078,20 +6798,12 @@
           "label": "96"
         },
         {
-          "id": "99-phim-1800-96-style",
-          "label": "99 phím – 1800;96% style"
-        },
-        {
           "id": "99-2",
           "label": "99%"
         },
         {
           "id": "full-size",
           "label": "Full-size"
-        },
-        {
-          "id": "full-size-tkl-tenkeyless-60",
-          "label": "Full-size;TKL;Tenkeyless;60%"
         },
         {
           "id": "fullsize-96",
@@ -7209,10 +6921,6 @@
           "label": "Trong suốt"
         },
         {
-          "id": "den-xam",
-          "label": "Đen / Xám"
-        },
-        {
           "id": "gray-gradient-xam",
           "label": "Gray Gradient (Xám)"
         },
@@ -7250,12 +6958,7 @@
       "id": "keyboard-nhu-cau-su-dung",
       "label": "Nhu cầu sử dụng",
       "field": "text",
-      "values": [
-        {
-          "id": "nhap-lieu-van-phong",
-          "label": "Nhập liệu;Văn phòng"
-        }
-      ]
+      "values": []
     },
     {
       "id": "keyboard-pin",
@@ -7365,14 +7068,6 @@
           "label": "Clicky"
         },
         {
-          "id": "switch-quang-hoc-tu-tinh",
-          "label": "Switch quang học;từ tính"
-        },
-        {
-          "id": "switch-gia-co-membrane",
-          "label": "Switch giả cơ;Membrane"
-        },
-        {
           "id": "switch-quang-hoc-va-tu-tinh",
           "label": "Switch quang học và từ tính"
         },
@@ -7442,10 +7137,6 @@
         {
           "id": "nimbus-v3",
           "label": "Nimbus V3"
-        },
-        {
-          "id": "81-switch-co-9-switch-analog",
-          "label": "81 Switch cơ;9 Switch Analog"
         },
         {
           "id": "akko-frost-pink",
@@ -7952,10 +7643,6 @@
           "label": "Nhôm"
         },
         {
-          "id": "top-hop-kim-nhom-bottom-nhua",
-          "label": "Top: hợp kim nhôm;Bottom: nhựa"
-        },
-        {
           "id": "hop-kim-nhom-5052",
           "label": "Hợp Kim Nhôm 5052"
         },
@@ -7966,10 +7653,6 @@
         {
           "id": "hop-kim-nhom",
           "label": "Hợp Kim Nhôm"
-        },
-        {
-          "id": "nhom-cnc-carbon-fiber",
-          "label": "Nhôm CNC;Carbon fiber"
         },
         {
           "id": "nhua-kim-loai",
@@ -7996,10 +7679,6 @@
           "label": "CNC"
         },
         {
-          "id": "hop-kim-nhom-5052-de-thep",
-          "label": "Hợp kim nhôm 5052;Đế thép"
-        },
-        {
           "id": "hop-kim-nhom-cnc",
           "label": "Hợp kim nhôm CNC"
         },
@@ -8014,18 +7693,6 @@
         {
           "id": "nhua-abs-cao-cap",
           "label": "Nhựa ABS cao cấp"
-        },
-        {
-          "id": "nhua-kim-loai-2",
-          "label": "Nhựa, Kim Loại"
-        },
-        {
-          "id": "nhua-op-mat-tren-nhom",
-          "label": "Nhựa;ốp mặt trên nhôm"
-        },
-        {
-          "id": "vo-nhom-5052-day-nhua-abs",
-          "label": "Vỏ nhôm 5052;đáy nhựa ABS"
         }
       ]
     },
@@ -8333,10 +8000,6 @@
           "label": "AULA Driver"
         },
         {
-          "id": "aula-driver-epomaker-driver",
-          "label": "AULA Driver;Epomaker Driver"
-        },
-        {
           "id": "base-camp",
           "label": "Base Camp"
         },
@@ -8450,10 +8113,6 @@
           "label": "980"
         },
         {
-          "id": "co-den-42-gio-khong-den-1000-gio",
-          "label": "Có đèn: 42 giờ;Không đèn: 1000 giờ"
-        },
-        {
           "id": "len-den-240",
           "label": "lên đến 240"
         }
@@ -8485,10 +8144,6 @@
           "label": "Đèn nền"
         },
         {
-          "id": "led-rgb-16-8-trieu-mau",
-          "label": "LED RGB 16;8 triệu màu"
-        },
-        {
           "id": "rainbow-cau-vong",
           "label": "Rainbow (cầu vòng)"
         },
@@ -8513,10 +8168,6 @@
           "label": "RGB (South-facing)"
         },
         {
-          "id": "led-pin-3-led-kenh-bluetooth",
-          "label": "LED pin;3 LED kênh Bluetooth"
-        },
-        {
           "id": "lightsync-rgb",
           "label": "LIGHTSYNC RGB"
         },
@@ -8533,10 +8184,6 @@
           "label": "Đèn nền ( Trắng )"
         },
         {
-          "id": "den-nen-rgb",
-          "label": "Đèn nền, RGB"
-        },
-        {
           "id": "don-sac",
           "label": "Đơn sắc"
         },
@@ -8551,10 +8198,6 @@
         {
           "id": "led-rgb-16-hieu-ung",
           "label": "LED RGB 16 hiệu ứng"
-        },
-        {
-          "id": "led-rgb-16-hieu-ung-17-hieu-ung-sang",
-          "label": "LED RGB 16 hiệu ứng;17 hiệu ứng sáng"
         },
         {
           "id": "led-rgb-lightsync",
@@ -9385,10 +9028,6 @@
           "label": "Silicon"
         },
         {
-          "id": "vai-gia-da",
-          "label": "Vải, Giả da"
-        },
-        {
           "id": "memory-foam",
           "label": "Memory Foam"
         },
@@ -9437,10 +9076,6 @@
           "label": "Da và vải lưới"
         },
         {
-          "id": "dem-tai-boc-da-vai",
-          "label": "Đệm tai bọc da;vải"
-        },
-        {
           "id": "flowknit-memory",
           "label": "Flowknit Memory"
         },
@@ -9449,24 +9084,8 @@
           "label": "Giả da + Memory Foam"
         },
         {
-          "id": "gia-da-vai",
-          "label": "Giả da, Vải"
-        },
-        {
           "id": "silicone",
           "label": "Silicone"
-        },
-        {
-          "id": "vai-thoang-khi-dem-mut-hoat-tinh",
-          "label": "Vải thoáng khí;đệm mút hoạt tính"
-        },
-        {
-          "id": "vai-flowknit-foam",
-          "label": "Vải;FlowKnit foam"
-        },
-        {
-          "id": "vai-memory-foam-da-pu",
-          "label": "Vải;Memory Foam;Da PU"
         }
       ]
     },
@@ -9494,10 +9113,6 @@
         {
           "id": "bluetooth-5-2",
           "label": "Bluetooth 5.2"
-        },
-        {
-          "id": "bluetooth-co-day",
-          "label": "Bluetooth, Có dây"
         },
         {
           "id": "jack-3-5mm",
@@ -9535,10 +9150,6 @@
           "label": "DSEE Extreme"
         },
         {
-          "id": "cong-nghe-chong-on-xuyen-am",
-          "label": "Công nghệ chống ồn;xuyên âm"
-        },
-        {
           "id": "hi-fi",
           "label": "Hi-Fi"
         },
@@ -9553,10 +9164,6 @@
         {
           "id": "7-1-surround-sound",
           "label": "7.1 Surround Sound"
-        },
-        {
-          "id": "cau-truc-driver-mang-loa",
-          "label": "Cấu trúc Driver;màng loa"
         },
         {
           "id": "cong-nghe-chong-on-va-xuyen-am",
@@ -9611,10 +9218,6 @@
           "label": "Đặc tính âm thanh Chung"
         },
         {
-          "id": "driver-53mm-n52-tcb-am-thanh-vom-360",
-          "label": "Driver 53mm N52;TCB;Âm thanh vòm 360"
-        },
-        {
           "id": "hi-fi-am-thanh-do-phan-giai-cao",
           "label": "Hi-Fi (Âm thanh Độ phân giải cao)"
         },
@@ -9651,10 +9254,6 @@
           "label": "3D Spatial Audio Virtual 7.1 Surround Sound"
         },
         {
-          "id": "7-1-surround-mic-hyperclear-9-9mm-trifor",
-          "label": "7.1 Surround;Mic HyperClear 9,9mm;TriForce 50mm"
-        },
-        {
           "id": "am-thanh-doc-quyen",
           "label": "Âm thanh độc quyền"
         },
@@ -9671,16 +9270,8 @@
           "label": "âm thanh vòm 7.1 ảo"
         },
         {
-          "id": "am-thanh-vom-7-1-dts-headphone-x",
-          "label": "Âm thanh vòm 7.1;DTS Headphone:X"
-        },
-        {
           "id": "am-thanh-vom-ao-7-1",
           "label": "Âm thanh vòm ảo 7.1"
-        },
-        {
-          "id": "audio-codec-ldac-aac-sbc",
-          "label": "Audio Codec;LDAC;AAC;SBC"
         },
         {
           "id": "bit-depth-24-bit",
@@ -10111,10 +9702,6 @@
           "label": "9.4"
         },
         {
-          "id": "bio-cellulose-50mm-triforce-50mm-gen-2",
-          "label": "Bio-Cellulose 50mm;TriForce 50mm Gen-2"
-        },
-        {
           "id": "driver-asus-essence",
           "label": "Driver ASUS Essence"
         },
@@ -10168,10 +9755,6 @@
       "label": "Tương thích",
       "field": "text",
       "values": [
-        {
-          "id": "pc-laptop",
-          "label": "PC/Laptop"
-        },
         {
           "id": "ps4",
           "label": "PS4"
@@ -10253,10 +9836,6 @@
           "label": "Console"
         },
         {
-          "id": "dien-thoai-may-tinh-bang",
-          "label": "Điện thoại/Máy tính bảng"
-        },
-        {
           "id": "pc-ps-nitendo",
           "label": "PC, PS, Nitendo"
         },
@@ -10281,10 +9860,6 @@
           "label": "PS28"
         },
         {
-          "id": "ps4-ps5",
-          "label": "PS4/PS5"
-        },
-        {
           "id": "ps48",
           "label": "PS48"
         },
@@ -10305,36 +9880,8 @@
           "label": "Tablets"
         },
         {
-          "id": "tuong-thich-voi-xbox-ps5-pc-nintendo-swi",
-          "label": "Tương thích với Xbox;PS5;PC;Nintendo Switch;Switch 2"
-        },
-        {
-          "id": "android-ios",
-          "label": "Android, iOS"
-        },
-        {
-          "id": "android-ios-pc-khac",
-          "label": "Android;iOS;PC;Khác"
-        },
-        {
-          "id": "android-ios-windows",
-          "label": "Android;iOS;Windows"
-        },
-        {
           "id": "dien-thoai",
           "label": "điện thoại"
-        },
-        {
-          "id": "dien-thoai-may-tinh-bang-android-ios-lap",
-          "label": "Điện thoại;Máy tính bảng;Android;iOS;Laptop;PC;Mac"
-        },
-        {
-          "id": "ios-android-windows",
-          "label": "iOS;Android;Windows"
-        },
-        {
-          "id": "ios-android-windows-in",
-          "label": "iOS;Android;Windows in"
         },
         {
           "id": "ipad-is",
@@ -10363,10 +9910,6 @@
         {
           "id": "pc-xbox-ps5-ps4",
           "label": "PC, Xbox, PS5, PS4"
-        },
-        {
-          "id": "pc-laptop-ios-android",
-          "label": "PC;Laptop;IOS;Android"
         }
       ]
     },
@@ -10390,14 +9933,6 @@
         {
           "id": "ai-noise-cancelling",
           "label": "AI Noise Cancelling"
-        },
-        {
-          "id": "beamforming-unidirectional",
-          "label": "Beamforming;Unidirectional"
-        },
-        {
-          "id": "tinh-nang-chuc-nang",
-          "label": "Tính năng;chức năng"
         }
       ]
     },
@@ -10459,24 +9994,12 @@
           "label": "Edifier ConneX"
         },
         {
-          "id": "g-hub-logitech-g-mobile",
-          "label": "G HUB;Logitech G Mobile"
-        },
-        {
           "id": "razer-synapse-3",
           "label": "Razer Synapse 3"
         },
         {
-          "id": "razer-synapse-4-razer-audio-app",
-          "label": "Razer Synapse 4;Razer Audio App"
-        },
-        {
           "id": "razer-synapse-razer-audio-app",
           "label": "Razer Synapse, Razer Audio App"
-        },
-        {
-          "id": "razer-synapse-razer-audio-app-2",
-          "label": "Razer Synapse;Razer Audio APP"
         }
       ]
     },
@@ -10777,10 +10300,6 @@
           "label": "Âm thanh vòm 360 độ"
         },
         {
-          "id": "class-d-amp-chipset-ti-dsp-snr-99db",
-          "label": "Class-D amp;Chipset TI;DSP;SNR 99dB"
-        },
-        {
           "id": "codec-am-thanh",
           "label": "Codec âm thanh"
         },
@@ -10803,14 +10322,6 @@
       "label": "Kích thước loa driver",
       "field": "text",
       "values": [
-        {
-          "id": "3-5-inch-mid-bass-1-inch-tweeter",
-          "label": "3.5 inch mid-bass;1 inch tweeter"
-        },
-        {
-          "id": "5-in-woofers-3-75-in-mid-driver-1-in-sil",
-          "label": "5 in woofers;3.75 in mid driver;1 in silk tweeter"
-        },
         {
           "id": "2-5",
           "label": "2.5"
@@ -10993,10 +10504,6 @@
       "label": "Tính năng đăc biệt",
       "field": "text",
       "values": [
-        {
-          "id": "bluetooth-6-0-3-duong-tieng-bass-5-in-mi",
-          "label": "Bluetooth 6.0;3 đường tiếng;Bass 5 in;Mid 3.75 in;Tweeter 1 in;DSP toàn phần;Waveguide;XLR & TRS;RCA & AUX;Cổng tai nghe"
-        },
         {
           "id": "eq-10-bang-tan",
           "label": "EQ 10 băng tần"
@@ -11506,14 +11013,6 @@
           "label": "Kẹp bàn, khoan bàn"
         },
         {
-          "id": "kep-ban-khoan-ban-2",
-          "label": "Kẹp bàn; Khoan bàn"
-        },
-        {
-          "id": "kep-ban-khoet-lo-ban",
-          "label": "Kẹp bàn;Khoét lỗ bàn"
-        },
-        {
           "id": "kep-mep-ban-c-clamp-hoac-xiet-lo-xuyen-b",
           "label": "Kẹp mép bàn (C-Clamp) hoặc Xiết lỗ xuyên bàn (Grommet)"
         },
@@ -11535,10 +11034,6 @@
         {
           "id": "hop-kim-nhom-cao-cap",
           "label": "Hợp kim nhôm cao cấp"
-        },
-        {
-          "id": "nhom-thep-nhua",
-          "label": "Nhôm; Thép; Nhựa"
         },
         {
           "id": "hop-kim-nhom-thep-spcc-cao-cap-phu-son-t",
@@ -11762,36 +11257,12 @@
           "label": "Mini-DTX"
         },
         {
-          "id": "e-atx-atx-m-atx-mini-itx",
-          "label": "E-ATX;ATX;M-ATX;Mini-ITX"
-        },
-        {
-          "id": "micro-atx-mini-itx",
-          "label": "Micro-ATX , Mini-ITX"
-        },
-        {
-          "id": "mini-itx-micro-atx-atx-e-atx",
-          "label": "Mini-ITX;Micro-ATX;ATX;E-ATX"
-        },
-        {
-          "id": "atx-m-atx-mini-itx",
-          "label": "ATX;M-ATX;MINI-ITX"
-        },
-        {
           "id": "dtx",
           "label": "DTX"
         },
         {
           "id": "itx",
           "label": "ITX"
-        },
-        {
-          "id": "itx-m-atx",
-          "label": "ITX / M-ATX"
-        },
-        {
-          "id": "itx-micro-atx-atx",
-          "label": "ITX;Micro-ATX;ATX"
         },
         {
           "id": "m-atx",
@@ -11802,28 +11273,8 @@
           "label": "mATX"
         },
         {
-          "id": "micro-atx-itx",
-          "label": "Micro-ATX, ITX"
-        },
-        {
-          "id": "micro-atx-back-connect-mini-itx",
-          "label": "Micro-ATX;Back-Connect;Mini-ITX"
-        },
-        {
           "id": "micro-tx",
           "label": "Micro-TX"
-        },
-        {
-          "id": "mini-itx-m-atx-atx-e-atx",
-          "label": "Mini iTX;m-ATX;ATX;E-ATX"
-        },
-        {
-          "id": "mini-itx-micro-atx",
-          "label": "Mini-ITX / Micro-ATX"
-        },
-        {
-          "id": "mini-itx-micro-atx-atx-ssi-ceb-e-atx",
-          "label": "Mini-ITX;Micro-ATX;ATX;SSI-CEB;E-ATX"
         },
         {
           "id": "xl-atx",
@@ -12148,10 +11599,6 @@
         {
           "id": "go",
           "label": "Gỗ"
-        },
-        {
-          "id": "thep-kinh-cuong-luc",
-          "label": "Thép;Kính cường lực"
         }
       ]
     },
@@ -12283,10 +11730,6 @@
           "label": "Chiều dài tối đa"
         },
         {
-          "id": "atx-psu-sfx-psu",
-          "label": "ATX PSU, SFX PSU"
-        },
-        {
           "id": "sfx-psu",
           "label": "SFX PSU"
         },
@@ -12317,10 +11760,6 @@
         {
           "id": "atx-ps2-200mm",
           "label": "ATX PS2 ≤200mm"
-        },
-        {
-          "id": "atx-psu-chieu-dai-toi-da",
-          "label": "ATX PSU;Chiều dài tối đa"
         },
         {
           "id": "atx-psus-up-to-200mm",
@@ -12354,20 +11793,12 @@
           "label": "280"
         },
         {
-          "id": "240-280-360",
-          "label": "240, 280, 360"
-        },
-        {
           "id": "120",
           "label": "120"
         },
         {
           "id": "420",
           "label": "420"
-        },
-        {
-          "id": "120-140-240-280-360-420",
-          "label": "120;140;240;280;360;420"
         }
       ]
     },
@@ -12481,10 +11912,6 @@
           "label": "Không"
         },
         {
-          "id": "3x120-3x140",
-          "label": "3x120, 3x140"
-        },
-        {
           "id": "0",
           "label": "0"
         },
@@ -12499,10 +11926,6 @@
         {
           "id": "1x120-1x140",
           "label": "1x120, 1x140"
-        },
-        {
-          "id": "1x120-2x120-3x120",
-          "label": "1x120, 2x120, 3x120"
         },
         {
           "id": "2-x-120-2-x-140",
@@ -12541,10 +11964,6 @@
           "label": "Bottom: 120mm x 3"
         },
         {
-          "id": "bottom-3-x-120-mm-3-x-140-mm",
-          "label": "Bottom: 3 x 120 mm;3 x 140 mm"
-        },
-        {
           "id": "bottom-120mm-3",
           "label": "Bottom:120mm*3"
         },
@@ -12553,20 +11972,8 @@
           "label": "Giới hạn kích thước"
         },
         {
-          "id": "hong-3x120mm-duoi-1x120mm",
-          "label": "Hông 3x120mm;Dưới 1x120mm"
-        },
-        {
           "id": "mat-hong-1-x-120mm",
           "label": "Mặt hông: 1 x 120mm"
-        },
-        {
-          "id": "side-120mm-x3-bottom-120mm-x3",
-          "label": "Side: 120mm x3;Bottom: 120mm x3"
-        },
-        {
-          "id": "tren-240-360-420mm-ben-240-280-360mm",
-          "label": "Trên 240/360/420mm;Bên 240/280/360mm"
         }
       ]
     },
@@ -12584,44 +11991,8 @@
           "label": "3.5″HDD*1"
         },
         {
-          "id": "ssd-2-5-in-x4-hdd-3-5-in-x2",
-          "label": "SSD 2.5 in x4;HDD 3.5 in x2"
-        },
-        {
           "id": "1",
           "label": "1"
-        },
-        {
-          "id": "1-x-2-5-2-x-2-5-3-5",
-          "label": "1 x 2.5” 2 x 2.5”;3.5”"
-        },
-        {
-          "id": "1x3-5-1x2-5-3-5-combo",
-          "label": "1x3.5;1x2.5/3.5 combo"
-        },
-        {
-          "id": "2-x-2-5-3-5-in-combo-bay",
-          "label": "2 x 2.5”;3.5 in combo bay"
-        },
-        {
-          "id": "2-5-in-ssd-x-3-3-5-in-hdd-x1",
-          "label": "2.5 in SSD x 3;3.5 in HDD x1"
-        },
-        {
-          "id": "2-5-in-ssd-3-5-in-hdd-back-2x-2-5-in-ssd",
-          "label": "2.5 in SSD/3.5 in HDD;Back: 2x 2.5 in;SSD x2 or 3.5 x1"
-        },
-        {
-          "id": "2x-ssd-2-5-in-2x-hdd-3-5-in",
-          "label": "2x SSD 2.5 in;2x HDD 3.5 in"
-        },
-        {
-          "id": "2x3-5-hdd-4x2-5-ssd-2x2-5-ssd",
-          "label": "2x3.5 HDD;4x2.5 SSD;2x2.5 SSD"
-        },
-        {
-          "id": "3-5-in-x2-2-5-in-x2",
-          "label": "3.5 in x2;2.5 in x2"
         },
         {
           "id": "4",
@@ -12632,44 +12003,8 @@
           "label": "5"
         },
         {
-          "id": "6x2-5-in-2x2-5-3-5-in",
-          "label": "6x2.5 in;2x2.5/3.5 in"
-        },
-        {
           "id": "7",
           "label": "7"
-        },
-        {
-          "id": "drive-cage-ssd-hdd-mb-tray-ssd",
-          "label": "Drive Cage SSD/HDD;MB Tray SSD"
-        },
-        {
-          "id": "hdd-3-5-in-x2-ssd-2-5-in-x4",
-          "label": "HDD 3.5 in x2;SSD 2.5 in x4"
-        },
-        {
-          "id": "hdd-x-1-hdd-3-5-2-5-combo-x1-ssd-2-5-in",
-          "label": "HDD x 1;HDD 3.5″;2.5″ Combo x1;SSD 2.5 in x3"
-        },
-        {
-          "id": "mb-tray-2x2-5-ssd-cage-2x3-5-2-5",
-          "label": "MB Tray: 2x2.5″ SSD;Cage: 2x3.5″/2.5″"
-        },
-        {
-          "id": "ssd-2-5-in-x1-hdd-3-5-in-x1",
-          "label": "SSD 2.5 in x1;HDD 3.5 in x1"
-        },
-        {
-          "id": "ssd-2-5-in-x2-hdd-3-5-inx2",
-          "label": "SSD 2.5 in x2;HDD 3.5 inx2"
-        },
-        {
-          "id": "ssd-2-5-in-x3-hdd-3-5-in-x2",
-          "label": "SSD 2.5 in x3;HDD 3.5 in x2"
-        },
-        {
-          "id": "ssd-2-5-inx3-hdd-3-5-in-x2",
-          "label": "SSD 2.5 inx3;HDD 3.5 in x2"
         }
       ]
     },
@@ -12681,10 +12016,6 @@
         {
           "id": "1x120",
           "label": "1x120"
-        },
-        {
-          "id": "1x120-1x140",
-          "label": "1x120, 1x140"
         },
         {
           "id": "1x140",
@@ -12701,10 +12032,6 @@
         {
           "id": "1-x-120",
           "label": "1 x 120"
-        },
-        {
-          "id": "1x120-1x92",
-          "label": "1x120, 1x92"
         },
         {
           "id": "2x120",
@@ -12735,10 +12062,6 @@
           "label": "1x 120mm, 1x 140mm"
         },
         {
-          "id": "1x120-2x120",
-          "label": "1x120, 2x120"
-        },
-        {
           "id": "1x120-2x80",
           "label": "1x120, 2x80"
         },
@@ -12755,24 +12078,8 @@
           "label": "Mặt sau : 1 x 80mm"
         },
         {
-          "id": "rear-1x120mm-side-2x120mm",
-          "label": "Rear 1x120mm;Side 2x120mm"
-        },
-        {
           "id": "rear-120mm-x-2",
           "label": "Rear: 120mm x 2"
-        },
-        {
-          "id": "rear-1x120mm-side-3x120mm",
-          "label": "Rear: 1x120mm;Side: 3x120mm"
-        },
-        {
-          "id": "sau-1-x-120-mm-1-x-140-mm",
-          "label": "Sau: 1 x 120 mm;1 x 140 mm"
-        },
-        {
-          "id": "side-120mm-x2-rear-120mm-x1",
-          "label": "Side 120mm x2;Rear 120mm x1"
         }
       ]
     },
@@ -12781,10 +12088,6 @@
       "label": "Quạt tản nhiệt mặt trên",
       "field": "text",
       "values": [
-        {
-          "id": "3x120-2x140",
-          "label": "3x120, 2x140"
-        },
         {
           "id": "2x120",
           "label": "2x120"
@@ -12802,28 +12105,8 @@
           "label": "3x120"
         },
         {
-          "id": "1x120-2x120-3x120-1x140-2x140-3x140",
-          "label": "1x120;2x120;3x120;1x140;2x140;3x140"
-        },
-        {
-          "id": "2x120-2x140",
-          "label": "2x120, 2x140"
-        },
-        {
-          "id": "3x120-3x140",
-          "label": "3x120, 3x140"
-        },
-        {
           "id": "1x120-1x140-1x200",
           "label": "1x120, 1x140, 1x200"
-        },
-        {
-          "id": "1x120-2x120",
-          "label": "1x120, 2x120"
-        },
-        {
-          "id": "120mm-x-3-140mm-x-2",
-          "label": "120mm x 3;140mm x 2"
         },
         {
           "id": "2x120mm",
@@ -12838,40 +12121,16 @@
           "label": "Không"
         },
         {
-          "id": "tren-3-x-120-mm-2-x-140-mm",
-          "label": "Trên: 3 x 120 mm;2 x 140 mm"
-        },
-        {
-          "id": "120mm-x-3-140mm-x-3",
-          "label": "120mm x 3;140mm x 3"
-        },
-        {
           "id": "120mm-3-or-140mm-2",
           "label": "120mm*3 or 140mm*2"
-        },
-        {
-          "id": "1x120-1x140-2x120-2x140",
-          "label": "1x120;1x140;2x120;2x140"
-        },
-        {
-          "id": "1x120-2x120-2x140-3x120",
-          "label": "1x120;2x120;2x140;3x120"
         },
         {
           "id": "1x90",
           "label": "1x90"
         },
         {
-          "id": "2-x-120-2-x-140",
-          "label": "2 x 120 / 2 x 140"
-        },
-        {
           "id": "2-120mm-2-140mm",
           "label": "2* 120mm/2*140mm"
-        },
-        {
-          "id": "2x120-3x120",
-          "label": "2x120, 3x120"
         },
         {
           "id": "2x140",
@@ -12880,14 +12139,6 @@
         {
           "id": "2x200",
           "label": "2x200"
-        },
-        {
-          "id": "2x200-3x120-3x140",
-          "label": "2x200, 3x120, 3x140"
-        },
-        {
-          "id": "3-x-120-2-x-140",
-          "label": "3 x 120, 2 x 140"
         },
         {
           "id": "3x-120mm-3x-140mm",
@@ -12904,14 +12155,6 @@
         {
           "id": "4x120-3x140",
           "label": "4x120, 3x140"
-        },
-        {
-          "id": "top-3-x-120-mm-2-x-140-mm",
-          "label": "Top: 3 x 120 mm;2 x 140 mm"
-        },
-        {
-          "id": "top-3-x-120-mm-3-x-140-mm",
-          "label": "Top: 3 x 120 mm;3 x 140 mm"
         }
       ]
     },
@@ -12945,10 +12188,6 @@
           "label": "2x120"
         },
         {
-          "id": "3x120-3x140",
-          "label": "3x120, 3x140"
-        },
-        {
           "id": "1x120-1x140-1x200",
           "label": "1x120, 1x140, 1x200"
         },
@@ -12973,28 +12212,12 @@
           "label": "120mm*2 or 140mm*1"
         },
         {
-          "id": "1x120-2x120",
-          "label": "1x120, 2x120"
-        },
-        {
-          "id": "1x120-2x120-3x120",
-          "label": "1x120, 2x120, 3x120"
-        },
-        {
           "id": "1x90",
           "label": "1x90"
         },
         {
           "id": "2x120-2x140mm",
           "label": "2x120, 2x140mm"
-        },
-        {
-          "id": "2x120-3x120",
-          "label": "2x120, 3x120"
-        },
-        {
-          "id": "2x200-3x120-3x140",
-          "label": "2x200, 3x120, 3x140"
         },
         {
           "id": "3-x-120-2-x-140",
@@ -13007,10 +12230,6 @@
         {
           "id": "3x-120mm-3x-140mm",
           "label": "3x 120mm, 3x 140mm"
-        },
-        {
-          "id": "3x-120mm-2x-140mm-2x-200mm",
-          "label": "3x 120mm;2x 140mm;2x 200mm"
         },
         {
           "id": "3x120-2x140-2x200",
@@ -13031,14 +12250,6 @@
         {
           "id": "6x120",
           "label": "6x120"
-        },
-        {
-          "id": "front-3-x-120-mm-2-x-140-mm",
-          "label": "Front: 3 x 120 mm;2 x 140 mm"
-        },
-        {
-          "id": "truoc-3-x-120-mm-3-x-140-mm",
-          "label": "Trước: 3 x 120 mm;3 x 140 mm"
         }
       ]
     },
@@ -13204,10 +12415,6 @@
         {
           "id": "bao-ve",
           "label": "Bảo vệ"
-        },
-        {
-          "id": "bao-ve-auto-fan-control",
-          "label": "Bảo vệ;Auto Fan Control"
         }
       ]
     },
@@ -14144,10 +13351,6 @@
         {
           "id": "socket-dac-biet",
           "label": "Socket đặc biệt"
-        },
-        {
-          "id": "intel-amd",
-          "label": "Intel;AMD"
         }
       ]
     },
@@ -14645,10 +13848,6 @@
           "label": "36 dBA"
         },
         {
-          "id": "36-45-db-2200-rpm",
-          "label": "36.45 dB;2200 RPM"
-        },
-        {
           "id": "39-6-db",
           "label": "39.6 dB"
         },
@@ -14893,10 +14092,6 @@
           "label": "0 - 2800 RPM +/- 10%"
         },
         {
-          "id": "0-2800-vong-phut-10",
-          "label": "0 - 2800 vòng;phút;10%"
-        },
-        {
           "id": "1750-rpm",
           "label": "1750 RPM"
         },
@@ -14927,10 +14122,6 @@
         {
           "id": "500-2250-rpm-10",
           "label": "500 ~ 2250 RPM ± 10%"
-        },
-        {
-          "id": "600-2200-rpm-10",
-          "label": "600 - 2200 RPM;10%"
         },
         {
           "id": "650-1750rpm-10",
@@ -15333,10 +14524,6 @@
           "label": "iCUE LINK"
         },
         {
-          "id": "pwm-4-pin-argb",
-          "label": "PWM (4-pin), ARGB"
-        },
-        {
           "id": "dc-3-pin-argb",
           "label": "DC (3-pin), ARGB"
         },
@@ -15347,10 +14534,6 @@
         {
           "id": "molex",
           "label": "Molex"
-        },
-        {
-          "id": "pwm-usb-sata",
-          "label": "PWM;USB;SATA"
         },
         {
           "id": "sata",
@@ -15424,10 +14607,6 @@
         {
           "id": "khong-led",
           "label": "Không LED"
-        },
-        {
-          "id": "rgb-argb",
-          "label": "RGB, ARGB"
         }
       ]
     },

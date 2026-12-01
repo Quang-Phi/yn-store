@@ -244,7 +244,7 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
                     >
                       <span className="min-w-0 font-medium">{attr.label || attr.id}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">
-                        {attr.field === "price" ? "Theo giá đang bán" : attr.values.length > 0 ? `${attr.values.length} giá trị` : "Theo sản phẩm"}
+                        {attr.field === "price" ? "Theo giá đang bán" : attr.values.length > 0 ? `${attr.values.length} giá trị` : "Chưa có giá trị"}
                       </span>
                     </button>
                     {opened ? (
@@ -281,7 +281,7 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
                               </Button>
                             </form>
                             {attr.values.length === 0 ? (
-                              <p className="text-xs leading-5 text-muted-foreground">Chưa có danh sách riêng. Cửa hàng đang lấy giá trị từ thông số sản phẩm đang bán.</p>
+                              <p className="text-xs leading-5 text-muted-foreground">Chưa có giá trị. Thêm từng lựa chọn thì bộ lọc cửa hàng mới hiện mục này.</p>
                             ) : (
                               <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
                                 {attr.values.map((value, index) => (

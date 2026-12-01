@@ -185,7 +185,7 @@ export function buildFacets(products: SampleProduct[], allowed: string[] | null 
   const catalog = readCatalogTypes()
   const labelOf = (id: string, fallback: string) => catalog.attributes.find((item) => item.id === id)?.label ?? fallback
   const rich = allowed != null
-  const ids = allowed ?? ["gia", ...facetDefs.map((def) => def.id)]
+  const ids = allowed ?? []
   const prepared = new Map(products.map((product) => [product.handle, prepareProduct(product)]))
   const facets: Facet[] = []
 
@@ -197,34 +197,16 @@ export function buildFacets(products: SampleProduct[], allowed: string[] | null 
       facets.push({ id: "gia", label: labelOf("gia", "Khoảng giá"), options })
       continue
     }
-    if (attr && attr.values.length > 0) {
-      const options = attr.values.map((value) => ({
-        value: value.id,
-        label: value.label,
-        count: products.filter((product) => valueMatches(product, attr.field, value.label, prepared.get(product.handle))).length,
-      }))
-      const visible = showEmpty ? options : options.filter((option) => option.count > 0)
-      if (visible.length === 0) continue
-      visible.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
-      facets.push({ id, label: attr.label, options: visible })
-      continue
-    }
-    const def = facetDefs.find((item) => item.id === id)
-    if (!def) continue
-    const counts = new Map<string, number>()
-    for (const product of products) {
-      const value = def.get(product, productAttrs(product))
-      if (!value) continue
-      counts.set(value, (counts.get(value) ?? 0) + 1)
-    }
-    if (counts.size === 0 || (!rich && counts.size < 2)) continue
-    facets.push({
-      id,
-      label: labelOf(id, def.label),
-      options: [...counts.entries()]
-        .map(([value, count]) => ({ value, label: value, count }))
-        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi")),
-    })
+    if (!attr || attr.values.length === 0) continue
+    const options = attr.values.map((value) => ({
+      value: value.id,
+      label: value.label,
+      count: products.filter((product) => valueMatches(product, attr.field, value.label, prepared.get(product.handle))).length,
+    }))
+    const visible = showEmpty ? options : options.filter((option) => option.count > 0)
+    if (visible.length === 0) continue
+    visible.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
+    facets.push({ id, label: attr.label, options: visible })
   }
   return facets
 }
