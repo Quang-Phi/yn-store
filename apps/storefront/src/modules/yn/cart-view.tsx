@@ -6,19 +6,25 @@ import Link from "next/link"
 import { ShoppingBag, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { sampleProducts } from "@/data/catalog"
 import { findProduct } from "@/lib/catalog"
+import { applyPromo } from "@/lib/checkout-policy"
+import { giftLabel } from "@/lib/gifts"
 import { formatVnd } from "@/lib/money"
 import { stockSnapshot } from "@/lib/order-actions"
 import { productFacts } from "@/lib/product-facts"
-import { useCommerce } from "@/modules/yn/commerce-provider"
+import { useCommerce, type CartLine } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
 import { ProductGrid } from "@/modules/yn/product-card"
 import { QtyStepper } from "@/modules/yn/qty-stepper"
 
-export function CartView() {
+const promoKey = "ynstore.promo"
+
+export function CartView({ initial = [] }: { initial?: CartLine[] }) {
   const { ready, lines, setQty, setSelected, setAllSelected, remove } = useCommerce()
-  const items = lines.flatMap((line) => {
+  const source = ready ? lines : initial
+  const items = source.flatMap((line) => {
     const product = findProduct(line.handle)
     return product && product.price != null ? [{ line, product, price: product.price }] : []
   })
@@ -33,7 +39,14 @@ export function CartView() {
   const someSelected = items.some((item) => item.line.selected)
   const selectAll = useRef<HTMLInputElement>(null)
   const [live, setLive] = useState<Record<string, number>>({})
-  const handles = lines.map((line) => line.handle).join("|")
+  const handles = source.map((line) => line.handle).join("|")
+  const [promo, setPromo] = useState("")
+  const [promoInput, setPromoInput] = useState("")
+  useEffect(() => {
+    const saved = sessionStorage.getItem(promoKey) ?? ""
+    setPromo(saved)
+    setPromoInput(saved)
+  }, [])
   useEffect(() => {
     const list = handles.split("|").filter(Boolean)
     if (list.length === 0) return
@@ -51,14 +64,16 @@ export function CartView() {
     }
   }, [handles])
   const suggestions = sampleProducts
-    .filter((product) => product.price != null && product.stock > 0 && !lines.some((line) => line.handle === product.handle))
+    .filter((product) => product.price != null && product.stock > 0 && !source.some((line) => line.handle === product.handle))
     .slice(0, 4)
 
   useEffect(() => {
     if (selectAll.current) selectAll.current.indeterminate = someSelected && !allSelected
   }, [someSelected, allSelected])
 
-  if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở giỏ hàng...</p>
+  const offer = applyPromo(promo, payable, 0)
+  const codeOff = offer?.discount ?? 0
+  const promoInvalid = promo.trim().length > 0 && !offer
 
   return (
     <>
@@ -130,6 +145,7 @@ export function CartView() {
                           {product.name}
                         </Link>
                         <p className="mt-1 text-xs text-muted-foreground">Bảo hành {facts.warranty}</p>
+                        {giftLabel(product) ? <p className="mt-1 text-xs text-muted-foreground">Quà kèm: {giftLabel(product)}</p> : null}
                         {available <= 5 ? (
                           <p className="mt-1 text-xs text-muted-foreground">Còn {available}</p>
                         ) : null}
@@ -167,13 +183,31 @@ export function CartView() {
             <dl className="mt-4 space-y-2.5 text-sm">
               <Row label="Tổng giá sản phẩm" value={formatVnd(listPrice)} />
               <Row label="Giảm giá sản phẩm" value={discount > 0 ? `-${formatVnd(discount)}` : formatVnd(0)} accent={discount > 0} />
-              <Row label="Tạm tính sau giảm" value={formatVnd(payable)} />
+              {promo.trim() && offer ? (
+                <Row label="Mã giảm" value={codeOff > 0 ? `-${formatVnd(codeOff)}` : offer.label} accent={codeOff > 0 || offer.fee === 0} />
+              ) : null}
               <Row label="Phí vận chuyển" value="Tính khi nhập địa chỉ" />
               <div className="flex items-baseline justify-between gap-3 border-t pt-3">
                 <dt className="font-medium">Tổng tiền thanh toán</dt>
-                <dd className="text-lg font-semibold text-primary">{formatVnd(payable)}</dd>
+                <dd className="text-lg font-semibold text-primary">{formatVnd(Math.max(0, payable - codeOff))}</dd>
               </div>
             </dl>
+            <form
+              className="mt-4 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const next = promoInput.trim().toUpperCase()
+                setPromo(next)
+                setPromoInput(next)
+                if (next) sessionStorage.setItem(promoKey, next)
+                else sessionStorage.removeItem(promoKey)
+              }}
+            >
+              <Input value={promoInput} onChange={(event) => setPromoInput(event.target.value)} placeholder="Mã giảm" aria-label="Mã giảm" className="h-10" />
+              <Button type="submit" variant="outline">Áp dụng</Button>
+            </form>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">YN10 giảm 10% tiền hàng, tối đa 500.000đ. FREESHIP miễn phí vận chuyển ở bước sau.</p>
+            {promoInvalid ? <p className="mt-1 text-xs text-destructive">Mã này không dùng được.</p> : null}
             {chosen.length < items.length ? (
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
                 Tạm tính theo {chosen.length} sản phẩm đã chọn.

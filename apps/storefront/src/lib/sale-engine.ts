@@ -6,6 +6,7 @@ import { putStock, readCatalogOps, stockOf, writeCatalogOps } from "@/lib/catalo
 import { overlayInventory, persistSale } from "@/lib/sale-db"
 import {
   addressReady,
+  applyPromo,
   draftProblems,
   holdHours,
   parseDraft,
@@ -37,6 +38,8 @@ export type Quote = {
   lines: (Offer & { qty: number; available: number })[]
   merchandise: number
   shippingFee: number
+  discount: number
+  promoLabel: string
   total: number
   pickupAddress: string
 }
@@ -115,13 +118,14 @@ export async function placeSaleInBook(input: unknown): Promise<{ ok: true; repla
       city: parsed.draft.city,
       district: parsed.draft.fulfillment === "pickup" ? "" : parsed.draft.district,
       address: parsed.draft.fulfillment === "pickup" ? pickup : parsed.draft.address,
-      note: parsed.draft.note,
+      note: orderNote(parsed.draft),
       install: parsed.draft.install,
       receiverName: parsed.draft.otherReceiver ? parsed.draft.receiverName : "",
       receiverPhone: parsed.draft.otherReceiver ? parsed.draft.receiverPhone : "",
       payment: parsed.payment,
       paymentStatus: parsed.payment === "transfer" ? "unpaid" : "cod_due",
       shippingFee: priced.shippingFee,
+      discount: priced.discount,
       holdUntil,
       idempotencyKey: parsed.key,
       lines: priced.lines.map((line) => ({
@@ -261,15 +265,27 @@ function priceRequest(ops: CatalogOpsFile, book: Book, parsed: Request): Quote |
   }
   if (lines.length === 0) return { ok: false, code: "invalid", message: "Chưa có sản phẩm để đặt." }
   const merchandise = lines.reduce((sum, line) => sum + line.price * line.qty, 0)
-  const fee = shippingFee(parsed.draft)
+  const promo = applyPromo(parsed.draft.promo, merchandise, shippingFee(parsed.draft))
+  if (!promo) return { ok: false, code: "invalid", message: "Mã giảm không dùng được." }
   return {
     ok: true,
     lines,
     merchandise,
-    shippingFee: fee,
-    total: merchandise + fee,
+    shippingFee: promo.fee,
+    discount: promo.discount,
+    promoLabel: promo.label,
+    total: Math.max(0, merchandise - promo.discount + promo.fee),
     pickupAddress: pickupPoint.address,
   }
+}
+
+function orderNote(draft: CheckoutDraft) {
+  const bits = [draft.note]
+  if (draft.fulfillment === "delivery" && draft.shipping === "fast") bits.push("Giao nhanh.")
+  if (draft.installment) bits.push("Muốn trả góp, cửa hàng gọi xác nhận hồ sơ.")
+  if (draft.invoice) bits.push(`Hóa đơn ${draft.company}, MST ${draft.taxCode}.`)
+  if (draft.promo.trim()) bits.push(`Mã ${draft.promo.trim().toUpperCase()}.`)
+  return bits.filter(Boolean).join(" ").slice(0, 300)
 }
 
 function offer(ops: CatalogOpsFile, handle: string): Offer | null {

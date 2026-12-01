@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ShieldCheck, Truck, Wrench } from "lucide-react"
 
 import { galleryFor } from "@/data/catalog"
+import { brandSlug } from "@/lib/brands"
 import { categoryName, findProduct, relatedProducts } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
 import { withSellable } from "@/lib/sale-engine"
@@ -13,6 +14,7 @@ import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
 import { ProductStory } from "@/modules/yn/product-story"
 import { SpecSheet } from "@/modules/yn/spec-sheet"
+import { ProductNotes } from "@/modules/yn/product-notes"
 import { RecentlyViewed } from "@/modules/yn/recently-viewed"
 
 type Props = { params: Promise<{ handle: string }> }
@@ -61,7 +63,10 @@ export default async function ProductPage({ params }: Props) {
               Mã <span className="text-foreground">{facts.sku}</span>
             </div>
             <div>
-              Hãng <span className="text-foreground">{facts.brand}</span>
+              Hãng{" "}
+              <Link href={`/thuong-hieu/${brandSlug(facts.brand)}`} className="text-foreground hover:text-primary hover:underline">
+                {facts.brand}
+              </Link>
             </div>
             <div>
               Bảo hành <span className="text-foreground">{facts.warranty}</span>
@@ -111,6 +116,8 @@ export default async function ProductPage({ params }: Props) {
       <SpecSheet summary={facts.summary} specs={facts.specs} />
 
       <ProductStory sections={facts.story} image={storyImageOf(product.details?.storyImage, images)} />
+
+      <ProductNotes handle={product.handle} />
 
       {related.length > 0 ? (
         <section className="mt-12">

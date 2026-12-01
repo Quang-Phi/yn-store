@@ -16,7 +16,7 @@ export function CompareView() {
   const { ready, compare, lines, toggleCompare, clearCompare, add } = useCommerce()
   function buy(handle: string) {
     if (!lines.some((line) => line.handle === handle)) add(handle, 1)
-    router.push("/cart")
+    router.push("/checkout")
   }
   const products = compare.flatMap((handle) => {
     const product = findProduct(handle)
@@ -24,7 +24,7 @@ export function CompareView() {
   })
   const labels = [...new Set(products.flatMap((product) => productFacts(product).specs.map((fact) => fact.label)))]
 
-  if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở danh sách so sánh...</p>
+  if (!ready) return null
   if (products.length === 0) {
     return (
       <div className="mt-6 rounded-3xl border bg-card p-6">

@@ -1,24 +1,34 @@
 "use client"
 
-import { useState, type ComponentProps, type ReactNode } from "react"
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { GitCompare, Headset } from "lucide-react"
 
 import type { SampleProduct } from "@/data/catalog"
 import { shop } from "@/data/shop"
+import { giftLabel } from "@/lib/gifts"
 import { canPurchase } from "@/lib/stock"
 import { Button } from "@/components/ui/button"
 import { useCommerce } from "@/modules/yn/commerce-provider"
+import { QtyStepper } from "@/modules/yn/qty-stepper"
 
 export function BuyBox({ product }: { product: SampleProduct }) {
   const router = useRouter()
-  const { add, lines, compare, toggleCompare, openCart } = useCommerce()
+  const { add, setQty, lines, compare, toggleCompare, openCart } = useCommerce()
   const [consult, setConsult] = useState(false)
+  const [qty, setLocalQty] = useState(1)
   const picked = compare.includes(product.handle)
-  const inCart = lines.some((line) => line.handle === product.handle)
+  const current = lines.find((line) => line.handle === product.handle)
+  const inCart = current != null
+  const gift = giftLabel(product)
 
-  function ensureCart() {
-    if (!inCart) add(product.handle, 1)
+  useEffect(() => {
+    if (current) setLocalQty(current.qty)
+  }, [current])
+
+  function put(qtyToSave: number) {
+    if (!inCart) add(product.handle, qtyToSave)
+    else setQty(product.handle, qtyToSave)
   }
 
   return (
@@ -32,24 +42,26 @@ export function BuyBox({ product }: { product: SampleProduct }) {
           Tạm hết hàng
         </Button>
       ) : null}
+      {gift ? <p className="text-sm">Quà kèm: {gift}. Cửa hàng xác nhận khi soạn hàng.</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         {product.price != null && canPurchase(product) ? (
           <>
+            <QtyStepper qty={qty} onChange={setLocalQty} />
             <Button
               type="button"
               onClick={() => {
-                if (!inCart) ensureCart()
+                put(qty)
                 openCart(product.handle)
               }}
             >
-              {inCart ? "Đã thêm vào giỏ" : "Thêm vào giỏ"}
+              {inCart && qty === current?.qty ? "Đã thêm vào giỏ" : inCart ? "Cập nhật giỏ" : "Thêm vào giỏ"}
             </Button>
             <Button
               type="button"
               variant="outline"
               onClick={() => {
-                ensureCart()
-                router.push("/cart")
+                put(qty)
+                router.push("/checkout")
               }}
             >
               Mua ngay
@@ -81,7 +93,7 @@ export function BuyBox({ product }: { product: SampleProduct }) {
           </a>
         </div>
       ) : null}
-      <p className="text-xs leading-5 text-muted-foreground">Số lượng chỉnh trong giỏ sau khi thêm.</p>
+      <p className="text-xs leading-5 text-muted-foreground">Thêm vào giỏ mở giỏ bên. Mua ngay đi tới thanh toán.</p>
     </div>
   )
 }

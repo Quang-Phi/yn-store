@@ -2,7 +2,7 @@ import type { SampleProduct } from "@/data/catalog"
 import { danhMuc } from "@/data/danh-muc"
 import { productsForListing, searchProducts } from "@/lib/catalog"
 import { readCatalogTypes, filtersForSlug, type FilterAttribute } from "@/lib/catalog-types"
-import { prepareProduct, valueMatches } from "@/lib/filter-match"
+import { cableKey, cableLabel, prepareProduct, valueMatches } from "@/lib/filter-match"
 import { productAttrs, type ProductAttrs } from "@/lib/product-attrs"
 
 export type ListingQuery = {
@@ -198,10 +198,20 @@ export function buildFacets(products: SampleProduct[], allowed: string[] | null 
       continue
     }
     if (!attr || attr.values.length === 0) continue
-    const options = attr.values.map((value) => ({
-      value: value.id,
-      label: value.label,
-      count: products.filter((product) => valueMatches(product, attr.field, value.label, prepared.get(product.handle))).length,
+    const groups = new Map<string, { value: string; label: string; labels: string[] }>()
+    for (const value of attr.values) {
+      const key = cableKey(value.label)
+      const groupKey = key ?? value.id
+      const current = groups.get(groupKey)
+      if (current) current.labels.push(value.label)
+      else groups.set(groupKey, { value: value.id, label: key ? cableLabel[key] ?? value.label : value.label, labels: [value.label] })
+    }
+    const options = [...groups.values()].map((group) => ({
+      value: group.value,
+      label: group.label,
+      count: products.filter((product) =>
+        group.labels.some((label) => valueMatches(product, attr.field, label, prepared.get(product.handle))),
+      ).length,
     }))
     const visible = showEmpty ? options : options.filter((option) => option.count > 0)
     if (visible.length === 0) continue
@@ -301,7 +311,11 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
 
 function listedValueMatches(product: SampleProduct, attr: FilterAttribute, token: string, ready: ReturnType<typeof prepareProduct>) {
   const value = attr.values.find((item) => item.id === token || item.label === token)
-  return valueMatches(product, attr.field, value?.label ?? token, ready)
+  const label = value?.label ?? token
+  const key = cableKey(label)
+  if (!key) return valueMatches(product, attr.field, label, ready)
+  const labels = attr.values.map((item) => item.label).filter((item) => cableKey(item) === key)
+  return labels.some((item) => valueMatches(product, attr.field, item, ready))
 }
 
 function inBucket(price: number | null, min: number, max: number) {
@@ -350,7 +364,7 @@ export function listProducts(slug: string | null, query: ListingQuery) {
     total: grouped.length,
     pool: base.length,
     products: applyFilters(grouped, query),
-    facets: buildFacets(base, filtersForSlug(slug), Boolean(slug)),
+    facets: buildFacets(base, filtersForSlug(slug), false),
     groups: slug ? listingGroups(slug, found, query.nhom) : [],
     meta: listingMeta(base),
   }

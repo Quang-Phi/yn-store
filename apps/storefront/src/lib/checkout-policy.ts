@@ -12,6 +12,7 @@ export const pickupPoint = {
 }
 
 export type Fulfillment = "delivery" | "pickup"
+export type ShippingSpeed = "standard" | "fast"
 
 export type CheckoutDraft = {
   name: string
@@ -22,7 +23,14 @@ export type CheckoutDraft = {
   city: string
   district: string
   address: string
+  shipping: ShippingSpeed
   install: boolean
+  installment: boolean
+  invoice: boolean
+  company: string
+  taxCode: string
+  invoiceAddress: string
+  promo: string
   otherReceiver: boolean
   receiverName: string
   receiverPhone: string
@@ -38,7 +46,14 @@ export const emptyDraft: CheckoutDraft = {
   city: "TP. Hồ Chí Minh",
   district: "",
   address: "",
+  shipping: "standard",
   install: false,
+  installment: false,
+  invoice: false,
+  company: "",
+  taxCode: "",
+  invoiceAddress: "",
+  promo: "",
   otherReceiver: false,
   receiverName: "",
   receiverPhone: "",
@@ -59,9 +74,27 @@ export function validEmail(value: string) {
   return emailPattern.test(value.trim())
 }
 
-export function shippingFee(draft: Pick<CheckoutDraft, "fulfillment" | "city">) {
+export function shippingFee(draft: Pick<CheckoutDraft, "fulfillment" | "city" | "shipping">) {
   if (draft.fulfillment === "pickup") return 0
-  return draft.city === "TP. Hồ Chí Minh" ? 30_000 : 50_000
+  const fast = draft.shipping === "fast"
+  const inner = draft.city === "TP. Hồ Chí Minh"
+  if (fast) return inner ? 50_000 : 80_000
+  return inner ? 30_000 : 50_000
+}
+
+export function shippingLabel(draft: Pick<CheckoutDraft, "fulfillment" | "shipping">) {
+  if (draft.fulfillment === "pickup") return "Nhận tại cửa hàng"
+  return draft.shipping === "fast" ? "Giao nhanh" : "Vận chuyển tiêu chuẩn"
+}
+
+export function applyPromo(code: string, merchandise: number, fee: number) {
+  const key = code.trim().toUpperCase()
+  if (!key) return { label: "", discount: 0, fee }
+  if (key === "YN10") {
+    return { label: "YN10 · giảm 10%, tối đa 500.000đ", discount: Math.min(500_000, Math.round(merchandise * 0.1)), fee }
+  }
+  if (key === "FREESHIP") return { label: "FREESHIP · miễn phí vận chuyển", discount: 0, fee: 0 }
+  return null
 }
 
 export function addressReady(draft: CheckoutDraft) {
@@ -85,7 +118,14 @@ export function parseDraft(value: unknown): CheckoutDraft | null {
     city: fulfillment === "pickup" ? "TP. Hồ Chí Minh" : city,
     district: String(raw.district ?? "").trim().slice(0, 80),
     address: String(raw.address ?? "").trim().slice(0, 180),
+    shipping: raw.shipping === "fast" ? "fast" : "standard",
     install: raw.install === true,
+    installment: raw.installment === true,
+    invoice: raw.invoice === true,
+    company: String(raw.company ?? "").trim().slice(0, 120),
+    taxCode: String(raw.taxCode ?? "").replace(/\D/g, "").slice(0, 13),
+    invoiceAddress: String(raw.invoiceAddress ?? "").trim().slice(0, 180),
+    promo: String(raw.promo ?? "").trim().slice(0, 20),
     otherReceiver: raw.otherReceiver === true,
     receiverName: String(raw.receiverName ?? "").trim().slice(0, 80),
     receiverPhone: phoneDigits(String(raw.receiverPhone ?? "")),
@@ -103,6 +143,12 @@ export function draftProblems(draft: CheckoutDraft) {
     if (draft.district.trim().length < 2) return "Nhập phường hoặc xã."
     if (draft.address.trim().length < 8) return "Nhập số nhà và tên đường."
   }
+  if (draft.invoice) {
+    if (draft.company.length < 2) return "Nhập tên công ty trên hóa đơn."
+    if (!/^\d{10}$|^\d{13}$/.test(draft.taxCode)) return "Mã số thuế gồm 10 hoặc 13 số."
+    if (draft.invoiceAddress.length < 8) return "Nhập địa chỉ trên hóa đơn."
+  }
+  if (draft.promo.trim() && !applyPromo(draft.promo, 0, 0)) return "Mã giảm không dùng được. Đang có YN10 và FREESHIP, hoặc để trống."
   if (draft.otherReceiver) {
     if (draft.receiverName.length < 2) return "Nhập tên người nhận hộ."
     if (!validPhone(draft.receiverPhone)) return "Số điện thoại người nhận hộ cần 10 số, bắt đầu bằng 0."

@@ -1,10 +1,13 @@
 import Link from "next/link"
 import { Headset, ShieldCheck, Truck, Wrench } from "lucide-react"
 
+import { sampleProducts } from "@/data/catalog"
+import { newsPosts } from "@/data/news"
 import { readHeroSlides } from "@/lib/hero-store"
 import { readHomeContent } from "@/lib/home-store"
 import type { HomeService } from "@/lib/home-content"
 import { FeaturedCategories } from "@/modules/yn/featured-categories"
+import { ProductGrid } from "@/modules/yn/product-card"
 import { Hero } from "@/modules/yn/hero"
 import { HomeBlock } from "@/modules/yn/home-block"
 
@@ -36,6 +39,23 @@ export default async function HomePage() {
 
       <FeaturedCategories title={home.featureTitle} items={home.features} />
 
+      <Deals />
+
+      <section>
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-xl font-semibold tracking-tight">Ghi chú mua hàng</h2>
+          <Link href="/tin-tuc" className="text-sm text-primary hover:underline">Xem tin</Link>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {newsPosts.map((post) => (
+            <Link key={post.slug} href={`/tin-tuc/${post.slug}`} className="rounded-2xl border bg-card p-4 shadow-sm hover:border-primary/40">
+              <p className="font-semibold">{post.title}</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{post.summary}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {home.blocks.map((block) => (
         <HomeBlock key={block.title} title={block.title} tabs={block.tabs} />
       ))}
@@ -58,5 +78,23 @@ export default async function HomePage() {
         })}
       </section>
     </div>
+  )
+}
+
+function Deals() {
+  const products = sampleProducts
+    .filter((product) => product.price != null && product.compareAt != null && product.compareAt > product.price && product.stock > 0)
+    .slice(0, 8)
+  if (products.length === 0) return null
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="text-xl font-semibold tracking-tight">Đang giảm giá</h2>
+        <Link href="/products?sale=1" className="text-sm text-primary hover:underline">Xem hàng giảm</Link>
+      </div>
+      <div className="mt-4">
+        <ProductGrid products={products} />
+      </div>
+    </section>
   )
 }

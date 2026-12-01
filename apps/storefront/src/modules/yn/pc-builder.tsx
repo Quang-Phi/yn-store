@@ -78,7 +78,7 @@ export function PcBuilder() {
     else openCart()
   }
 
-  if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở cấu hình...</p>
+  if (!ready) return null
 
   const openIssues = checks.filter((check) => check.tone !== "ok")
   const status =

@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { rememberAddress, readAddresses, type SavedAddress } from "@/lib/address-book"
 import { findProduct } from "@/lib/catalog"
 import {
   addressReady,
+  applyPromo,
   cities,
   draftProblems,
   emptyDraft,
@@ -18,52 +20,69 @@ import {
   shippingFee,
   type CheckoutDraft,
 } from "@/lib/checkout-policy"
+import { draftCookie } from "@/lib/cart-cookie"
 import { formatVnd } from "@/lib/money"
-import { useCommerce } from "@/modules/yn/commerce-provider"
+import { useCommerce, type CartLine } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
 
 export const draftKey = "ynstore.checkout-draft"
 const addressKey = "ynstore.last-address"
 
-export function CheckoutForm() {
+export function CheckoutForm({
+  account,
+  initialLines = [],
+}: {
+  account: { name: string; email: string; phone: string } | null
+  initialLines?: CartLine[]
+}) {
   const router = useRouter()
   const { ready, lines } = useCommerce()
+  const source = ready ? lines : initialLines
   const [draft, setDraft] = useState<CheckoutDraft>(emptyDraft)
-  const [opened, setOpened] = useState(false)
   const [productsOpen, setProductsOpen] = useState(true)
   const [error, setError] = useState("")
   const [savedHint, setSavedHint] = useState("")
-  const items = lines.flatMap((line) => {
+  const [book, setBook] = useState<SavedAddress[]>([])
+  const items = source.flatMap((line) => {
     if (!line.selected) return []
     const product = findProduct(line.handle)
     return product && product.price != null ? [{ ...line, name: product.name, price: product.price, image: product.image, stock: product.stock }] : []
   })
   const merchandise = items.reduce((sum, item) => sum + item.price * item.qty, 0)
   const readyAddress = addressReady(draft)
-  const fee = readyAddress ? shippingFee(draft) : 0
+  const offer = applyPromo(draft.promo, merchandise, readyAddress ? shippingFee(draft) : 0)
+  const fee = readyAddress ? (offer ? offer.fee : shippingFee(draft)) : 0
+  const discount = offer?.discount ?? 0
 
   useEffect(() => {
+    let next = emptyDraft
     const raw = sessionStorage.getItem(draftKey)
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as CheckoutDraft
         if (parsed && typeof parsed.name === "string" && (parsed.fulfillment === "delivery" || parsed.fulfillment === "pickup")) {
-          setDraft({ ...emptyDraft, ...parsed })
+          next = { ...emptyDraft, ...parsed }
         }
       } catch {
         sessionStorage.removeItem(draftKey)
       }
     }
-    setOpened(true)
-  }, [])
+    const promo = sessionStorage.getItem("ynstore.promo") ?? ""
+    if (!next.promo && promo) next = { ...next, promo }
+    if (account && !next.name) {
+      next = { ...next, name: account.name, phone: account.phone, email: account.email }
+    }
+    setDraft(next)
+    setBook(readAddresses())
+  }, [account])
 
-  if (!ready || !opened) return <p className="mt-6 text-sm text-muted-foreground">Đang mở thông tin giao nhận...</p>
+  if (!ready && initialLines.length === 0) return null
   if (items.length === 0) {
     return (
       <>
         <CheckoutSteps current={1} />
         <div className="mt-6 rounded-3xl border bg-card p-6">
-          <p className="font-medium">{lines.length > 0 ? "Chưa chọn sản phẩm để thanh toán" : "Chưa có sản phẩm để thanh toán"}</p>
+          <p className="font-medium">{source.length > 0 ? "Chưa chọn sản phẩm để thanh toán" : "Chưa có sản phẩm để thanh toán"}</p>
           <Button className="mt-4" nativeButton={false} render={<Link href="/cart" />}>
             Về giỏ hàng
           </Button>
@@ -106,11 +125,20 @@ export function CheckoutForm() {
     const over = items.find((item) => item.qty > item.stock)
     if (over) return setError(`${over.name} chỉ còn ${over.stock}. Giảm số lượng trong giỏ trước khi tiếp tục.`)
     sessionStorage.setItem(draftKey, JSON.stringify(draft))
+    document.cookie = `${draftCookie}=${encodeURIComponent(JSON.stringify(draft))}; Path=/; Max-Age=86400; SameSite=Lax`
+    if (draft.promo.trim()) sessionStorage.setItem("ynstore.promo", draft.promo.trim().toUpperCase())
     if (draft.fulfillment === "delivery") {
       localStorage.setItem(addressKey, JSON.stringify({
         name: draft.name,
         phone: draft.phone,
         email: draft.email,
+        city: draft.city,
+        district: draft.district,
+        address: draft.address,
+      }))
+      setBook(rememberAddress({
+        name: draft.name,
+        phone: draft.phone,
         city: draft.city,
         district: draft.district,
         address: draft.address,
@@ -194,6 +222,25 @@ export function CheckoutForm() {
                   ))}
                 </select>
               </label>
+              {book.length > 0 ? (
+                <label className="block text-sm">
+                  Địa chỉ đã lưu
+                  <select
+                    defaultValue=""
+                    onChange={(event) => {
+                      const picked = book.find((item) => item.id === event.target.value)
+                      if (!picked) return
+                      patch({ name: picked.name, phone: picked.phone, city: picked.city, district: picked.district, address: picked.address })
+                    }}
+                    className="mt-1 h-10 w-full rounded-lg border bg-card px-3"
+                  >
+                    <option value="">Chọn địa chỉ</option>
+                    {book.map((item) => (
+                      <option key={item.id} value={item.id}>{item.address}, {item.district}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               <Field label="Phường / xã" required value={draft.district} onChange={(district) => patch({ district })} />
               <label className="block text-sm">
                 Số nhà, đường <Required />
@@ -213,10 +260,25 @@ export function CheckoutForm() {
           )}
 
           <Block title="Phương thức vận chuyển">
-            {readyAddress ? (
+            {draft.fulfillment === "pickup" ? (
               <div className="rounded-2xl border border-primary p-3 ring-2 ring-primary">
-                <p className="text-sm font-medium">{draft.fulfillment === "pickup" ? "Nhận tại cửa hàng" : "Vận chuyển tiêu chuẩn"}</p>
-                <p className="mt-1 text-sm text-muted-foreground">Phí {formatVnd(fee)}</p>
+                <p className="text-sm font-medium">Nhận tại cửa hàng</p>
+                <p className="mt-1 text-sm text-muted-foreground">Phí {formatVnd(0)}</p>
+              </div>
+            ) : readyAddress ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Choice
+                  checked={draft.shipping !== "fast"}
+                  title="Vận chuyển tiêu chuẩn"
+                  text={`${formatVnd(shippingFee({ ...draft, shipping: "standard" }))} · 1–3 ngày`}
+                  onPick={() => patch({ shipping: "standard" })}
+                />
+                <Choice
+                  checked={draft.shipping === "fast"}
+                  title="Giao nhanh"
+                  text={`${formatVnd(shippingFee({ ...draft, shipping: "fast" }))} · ưu tiên trong ngày làm việc`}
+                  onPick={() => patch({ shipping: "fast" })}
+                />
               </div>
             ) : (
               <>
@@ -226,6 +288,20 @@ export function CheckoutForm() {
                 </button>
               </>
             )}
+          </Block>
+
+          <Block title="Hóa đơn công ty">
+            <label className="flex items-start gap-2 text-sm leading-5">
+              <input type="checkbox" className="mt-1" checked={draft.invoice} onChange={(event) => patch({ invoice: event.target.checked })} />
+              Xuất hóa đơn công ty
+            </label>
+            {draft.invoice ? (
+              <>
+                <Field label="Tên công ty" required value={draft.company} onChange={(company) => patch({ company })} />
+                <Field label="Mã số thuế" required value={draft.taxCode} inputMode="numeric" onChange={(taxCode) => patch({ taxCode: taxCode.replace(/\D/g, "") })} />
+                <Field label="Địa chỉ trên hóa đơn" required value={draft.invoiceAddress} onChange={(invoiceAddress) => patch({ invoiceAddress })} />
+              </>
+            ) : null}
           </Block>
 
           <Block title="Yêu cầu đặc biệt">
@@ -272,11 +348,26 @@ export function CheckoutForm() {
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Phí vận chuyển</dt>
-              <dd className="font-medium">{readyAddress ? formatVnd(fee) : "Chưa có địa chỉ"}</dd>
+              <dd className="font-medium">{readyAddress || draft.fulfillment === "pickup" ? formatVnd(fee) : "Chưa có địa chỉ"}</dd>
             </div>
+            {discount > 0 ? (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Mã giảm</dt>
+                <dd className="font-medium text-primary">-{formatVnd(discount)}</dd>
+              </div>
+            ) : null}
+            <label className="block text-sm">
+              Mã giảm
+              <input
+                value={draft.promo}
+                onChange={(event) => patch({ promo: event.target.value.toUpperCase() })}
+                className="mt-1 h-10 w-full rounded-lg border px-3 uppercase"
+                placeholder="YN10 hoặc FREESHIP"
+              />
+            </label>
             <div className="flex justify-between gap-3 border-t pt-3">
               <dt>Dự kiến</dt>
-              <dd className="text-lg font-semibold text-primary">{formatVnd(merchandise + (readyAddress ? fee : 0))}</dd>
+              <dd className="text-lg font-semibold text-primary">{formatVnd(Math.max(0, merchandise - discount + (readyAddress || draft.fulfillment === "pickup" ? fee : 0)))}</dd>
             </div>
           </dl>
         </aside>

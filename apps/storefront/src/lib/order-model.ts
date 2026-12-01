@@ -28,6 +28,7 @@ export type OrderRecord = {
   payment: "cod" | "transfer"
   paymentStatus: PaymentStatus
   shippingFee: number
+  discount: number
   holdUntil: string | null
   idempotencyKey: string
   lines: { handle: string; name: string; price: number; qty: number; image: string }[]
@@ -78,6 +79,7 @@ export function orderView(order: OrderRecord) {
     fulfillment: order.fulfillment,
     district: order.district,
     shippingFee: order.shippingFee,
+    discount: order.discount,
     paymentStatus: order.paymentStatus,
     holdUntil: order.holdUntil,
     citizenId: order.citizenId,
@@ -117,6 +119,8 @@ export function sanitizeOrder(value: unknown): OrderRecord | null {
         ? "cod_due"
         : "unpaid"
   const shippingFee = Math.max(0, Math.min(5_000_000, Math.round(Number(raw.shippingFee) || 0)))
+  const discount = Math.max(0, Math.min(50_000_000, Math.round(Number(raw.discount) || 0)))
+  const merchandise = lines.reduce((sum, line) => sum + line.price * line.qty, 0)
   const fulfillment = raw.fulfillment === "pickup" ? "pickup" : "delivery"
   return {
     code: raw.code,
@@ -136,10 +140,11 @@ export function sanitizeOrder(value: unknown): OrderRecord | null {
     payment,
     paymentStatus,
     shippingFee,
+    discount,
     holdUntil: typeof raw.holdUntil === "string" && raw.holdUntil ? raw.holdUntil : null,
     idempotencyKey: typeof raw.idempotencyKey === "string" ? raw.idempotencyKey.slice(0, 80) : "",
     lines,
-    total: lines.reduce((sum, line) => sum + line.price * line.qty, 0) + shippingFee,
+    total: Math.max(0, merchandise - discount + shippingFee),
     status,
   }
 }

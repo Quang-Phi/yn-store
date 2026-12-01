@@ -6,26 +6,33 @@ import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { findProduct } from "@/lib/catalog"
-import { parseDraft, pickupPoint, type CheckoutDraft } from "@/lib/checkout-policy"
+import { parseDraft, pickupPoint, shippingLabel, type CheckoutDraft } from "@/lib/checkout-policy"
 import { formatVnd } from "@/lib/money"
 import { orderView } from "@/lib/order-model"
 import { placeSale, quoteCheckout } from "@/lib/order-actions"
-import { useCommerce } from "@/modules/yn/commerce-provider"
+import { useCommerce, type CartLine } from "@/modules/yn/commerce-provider"
 import { draftKey } from "@/modules/yn/checkout-form"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
 
 type QuoteState = Awaited<ReturnType<typeof quoteCheckout>> | null
 
-export function CheckoutConfirm() {
+export function CheckoutConfirm({
+  initialLines = [],
+  initialDraft = null,
+}: {
+  initialLines?: CartLine[]
+  initialDraft?: CheckoutDraft | null
+}) {
   const { ready, lines, rememberOrder, releaseSelected } = useCommerce()
-  const [draft, setDraft] = useState<CheckoutDraft | null>(null)
+  const source = ready ? lines : initialLines
+  const [draft, setDraft] = useState<CheckoutDraft | null>(initialDraft)
   const [payment, setPayment] = useState<"cod" | "transfer">("cod")
   const [payKey, setPayKey] = useState("")
   const [quote, setQuote] = useState<QuoteState>(null)
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
-  const [opened, setOpened] = useState(false)
-  const items = lines.flatMap((line) => {
+  const [opened, setOpened] = useState(initialDraft != null)
+  const items = source.flatMap((line) => {
     if (!line.selected) return []
     const product = findProduct(line.handle)
     return product ? [{ handle: line.handle, qty: line.qty }] : []
@@ -81,8 +88,8 @@ export function CheckoutConfirm() {
     }
   }, [draft, lineKey, payment])
 
-  if (!ready || !opened) return <p className="mt-6 text-sm text-muted-foreground">Đang mở đơn...</p>
-  if (!draft || items.length === 0) {
+  if (!opened) return null
+  if (!draft || (ready && items.length === 0)) {
     return (
       <>
         <CheckoutSteps current={2} />
@@ -166,10 +173,12 @@ export function CheckoutConfirm() {
               <p className="text-sm leading-6">Giao tận nơi: {draft.address}, {draft.district}, {draft.city}</p>
             )}
             <p className="text-sm text-muted-foreground">
-              {draft.fulfillment === "pickup" ? "Nhận tại cửa hàng" : "Vận chuyển tiêu chuẩn"}
+              {shippingLabel(draft)}
               {quote?.ok ? ` · ${formatVnd(quote.shippingFee)}` : ""}
             </p>
             {draft.install ? <p className="text-sm">Cần hỗ trợ lắp đặt hoặc cài đặt.</p> : null}
+            {draft.invoice ? <p className="text-sm">Hóa đơn: {draft.company} · MST {draft.taxCode}</p> : null}
+            {draft.installment ? <p className="text-sm">Khách muốn trả góp. Cửa hàng sẽ gọi xác nhận hồ sơ.</p> : null}
             {draft.otherReceiver ? <p className="text-sm">Người nhận hộ: {draft.receiverName} · {draft.receiverPhone}</p> : null}
             {draft.note ? <p className="text-sm text-muted-foreground">Ghi chú: {draft.note}</p> : null}
           </Review>
@@ -180,8 +189,23 @@ export function CheckoutConfirm() {
             <Pay checked={payment === "cod"} title="Tiền mặt khi nhận" text="Trả khi nhận hàng hoặc khi đến cửa hàng." onPick={() => setPayment("cod")} />
             <Pay checked={payment === "transfer"} title="Chuyển khoản" text="Chuyển trong 24 giờ. Quá hạn cửa hàng chưa nhận được tiền thì đơn tự đóng." onPick={() => setPayment("transfer")} />
           </div>
+          <label className="mt-3 flex items-start gap-2 text-sm leading-5">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={draft.installment}
+              onChange={(event) => {
+                const next = { ...draft, installment: event.target.checked }
+                setDraft(next)
+                sessionStorage.setItem(draftKey, JSON.stringify(next))
+              }}
+            />
+            Muốn trả góp. Cửa hàng gọi xác nhận hồ sơ, chưa nối ngân hàng. Tiền vẫn thu theo cách đã chọn khi hồ sơ xong.
+          </label>
           <dl className="mt-4 space-y-2 text-sm">
             <Row label="Tiền hàng" value={quote?.ok ? formatVnd(quote.merchandise) : "..."} />
+            {quote?.ok && quote.discount > 0 ? <Row label="Mã giảm" value={`-${formatVnd(quote.discount)}`} /> : null}
+            {quote?.ok && quote.promoLabel && quote.discount === 0 ? <Row label="Mã" value={quote.promoLabel} /> : null}
             <Row label="Phí vận chuyển" value={quote?.ok ? formatVnd(quote.shippingFee) : "..."} />
             <div className="flex justify-between gap-3 border-t pt-3">
               <dt>Tổng thanh toán</dt>

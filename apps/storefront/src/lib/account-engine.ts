@@ -213,6 +213,27 @@ export async function changePasswordInBook(token: string, current: string, next:
   })
 }
 
+export async function updateProfileInBook(token: string, input: { name: string; phone: string }) {
+  if (!token) return { ok: false as const, message: "Phiên đăng nhập đã hết. Đăng nhập lại." }
+  const name = input.name.trim().slice(0, 80)
+  const phone = input.phone.replace(/\D/g, "").slice(0, 10)
+  if (name.length < 2) return { ok: false as const, message: "Nhập họ tên." }
+  if (phone && !/^0\d{9}$/.test(phone)) return { ok: false as const, message: "Số điện thoại cần 10 số, bắt đầu bằng 0." }
+  return withSaleLock(async () => {
+    const book = await readBook()
+    const account = accountFromToken(book, token)
+    if (!account) return { ok: false as const, message: "Phiên đăng nhập đã hết. Đăng nhập lại." }
+    if (phone && book.accounts.some((item) => item.id !== account.id && item.phone === phone)) {
+      return { ok: false as const, message: "Số này đang dùng cho tài khoản khác." }
+    }
+    account.name = name
+    if (phone) account.phone = phone
+    const failed = await saveBook(book)
+    if (failed) return { ok: false as const, message: failed }
+    return { ok: true as const, message: "Đã lưu hồ sơ.", name, phone: account.phone }
+  })
+}
+
 export async function deleteSession(token: string) {
   if (!token) return
   await withSaleLock(async () => {

@@ -14,6 +14,8 @@ const about = [
   ["Liên hệ", "/pages/thong-tin-lien-he"],
   ["Điều khoản dịch vụ", "/pages/dieu-khoan-dich-vu"],
   ["Chính sách bảo mật", "/pages/chinh-sach-bao-mat"],
+  ["Tin tức", "/tin-tuc"],
+  ["Thương hiệu", "/thuong-hieu"],
   ["Xây dựng cấu hình PC", "/pc-builder"],
   ["Tra cứu đơn hàng", "/tra-cuu-don"],
   ["So sánh sản phẩm", "/so-sanh"],

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import { Be_Vietnam_Pro } from "next/font/google"
 
+import { cartBootScript } from "@/lib/cart-cookie"
 import { brandVariables, themeBootScript } from "@/lib/theme"
 import { getTheme } from "@/lib/theme-store"
 import "./globals.css"
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: cartBootScript }} />
       </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

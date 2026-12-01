@@ -9,6 +9,7 @@ import {
   confirmResetInBook,
   deleteSession,
   loginWithPassword,
+  updateProfileInBook,
   ordersForToken,
   startRegisterInBook,
   startResetInBook,
@@ -55,6 +56,11 @@ export async function listMyOrders() {
 export async function changePassword(input: { current: string; next: string }) {
   const jar = await cookies()
   return changePasswordInBook(jar.get(cookieName)?.value ?? "", input.current, input.next)
+}
+
+export async function updateProfile(input: { name: string; phone: string }) {
+  const jar = await cookies()
+  return updateProfileInBook(jar.get(cookieName)?.value ?? "", input)
 }
 
 export async function logoutAccount() {

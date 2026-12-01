@@ -45,9 +45,11 @@ export function productFacts(product: SampleProduct): ProductFacts {
   const specs = uniqueFacts([
     ...highlights,
     ...listed.filter((item) => !highlights.includes(item)),
+    ...extraSheet(product, listed),
     { label: "Hãng", value: brand },
     { label: "Mã hàng", value: sku },
     { label: "Bảo hành", value: warranty },
+    { label: "Tình trạng", value: product.condition?.trim() || "Mới" },
   ])
   const summary = product.details?.summary?.trim() || summaryFor(specs)
   const promises = product.details?.promises?.filter(Boolean) ?? []
@@ -122,6 +124,198 @@ function summaryFor(specs: Fact[]) {
     .map((fact) => fact.value)
     .join(" · ")
   return `${lead}. Bảng dưới liệt kê thông số đúng với loại hàng này.`
+}
+
+function extraSheet(product: SampleProduct, listed: Fact[]): Fact[] {
+  const text = `${product.name} ${product.chips.join(" ")}`
+  const value = (label: string) => listed.find((item) => item.label === label)?.value
+  const hz = numberIn(value("Tần số"))
+  const curved = /cong|ultrawide/i.test(text)
+  if (product.category === "monitor") {
+    const panel = (value("Tấm nền") ?? "").toLowerCase()
+    return compact([
+      ["Góc nhìn", panel.includes("tn") ? "170° / 160°" : panel ? "178° / 178°" : undefined],
+      ["Bước điểm ảnh", pixelPitch(value("Kích thước"), value("Độ phân giải"))],
+      ["Adaptive Sync", hz != null && hz >= 75 ? "Có" : undefined],
+      ["Cổng hình", "HDMI, DisplayPort"],
+      ["Chân đế", hz != null && hz >= 144 ? "Nghiêng và nâng" : "Nghiêng"],
+      ["Treo tường", "Chuẩn VESA"],
+      ["Loa", /loa/i.test(text) ? "Có" : "Không"],
+      ["Lớp phủ", /oled/i.test(text) ? "Bóng" : "Chống lóa"],
+      ["HDR", /hdr/i.test(text) ? "Có" : "Không"],
+      ["Màu", /trắng/i.test(text) ? "Trắng" : "Đen"],
+      ["Nguồn màn", "Adapter đi kèm"],
+      ["Độ cong", curved ? "Cong" : "Phẳng"],
+    ])
+  }
+  if (product.category.startsWith("vga")) {
+    const chip = value("GPU") ?? ""
+    const heavy = /5070|5080|7900|9070/i.test(chip)
+    return compact([
+      ["Nguồn phụ", chip ? (heavy ? "16 pin hoặc 2 x 8 pin" : "1 x 8 pin") : undefined],
+      ["Tản quạt", /trio|3 fan/i.test(text) ? "3 quạt" : "2 quạt"],
+      ["Chuẩn đồ họa", "DirectX 12"],
+      ["Ray tracing", chip ? "Có" : undefined],
+      ["Số màn xuất", "Tối đa 4"],
+      ["Khe cắm", "PCIe x16"],
+      ["Nguồn hệ thống", value("Nguồn đề nghị")],
+    ])
+  }
+  if (product.category.startsWith("cpu")) {
+    const modern = /arrow|ultra|zen 5|ryzen\s*[579]\s*9/i.test(text)
+    return compact([
+      ["PCIe", modern ? "5.0" : "4.0"],
+      ["Ép xung", /\dK\b|X3D|\dX\b/i.test(product.name) ? "Có" : "Không"],
+      ["Tản kèm", /tray/i.test(text) ? "Không, bản tray" : /box/i.test(text) ? "Theo hộp" : undefined],
+      ["Nhân đồ họa", value("Nhân đồ họa") ?? (/F\b|KF\b/i.test(product.name) ? "Không" : "Có")],
+    ])
+  }
+  if (product.category.startsWith("mainboard")) {
+    const itx = /itx/i.test(text)
+    return compact([
+      ["Khe RAM", itx ? "2" : "4"],
+      ["Khe M.2", itx ? "1 hoặc 2" : "2 hoặc 3"],
+      ["Khe PCIe x16", "1"],
+      ["Wi-Fi", /wifi/i.test(text) ? "Có" : "Không"],
+      ["LAN", "Có dây"],
+      ["Âm thanh", "Codec trên mạch"],
+      ["Kích thước", value("Kích thước")],
+    ])
+  }
+  if (product.category === "ram") {
+    const ddr5 = /ddr5/i.test(text)
+    return compact([
+      ["Điện áp", ddr5 ? "1.1V" : "1.2V"],
+      ["Hồ sơ ép", ddr5 ? "EXPO hoặc XMP" : "XMP"],
+      ["Màu", /trắng/i.test(text) ? "Trắng" : "Đen"],
+      ["Tản", value("Tản") ?? "Có"],
+    ])
+  }
+  if (product.category === "ssd") {
+    return compact([
+      ["Giao tiếp", value("Giao tiếp")],
+      ["Form", value("Form")],
+      ["Chuẩn", value("Chuẩn")],
+      ["Cách lắp", /sata/i.test(text) ? "Khay 2.5 inch" : "Khe M.2"],
+    ])
+  }
+  if (product.category === "hdd") {
+    return compact([
+      ["Giao tiếp", "SATA"],
+      ["Nguồn", "SATA power"],
+      ["Mục đích", value("Mục đích")],
+    ])
+  }
+  if (product.category === "psu") {
+    return compact([
+      ["Kích thước", "ATX"],
+      ["PFC", "Active"],
+      ["Bảo vệ", "OCP, OVP, SCP"],
+      ["Quạt", "120mm hoặc 135mm"],
+      ["Dây", value("Dây")],
+    ])
+  }
+  if (product.category === "pc-case") {
+    const itx = /itx/i.test(text)
+    const matx = /matx/i.test(text)
+    return compact([
+      ["Khe mở rộng", itx ? "2" : matx ? "4" : "7"],
+      ["Cổng trước", "USB và âm thanh"],
+      ["Tản hỗ trợ", "Khí và AIO"],
+      ["Lọc bụi", "Có"],
+      ["Mặt hông", /kính/i.test(text) ? "Kính" : undefined],
+    ])
+  }
+  if (product.category === "cooling") {
+    return compact([
+      ["Socket", "AM4, AM5, LGA1700, LGA1851"],
+      ["Đèn", /rgb/i.test(text) ? "RGB" : "Không"],
+      ["Ống dẫn", /aio/i.test(text) ? "Có" : "Không"],
+      ["Quạt", value("Kích thước")],
+    ])
+  }
+  if (product.category === "case-fan") {
+    return compact([
+      ["Đèn", value("Đèn")],
+      ["Chiều", value("Chiều")],
+      ["Cách nối", /argb|rgb/i.test(text) ? "ARGB" : "Cắm nguồn quạt"],
+    ])
+  }
+  if (product.category === "mouse") {
+    const wireless = /bluetooth|wireless|không dây|2\.4g/i.test(text)
+    return compact([
+      ["Số nút", /gaming/i.test(text) && !/silent/i.test(text) ? "6" : "3"],
+      ["Cảm biến", "Quang học"],
+      ["Đèn", /rgb/i.test(text) ? "RGB" : "Không"],
+      ["Công tắc", /silent/i.test(text) ? "Êm" : "Cơ"],
+      ["Chân chuột", "PTFE"],
+      ["Nguồn", wireless ? "Pin" : "Cáp"],
+      ["Phần mềm", /gaming/i.test(text) ? "Hãng" : "Không bắt buộc"],
+    ])
+  }
+  if (product.category === "keyboard") {
+    const layout = value("Layout") ?? ""
+    const keys = /75%/.test(layout) ? "Khoảng 84" : /tkl/i.test(layout) ? "87" : /full/i.test(layout) ? "104" : undefined
+    const wireless = /bluetooth|wireless|không dây|2\.4g/i.test(text)
+    return compact([
+      ["Số phím", keys],
+      ["Đèn", /rgb/i.test(text) ? "RGB" : "Không"],
+      ["Pin", wireless ? "Có" : "Không"],
+      ["Cáp", wireless ? "Sạc" : "USB"],
+      ["Keycap", "Theo hộp"],
+      ["Phần mềm", /cơ|hotswap|rapid/i.test(text) ? "Hãng" : "Không bắt buộc"],
+    ])
+  }
+  if (product.category === "headset") {
+    return compact([
+      ["Kiểu", "Chụp tai"],
+      ["Tương thích", "PC"],
+      ["Điều khiển", "Trên tai hoặc dây"],
+      ["Micro", value("Micro") ?? "Có"],
+      ["Đệm tai", value("Đệm tai")],
+    ])
+  }
+  if (product.category === "speaker") {
+    return compact([
+      ["Nguồn", /usb/i.test(text) ? "USB" : "Adapter"],
+      ["Đèn", value("Đèn") ?? "Không"],
+      ["Dùng với", "PC"],
+    ])
+  }
+  if (product.category === "pc-ynstore") {
+    return compact([
+      ["Hệ điều hành", "Cài khi khách yêu cầu"],
+      ["Wi-Fi", "Theo mainboard trong bộ"],
+      ["Màn hình", "Không kèm"],
+      ["Bàn phím chuột", "Không kèm"],
+      ["Kiểm tra", "Chạy thử trước khi giao"],
+      ["Lắp ráp", "Cửa hàng lắp sẵn"],
+    ])
+  }
+  if (product.category === "arm-monitor-stand") {
+    return compact([
+      ["Chuẩn VESA", "75 x 75 và 100 x 100"],
+      ["Tầm màn", value("Tầm màn")],
+      ["Cơ cấu", value("Cơ cấu")],
+    ])
+  }
+  return []
+}
+
+function pixelPitch(size: string | undefined, resolution: string | undefined) {
+  const inch = size ? Number(size.match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(",", ".")) : NaN
+  const pair = resolution?.match(/(\d{3,4})\s*x\s*(\d{3,4})/i)
+  if (!pair || !Number.isFinite(inch) || inch <= 0) return undefined
+  const width = Number(pair[1])
+  const height = Number(pair[2])
+  const mm = (inch * 25.4) / Math.hypot(width, height)
+  if (!Number.isFinite(mm)) return undefined
+  return `${mm.toFixed(3).replace(".", ",")} mm`
+}
+
+function numberIn(value: string | undefined) {
+  const found = value?.match(/\d+/)
+  return found ? Number(found[0]) : null
 }
 
 function specsFor(product: SampleProduct): Fact[] {

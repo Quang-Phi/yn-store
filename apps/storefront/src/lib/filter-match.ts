@@ -20,8 +20,29 @@ export function prepareProduct(product: SampleProduct): PreparedProduct {
   return { attrs, text, specs, rawSpecs }
 }
 
+export function cableKey(label: string) {
+  const folded = label
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+  if (!folded.includes("cap") || !folded.includes("usb")) return null
+  if (/extender|noi dai/.test(folded)) return "usb-extender"
+  const hasA = /usb-?\s*a|a\/c|a-c|a to c|a sang/.test(folded)
+  const hasC = /type-?\s*c|usb-?\s*c|to c|sang c|a\/c|a-c/.test(folded)
+  if (hasA && hasC) return "usb-ac"
+  return null
+}
+
+export const cableLabel: Record<string, string> = {
+  "usb-extender": "Cáp USB extender",
+  "usb-ac": "Cáp USB-A sang C",
+}
+
 export function valueMatches(product: SampleProduct, field: string, label: string, prepared?: PreparedProduct) {
   const ready = prepared ?? prepareProduct(product)
+  const key = cableKey(label)
+  if (key && ready.rawSpecs.some((value) => cableKey(value) === key)) return true
   if (exactSpec(ready, label)) return true
   if (fieldHit(field, label, ready)) return true
   if (!textHas(ready.text, label)) return false

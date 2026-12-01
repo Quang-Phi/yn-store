@@ -214,6 +214,7 @@ function OrderCard({ order }: { order: StoredOrder }) {
             </div>
           ) : null}
         </dl>
+        {order.discount ? <p className="mt-4 text-sm text-muted-foreground">Giảm giá {formatVnd(order.discount)}</p> : null}
         {order.shippingFee ? <p className="mt-4 text-sm text-muted-foreground">Phí vận chuyển {formatVnd(order.shippingFee)}</p> : null}
         <p className="mt-4 text-sm text-muted-foreground">Tổng</p>
         <p className="text-2xl font-semibold text-primary">{formatVnd(order.total)}</p>

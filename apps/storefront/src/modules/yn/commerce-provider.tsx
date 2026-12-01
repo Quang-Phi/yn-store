@@ -37,6 +37,7 @@ export type StoredOrder = {
   holdUntil?: string | null
   citizenId?: string
   install?: boolean
+  discount?: number
   receiverName?: string
   receiverPhone?: string
 }
@@ -248,6 +249,9 @@ function createStore<T>(key: string, fallback: T, parse: (value: unknown) => T) 
       raw = JSON.stringify(value)
       cache = value
       localStorage.setItem(key, raw)
+      if (key === keys.cart && typeof document !== "undefined") {
+        document.cookie = `yn_cart=${encodeURIComponent(raw)}; Path=/; Max-Age=2592000; SameSite=Lax`
+      }
       listeners.forEach((listener) => listener())
     },
   }
