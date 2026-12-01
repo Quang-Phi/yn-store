@@ -299,33 +299,6 @@ export const seedHandles = varyImages(catalogSeed).map((product) => product.hand
 export const catalogProducts = applyOps(varyImages(catalogSeed))
 export const sampleProducts = catalogProducts.filter((product) => !product.hidden)
 
-export const heroSlides = [
-  {
-    image: I.setup,
-    kicker: "PC lắp sẵn",
-    title: "Máy chiến, cấu hình ghi rõ từng món",
-    text: "Gaming, văn phòng và đồ họa. Nhân viên gọi xác nhận trước khi giao.",
-    href: "/categories/pc-ynstore",
-    cta: "Xem PC YNStore",
-  },
-  {
-    image: I.pcB,
-    kicker: "Tự dựng máy",
-    title: "Chọn linh kiện theo từng vị trí",
-    text: "CPU, main, RAM, VGA và phần còn lại. Trang dựng máy báo socket, RAM và nguồn trước khi cho vào giỏ.",
-    href: "/pc-builder",
-    cta: "Mở trình dựng PC",
-  },
-  {
-    image: I.gpu,
-    kicker: "Linh kiện",
-    title: "VGA, CPU và màn hình đang có hàng mẫu",
-    text: "Giá niêm yết trên từng sản phẩm. Hết hàng thì nút mua tắt.",
-    href: "/categories/vga-card-do-hoa",
-    cta: "Xem card đồ họa",
-  },
-] as const
-
 export const highlightCategories: { label: string; href: string; image: string }[] = [
   { label: "PC YNStore", href: "/categories/pc-ynstore", image: I.pcB },
   { label: "Card đồ họa", href: "/categories/vga-card-do-hoa", image: I.gpu },

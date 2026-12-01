@@ -129,6 +129,21 @@ export async function upsertInventory(handle: string, onHand: number) {
   `
 }
 
+export async function readContent(key: string) {
+  if (!usesDatabase()) return null
+  await ensureSchema()
+  const rows = await sql()<{ body: unknown }[]>`select body from content where key = ${key}`
+  return rows[0]?.body ?? null
+}
+
+export async function writeContent(key: string, body: unknown) {
+  await ensureSchema()
+  await sql()`
+    insert into content (key, body) values (${key}, ${sql().json(body as postgres.JSONValue)})
+    on conflict (key) do update set body = ${sql().json(body as postgres.JSONValue)}
+  `
+}
+
 export async function readOnHand(handle: string) {
   if (!usesDatabase()) return null
   await ensureSchema()

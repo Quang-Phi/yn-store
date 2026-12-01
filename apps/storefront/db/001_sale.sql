@@ -3,6 +3,11 @@ create table if not exists shop_meta (
   value text not null
 );
 
+create table if not exists content (
+  key text primary key,
+  body jsonb not null
+);
+
 create table if not exists accounts (
   id text primary key,
   name text not null,

@@ -4,19 +4,21 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { heroSlides } from "@/data/catalog"
+import type { HeroSlide } from "@/lib/hero"
 import { Button } from "@/components/ui/button"
 
 const hold = 6500
 
-export function Hero() {
+export function Hero({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0)
   const [from, setFrom] = useState(0)
   const [direction, setDirection] = useState<1 | -1>(1)
   const [played, setPlayed] = useState(false)
   const [motion, setMotion] = useState(true)
   const indexRef = useRef(0)
-  const slide = heroSlides[index] ?? heroSlides[0]
+  const slidesRef = useRef(slides)
+  slidesRef.current = slides
+  const slide = slides[index] ?? slides[0]
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -33,7 +35,7 @@ export function Hero() {
   }, [index, motion])
 
   function go(next: number, dir: 1 | -1) {
-    const count = heroSlides.length
+    const count = slidesRef.current.length
     const normalized = (next + count) % count
     if (normalized === indexRef.current) return
     setFrom(indexRef.current)
@@ -46,13 +48,13 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden rounded-3xl bg-zinc-950 text-white shadow-[0_24px_60px_-30px_rgba(80,10,10,0.7)]">
       <div className="absolute inset-0">
-        {heroSlides.map((item, itemIndex) => {
+        {slides.map((item, itemIndex) => {
           const active = itemIndex === index
           const under = played && itemIndex === from && from !== index
           if (!active && !under) return null
           const clip = motion && played && active ? (direction === 1 ? "hero-clip-next" : "hero-clip-prev") : ""
           return (
-            <div key={item.kicker} className={`absolute inset-0 ${clip}`} style={{ zIndex: active ? 2 : 1 }}>
+            <div key={`${item.image}-${itemIndex}`} className={`absolute inset-0 ${clip}`} style={{ zIndex: active ? 2 : 1 }}>
               <Image
                 src={item.image}
                 alt=""
@@ -82,18 +84,20 @@ export function Hero() {
             <Button nativeButton={false} render={<Link href={slide.href} />}>
               {slide.cta}
             </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              className="border-white/30 bg-white/10 text-white hover:bg-white/20"
-              render={<Link href="/pages/huong-dan-dat-hang" />}
-            >
-              Cách đặt hàng
-            </Button>
+            {slide.guideLabel ? (
+              <Button
+                nativeButton={false}
+                variant="outline"
+                className="border-white/30 bg-white/10 text-white hover:bg-white/20"
+                render={<Link href={slide.guideHref} />}
+              >
+                {slide.guideLabel}
+              </Button>
+            ) : null}
           </div>
         </div>
         <div className="flex items-center gap-2.5 pt-1">
-          {heroSlides.map((item, itemIndex) => {
+          {slides.map((item, itemIndex) => {
             const active = itemIndex === index
             return (
               <button

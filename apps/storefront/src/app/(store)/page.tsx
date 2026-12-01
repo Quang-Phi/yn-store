@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Headset, ShieldCheck, Truck, Wrench } from "lucide-react"
 
 import { homeBlocks } from "@/data/catalog"
+import { readHeroSlides } from "@/lib/hero-store"
 import { FeaturedCategories } from "@/modules/yn/featured-categories"
 import { Hero } from "@/modules/yn/hero"
 import { HomeBlock } from "@/modules/yn/home-block"
@@ -31,10 +32,11 @@ const services = [
   { icon: Truck, label: "Phí vận chuyển", href: "/pages/chinh-sach-van-chuyen" },
 ]
 
-export default function HomePage() {
+export default async function HomePage() {
+  const slides = await readHeroSlides()
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-6">
-      <Hero />
+      <Hero slides={slides} />
 
       <section className="grid gap-3 md:grid-cols-3">
         {offers.map((offer) => (

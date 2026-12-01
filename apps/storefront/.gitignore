@@ -43,6 +43,9 @@ next-env.d.ts
 # menu đã lưu trên máy dev
 src/data/navigation.json
 
+# banner lưu khi máy dev chưa có cơ sở dữ liệu
+src/data/hero.json
+
 # sổ bán trên máy đang chạy: đơn, giữ hàng, tài khoản
 src/data/sale-book.json
 src/data/sale-book.json.tmp
