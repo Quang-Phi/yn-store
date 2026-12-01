@@ -39,10 +39,16 @@ export function productFacts(product: SampleProduct): ProductFacts {
   const saved = product.details?.specs?.filter((item) => item.label.trim() && item.value.trim()) ?? []
   const listed = saved.length > 0 ? saved.map((item) => ({ label: item.label, value: item.value })) : specsFor(product)
   const highlights = highlightsFor(product.chips, listed)
-  const specs = [...highlights, ...listed.filter((item) => !highlights.includes(item))]
   const brand = product.details?.brand?.trim() || inferredBrand
   const warranty = product.details?.warranty?.trim() || (product.category === "pc-ynstore" ? "12 tháng phần lắp ráp, linh kiện theo hãng" : "36 tháng")
   const sku = product.details?.sku?.trim() || `YN-${product.handle.toUpperCase()}`
+  const specs = uniqueFacts([
+    ...highlights,
+    ...listed.filter((item) => !highlights.includes(item)),
+    { label: "Hãng", value: brand },
+    { label: "Mã hàng", value: sku },
+    { label: "Bảo hành", value: warranty },
+  ])
   const summary = product.details?.summary?.trim() || summaryFor(specs)
   const promises = product.details?.promises?.filter(Boolean) ?? []
   const story = product.details?.story?.filter((item) => item.title.trim() && item.body.trim()) ?? []
@@ -97,6 +103,17 @@ function highlightsFor(chips: string[], specs: Fact[]) {
     picked.push(specs[index])
   }
   return picked.length > 0 ? picked : specs.slice(0, 4)
+}
+
+function uniqueFacts(rows: Fact[]) {
+  const seen = new Set<string>()
+  return rows.filter((row) => {
+    const key = row.label.trim().toLowerCase()
+    const value = row.value.trim()
+    if (!key || !value || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 function summaryFor(specs: Fact[]) {
@@ -259,11 +276,24 @@ function hddSpecs(product: SampleProduct, text: string): Fact[] {
 }
 
 function monitorSpecs(product: SampleProduct, text: string): Fact[] {
+  const size = product.chips.find((chip) => /inch/i.test(chip))
+  const curved = /cong|ultrawide/i.test(text)
+  const resolution = /4k/i.test(text)
+    ? "4K (3840 x 2160)"
+    : /2k/i.test(text)
+      ? "2K (2560 x 1440)"
+      : /ultrawide/i.test(text)
+        ? "3440 x 1440"
+        : size && /^(24|25)\b/.test(size)
+          ? "Full HD (1920 x 1080)"
+          : undefined
   return compact([
-    ["Kích thước", product.chips.find((chip) => /inch/i.test(chip))],
-    ["Tấm nền", product.chips.find((chip) => /ips/i.test(chip)) ?? (/ultrawide/i.test(text) ? "Cong" : undefined)],
+    ["Kích thước", size],
+    ["Tấm nền", product.chips.find((chip) => /ips|va|oled|tn/i.test(chip))],
     ["Tần số", product.chips.find((chip) => /hz/i.test(chip))],
-    ["Độ phân giải", /4k/i.test(text) ? "4K" : /2k/i.test(text) ? "2K" : /ultrawide/i.test(text) ? "Ultrawide" : undefined],
+    ["Độ phân giải", resolution],
+    ["Tỷ lệ", curved ? "21:9" : "16:9"],
+    ["Kiểu màn", curved ? "Cong" : "Phẳng"],
   ])
 }
 

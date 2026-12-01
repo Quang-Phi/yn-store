@@ -61,6 +61,10 @@ type CommerceValue = {
   rememberOrder: (order: StoredOrder) => void
   releaseSelected: () => void
   findOrder: (code: string, phone: string) => StoredOrder | undefined
+  cartOpen: boolean
+  cartFocus: string | null
+  openCart: (handle?: string) => void
+  closeCart: () => void
 }
 
 const CommerceContext = createContext<CommerceValue | null>(null)
@@ -76,6 +80,8 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const build = useSyncExternalStore(buildStore.subscribe, buildStore.get, () => emptyBuildState)
   const orders = useSyncExternalStore(orderStore.subscribe, orderStore.get, () => emptyOrders)
   const [notice, setNotice] = useState("")
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cartFocus, setCartFocus] = useState<string | null>(null)
 
   const value = useMemo<CommerceValue>(() => {
     const count = lines.reduce((sum, line) => sum + line.qty, 0)
@@ -141,8 +147,15 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
             order.code.toLowerCase() === code.trim().toLowerCase() &&
             order.phone === phone.replace(/\D/g, ""),
         ),
+      cartOpen,
+      cartFocus,
+      openCart: (handle) => {
+        setCartFocus(handle ?? null)
+        setCartOpen(true)
+      },
+      closeCart: () => setCartOpen(false),
     }
-  }, [ready, lines, compare, notice, build, orders])
+  }, [ready, lines, compare, notice, build, orders, cartOpen, cartFocus])
 
   return <CommerceContext.Provider value={value}>{children}</CommerceContext.Provider>
 }

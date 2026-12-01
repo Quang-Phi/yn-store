@@ -48,7 +48,7 @@ function issuesOn(slotId: string, checks: BuildCheck[]) {
 
 export function PcBuilder() {
   const router = useRouter()
-  const { ready, build, setPart, clearBuild, add } = useCommerce()
+  const { ready, build, setPart, clearBuild, add, openCart } = useCommerce()
   const [openSlot, setOpenSlot] = useState<string | null>(null)
   const [sentFor, setSentFor] = useState("")
   const [consult, setConsult] = useState(false)
@@ -75,6 +75,7 @@ export function PcBuilder() {
       setSentFor(signature)
     }
     if (toCart) router.push("/cart")
+    else openCart()
   }
 
   if (!ready) return <p className="mt-6 text-sm text-muted-foreground">Đang mở cấu hình...</p>

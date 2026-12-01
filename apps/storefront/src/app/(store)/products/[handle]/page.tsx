@@ -12,6 +12,7 @@ import { BuyBox } from "@/modules/yn/buy-box"
 import { ProductGallery } from "@/modules/yn/product-gallery"
 import { ProductGrid } from "@/modules/yn/product-card"
 import { ProductStory } from "@/modules/yn/product-story"
+import { SpecSheet } from "@/modules/yn/spec-sheet"
 import { RecentlyViewed } from "@/modules/yn/recently-viewed"
 
 type Props = { params: Promise<{ handle: string }> }
@@ -107,23 +108,9 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
-      <ProductStory sections={facts.story} image={storyImageOf(product.details?.storyImage, images)} />
+      <SpecSheet summary={facts.summary} specs={facts.specs} />
 
-      <section className="mt-12">
-        <h2 className="text-xl font-semibold tracking-tight">Thông số kỹ thuật</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{facts.summary}</p>
-        <dl className="mt-4 overflow-hidden rounded-2xl border bg-card">
-          {facts.specs.map((fact) => (
-            <div
-              key={fact.label}
-              className="grid border-b last:border-b-0 sm:grid-cols-[220px_minmax(0,1fr)]"
-            >
-              <dt className="bg-muted/70 px-4 py-3 text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="px-4 py-3 text-sm">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <ProductStory sections={facts.story} image={storyImageOf(product.details?.storyImage, images)} />
 
       {related.length > 0 ? (
         <section className="mt-12">

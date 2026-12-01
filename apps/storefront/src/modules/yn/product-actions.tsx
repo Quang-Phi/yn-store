@@ -1,6 +1,5 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { Check, GitCompare, ShoppingCart } from "lucide-react"
 
 import type { SampleProduct } from "@/data/catalog"
@@ -9,8 +8,7 @@ import { Button } from "@/components/ui/button"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 
 export function ProductActions({ product }: { product: SampleProduct }) {
-  const router = useRouter()
-  const { add, lines, compare, toggleCompare } = useCommerce()
+  const { add, lines, compare, toggleCompare, openCart } = useCommerce()
   const picked = compare.includes(product.handle)
   const inCart = lines.some((line) => line.handle === product.handle)
   const contact = product.price == null
@@ -30,11 +28,8 @@ export function ProductActions({ product }: { product: SampleProduct }) {
           size="sm"
           className="!h-auto min-h-7 flex-1 !whitespace-normal px-2 text-center"
           onClick={() => {
-            if (inCart) {
-              router.push("/cart")
-              return
-            }
-            add(product.handle, 1)
+            if (!inCart) add(product.handle, 1)
+            openCart(product.handle)
           }}
         >
           {inCart ? <Check /> : <ShoppingCart />}
