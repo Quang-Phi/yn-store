@@ -17,6 +17,8 @@ export type SampleProduct = {
   images?: string[]
   hidden?: boolean
   custom?: boolean
+  condition?: string
+  note?: string
   details?: ProductDetails
 }
 
@@ -275,6 +277,8 @@ function withOverride(product: SeedProduct, extra: CatalogOpsFile["items"][strin
     images,
     hidden: extra?.hidden === true,
     stock: typeof extra?.stock === "number" ? extra.stock : defaultStock(product.handle),
+    condition: extra?.condition,
+    note: extra?.note,
     details: extra?.details,
   }
 }
@@ -294,6 +298,8 @@ function fromCreated(item: CreatedProduct): SampleProduct {
     stock: item.stock,
     hidden: item.hidden === true,
     custom: true,
+    condition: item.condition,
+    note: item.note,
     details: item.details,
   }
 }

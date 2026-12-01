@@ -29,6 +29,8 @@ export type ProductOverride = {
   hidden?: boolean
   image?: string
   images?: string[]
+  condition?: string
+  note?: string
   details?: ProductDetails
 }
 
@@ -43,6 +45,8 @@ export type CreatedProduct = {
   images?: string[]
   stock: number
   hidden?: boolean
+  condition?: string
+  note?: string
   details?: ProductDetails
 }
 
@@ -87,6 +91,10 @@ export function sanitizeOverride(value: unknown): ProductOverride | null {
   if (Array.isArray(raw.chips)) next.chips = raw.chips.filter((chip) => typeof chip === "string" && chip.trim()).map((chip) => chip.trim().slice(0, 40)).slice(0, 8)
   if (typeof raw.stock === "number" && raw.stock >= 0) next.stock = Math.min(9999, Math.round(raw.stock))
   if (typeof raw.hidden === "boolean") next.hidden = raw.hidden
+  const condition = clip(raw.condition, 80)
+  const note = clip(raw.note, 160)
+  if (condition) next.condition = condition
+  if (note) next.note = note
   if (typeof raw.image === "string" && safeImage(raw.image)) next.image = raw.image
   if (Array.isArray(raw.images)) {
     const images = raw.images.filter((image): image is string => typeof image === "string" && safeImage(image)).slice(0, 6)
@@ -115,6 +123,8 @@ export function sanitizeCreated(value: unknown): CreatedProduct | null {
     images: override?.images,
     stock: override?.stock ?? 0,
     hidden: override?.hidden,
+    condition: override?.condition,
+    note: override?.note,
     details: override?.details,
   }
 }

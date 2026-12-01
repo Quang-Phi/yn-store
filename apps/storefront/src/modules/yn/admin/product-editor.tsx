@@ -41,6 +41,8 @@ export function ProductEditor({
   const [contact, setContact] = useState(product != null && product.price == null)
   const [compareAt, setCompareAt] = useState(initial.current.compareAt)
   const [stock, setStock] = useState(initial.current.stock)
+  const [condition, setCondition] = useState(initial.current.condition)
+  const [note, setNote] = useState(initial.current.note)
   const [cardSpecIds, setCardSpecIds] = useState(initial.current.cardSpecIds)
   const [details, setDetails] = useState<ProductDetails>(initial.current.details)
   const [hidden, setHidden] = useState(initial.current.hidden)
@@ -51,7 +53,7 @@ export function ProductEditor({
   const creating = product == null
   const dirty = useRef(false)
   const tags = cardTags(cardSpecIds, category, types, details)
-  const current = blankFromFields({ handle, name, category, price: contact || price === "" ? null : price, compareAt, stock, chips: tags, cardSpecIds, hidden, images, details })
+  const current = blankFromFields({ handle, name, category, price: contact || price === "" ? null : price, compareAt, stock, condition, note, chips: tags, cardSpecIds, hidden, images, details })
   dirty.current = JSON.stringify(current) !== JSON.stringify(initial.current)
 
   useEffect(() => {
@@ -82,6 +84,8 @@ export function ProductEditor({
         compareAt: compareAt.trim() ? money(compareAt) : null,
         chips: tags,
         stock: Math.max(0, Math.round(Number(stock) || 0)),
+        condition: condition.trim(),
+        note: note.trim(),
         hidden: nextHidden,
         image: nextImages[0],
         images: nextImages,
@@ -224,6 +228,23 @@ export function ProductEditor({
           <label className="block text-sm">
             Tồn kho
             <input value={stock} inputMode="numeric" onChange={(event) => setStock(event.target.value.replace(/[^\d]/g, ""))} className={`${field} mt-1`} />
+          </label>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm">
+            Tình trạng
+            <input value={condition} list="goi-y-tinh-trang" onChange={(event) => setCondition(event.target.value)} placeholder="Fullbox, Nobox, Like new…" className={`${field} mt-1`} />
+            <datalist id="goi-y-tinh-trang">
+              <option value="Fullbox" />
+              <option value="Fullbox Like new" />
+              <option value="Nobox" />
+              <option value="Không box" />
+              <option value="Hết bảo hành" />
+            </datalist>
+          </label>
+          <label className="block text-sm">
+            Ghi chú
+            <input value={note} onChange={(event) => setNote(event.target.value)} className={`${field} mt-1`} />
           </label>
         </div>
         <label className="flex items-center gap-2 text-sm">
@@ -435,6 +456,8 @@ type Draft = {
   price: string | null
   compareAt: string
   stock: string
+  condition: string
+  note: string
   chips: string[]
   cardSpecIds: string[]
   hidden: boolean
@@ -453,6 +476,8 @@ function blankDraft(product: AdminProduct | null, category: string, suggested: P
     price: product?.price == null ? null : String(product.price),
     compareAt: product?.compareAt ? String(product.compareAt) : "",
     stock: String(product?.stock ?? 0),
+    condition: product?.condition ?? "",
+    note: product?.note ?? "",
     chips: cardTags(cardSpecIds, nextCategory, types, details),
     cardSpecIds,
     hidden: product?.hidden ?? false,
@@ -468,6 +493,8 @@ function blankFromFields(fields: {
   price: string | null
   compareAt: string
   stock: string
+  condition: string
+  note: string
   chips: string[]
   cardSpecIds: string[]
   hidden: boolean
@@ -481,6 +508,8 @@ function blankFromFields(fields: {
     price: fields.price,
     compareAt: fields.compareAt,
     stock: fields.stock,
+    condition: fields.condition,
+    note: fields.note,
     chips: fields.chips,
     cardSpecIds: fields.cardSpecIds,
     hidden: fields.hidden,

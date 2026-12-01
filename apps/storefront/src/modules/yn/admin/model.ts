@@ -17,6 +17,8 @@ export type AdminProduct = {
   images: string[]
   hidden: boolean
   custom: boolean
+  condition: string
+  note: string
   sku: string
 }
 
@@ -34,6 +36,8 @@ export function toAdminProduct(product: SampleProduct): AdminProduct {
     images: galleryFor(product),
     hidden: product.hidden === true,
     custom: product.custom === true,
+    condition: product.condition ?? "",
+    note: product.note ?? "",
     sku: `YN-${product.handle.toUpperCase()}`,
   }
 }

@@ -28,6 +28,8 @@ export async function saveCatalogProduct(input: CreatedProduct) {
         hidden: product.hidden === true,
         image: product.image,
         images: product.images,
+        condition: product.condition,
+        note: product.note,
         details: product.details,
       }
     } else {

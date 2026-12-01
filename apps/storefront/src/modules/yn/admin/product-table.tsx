@@ -22,7 +22,7 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
     if (state === "out" && !(product.price != null && product.stock <= 0 && !product.hidden)) return false
     if (state === "hidden" && !product.hidden) return false
     if (state === "ask" && product.price != null) return false
-    const hay = `${product.name} ${product.sku} ${product.handle}`.toLowerCase()
+    const hay = `${product.name} ${product.sku} ${product.handle} ${product.condition} ${product.note}`.toLowerCase()
     return hay.includes(query.trim().toLowerCase())
   })
 
@@ -44,8 +44,8 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
             </option>
           ))}
         </select>
-        <select value={state} onChange={(event) => setState(event.target.value)} aria-label="Tình trạng" className="h-9 rounded-lg border bg-background px-2 text-sm">
-          <option value="all">Mọi tình trạng</option>
+        <select value={state} onChange={(event) => setState(event.target.value)} aria-label="Trạng thái bán" className="h-9 rounded-lg border bg-background px-2 text-sm">
+          <option value="all">Mọi trạng thái</option>
           <option value="selling">Đang bán</option>
           <option value="out">Hết hàng</option>
           <option value="ask">Liên hệ</option>
@@ -56,13 +56,15 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
         {shown.length} / {products.length} mã
       </p>
       <div className="overflow-x-auto rounded-2xl border bg-card">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[980px] text-left text-sm">
           <thead className="border-b text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Hàng</th>
               <th className="px-3 py-2 font-medium">Nhóm</th>
+              <th className="px-3 py-2 font-medium">Tình trạng</th>
               <th className="px-3 py-2 font-medium">Giá</th>
               <th className="px-3 py-2 font-medium">Tồn</th>
+              <th className="px-3 py-2 font-medium">Ghi chú</th>
               <th className="px-3 py-2 font-medium">Trạng thái</th>
             </tr>
           </thead>
@@ -81,8 +83,13 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
                   </Link>
                 </td>
                 <td className="px-3 py-2 text-muted-foreground">{product.categoryLabel}</td>
+                <td className="max-w-48 px-3 py-2">{product.condition || "—"}</td>
                 <td className="px-3 py-2">{product.price == null ? "Liên hệ" : formatVnd(product.price)}</td>
-                <td className="px-3 py-2 font-medium">{product.stock}</td>
+                <td className="px-3 py-2">
+                  <span className="font-medium">{product.stock}</span>
+                  <span className={`mt-1 block w-fit rounded-full px-2 py-0.5 text-[11px] font-medium ${stockTone(product)}`}>{stockLabel(product)}</span>
+                </td>
+                <td className="max-w-40 px-3 py-2 text-muted-foreground">{product.note || "—"}</td>
                 <td className="px-3 py-2">{statusOf(product)}</td>
               </tr>
             ))}
@@ -92,6 +99,17 @@ export function ProductTable({ products }: { products: AdminProduct[] }) {
       </div>
     </div>
   )
+}
+
+function stockLabel(product: AdminProduct) {
+  if (product.hidden) return "Không hiện"
+  if (product.stock <= 0) return "Hết hàng"
+  return "Còn hàng"
+}
+
+function stockTone(product: AdminProduct) {
+  if (product.hidden || product.stock <= 0) return "bg-muted text-muted-foreground"
+  return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
 }
 
 function statusOf(product: AdminProduct) {
