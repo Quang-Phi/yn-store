@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 
 import { catalogProducts } from "@/data/catalog"
 import { listMedia } from "@/lib/catalog-store"
-import { categoryOptions, chipChoices, editorTypes, suggestedDetails, toAdminProduct } from "@/modules/yn/admin/model"
+import { categoryOptions, editorTypes, suggestedDetails, toAdminProduct } from "@/modules/yn/admin/model"
 import { ProductEditor } from "@/modules/yn/admin/product-editor"
 
 type Props = { params: Promise<{ handle: string }> }
@@ -27,7 +27,6 @@ export default async function EditProductPage({ params }: Props) {
         media={media}
         types={editorTypes()}
         suggested={suggestedDetails(product)}
-        chipChoices={chipChoices()}
       />
     </div>
   )

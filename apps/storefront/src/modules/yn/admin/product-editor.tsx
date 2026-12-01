@@ -22,7 +22,6 @@ export function ProductEditor({
   media,
   types,
   suggested,
-  chipChoices,
 }: {
   title: string
   text?: string
@@ -31,10 +30,9 @@ export function ProductEditor({
   media: string[]
   types: EditorType[]
   suggested: ProductDetails
-  chipChoices: { category: string; values: string[] }[]
 }) {
   const router = useRouter()
-  const initial = useRef(blankDraft(product, categories[0]?.slug ?? "ram", suggested))
+  const initial = useRef(blankDraft(product, categories[0]?.slug ?? "ram", suggested, types))
   const [handle, setHandle] = useState(initial.current.handle)
   const [name, setName] = useState(initial.current.name)
   const [category, setCategory] = useState(initial.current.category)
@@ -42,7 +40,7 @@ export function ProductEditor({
   const [contact, setContact] = useState(product != null && product.price == null)
   const [compareAt, setCompareAt] = useState(initial.current.compareAt)
   const [stock, setStock] = useState(initial.current.stock)
-  const [chips, setChips] = useState(initial.current.chips)
+  const [cardSpecIds, setCardSpecIds] = useState(initial.current.cardSpecIds)
   const [details, setDetails] = useState<ProductDetails>(initial.current.details)
   const [hidden, setHidden] = useState(initial.current.hidden)
   const [images, setImages] = useState(initial.current.images)
@@ -51,7 +49,8 @@ export function ProductEditor({
   const [pending, startTransition] = useTransition()
   const creating = product == null
   const dirty = useRef(false)
-  const current = blankFromFields({ handle, name, category, price: contact || price === "" ? null : price, compareAt, stock, chips, hidden, images, details })
+  const tags = cardTags(cardSpecIds, category, types, details)
+  const current = blankFromFields({ handle, name, category, price: contact || price === "" ? null : price, compareAt, stock, chips: tags, cardSpecIds, hidden, images, details })
   dirty.current = JSON.stringify(current) !== JSON.stringify(initial.current)
 
   useEffect(() => {
@@ -80,7 +79,7 @@ export function ProductEditor({
         category,
         price: contact ? null : money(price),
         compareAt: compareAt.trim() ? money(compareAt) : null,
-        chips,
+        chips: tags,
         stock: Math.max(0, Math.round(Number(stock) || 0)),
         hidden: nextHidden,
         image: nextImages[0],
@@ -143,7 +142,6 @@ export function ProductEditor({
           Tên hiển thị
           <input value={name} onChange={(event) => setName(event.target.value)} className={`${field} mt-1`} />
         </label>
-        <ChipField category={category} choices={chipChoices} chips={chips} onChange={setChips} />
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block text-sm">
             Giá bán
@@ -173,7 +171,7 @@ export function ProductEditor({
           Không hiện trên cửa hàng (nháp hoặc ngừng bán)
         </label>
         {price && !contact ? <p className="text-sm text-muted-foreground">Giá đang nhập: {formatVnd(money(price))}</p> : null}
-        <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} />
+        <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} cardSpecIds={cardSpecIds} onCardSpecIds={setCardSpecIds} />
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={pending} onClick={() => save("draft")}>
             Lưu nháp
@@ -258,84 +256,44 @@ export function ProductEditor({
   )
 }
 
-function ChipField({
-  category,
-  choices,
-  chips,
-  onChange,
-}: {
-  category: string
-  choices: { category: string; values: string[] }[]
-  chips: string[]
-  onChange: (chips: string[]) => void
-}) {
-  const known = choices.find((item) => item.category === category)?.values ?? []
-  const available = known.filter((value) => !chips.includes(value))
-  return (
-    <div className="text-sm">
-      <p>Nhãn trên thẻ sản phẩm</p>
-      <p className="mt-1 text-muted-foreground">Chọn nhãn đã có trong nhóm. Thẻ hiện 3 nhãn đầu.</p>
-      {chips.length > 0 ? (
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {chips.map((chip) => (
-            <li key={chip}>
-              <button type="button" onClick={() => onChange(chips.filter((item) => item !== chip))} className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-background px-2.5">
-                {chip}
-                <span className="text-muted-foreground">Bỏ</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-2 text-muted-foreground">Chưa gắn nhãn.</p>
-      )}
-      {available.length > 0 && chips.length < 8 ? (
-        <select
-          aria-label="Thêm nhãn"
-          value=""
-          onChange={(event) => {
-            const value = event.target.value
-            if (!value || chips.includes(value) || chips.length >= 8) return
-            onChange([...chips, value])
-          }}
-          className={`${field} mt-2`}
-        >
-          <option value="">Thêm nhãn</option>
-          {available.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      ) : known.length === 0 ? (
-        <p className="mt-2 text-muted-foreground">Nhóm này chưa có nhãn để chọn.</p>
-      ) : null}
-    </div>
-  )
-}
-
 function ProductDetailsFields({
   category,
   types,
   details,
   onChange,
+  cardSpecIds,
+  onCardSpecIds,
 }: {
   category: string
   types: EditorType[]
   details: ProductDetails
   onChange: (details: ProductDetails) => void
+  cardSpecIds: string[]
+  onCardSpecIds: (ids: string[]) => void
 }) {
   const type = types.find((item) => item.slug === category)
   const attributes = type?.attributes ?? []
   const specs = details.specs ?? []
+  const tags = cardTags(cardSpecIds, category, types, details)
+  const full = tags.length >= 3
 
   function valueOf(attr: EditorType["attributes"][number]) {
-    return specs.find((row) => row.id === attr.id)?.value ?? specs.find((row) => row.label === attr.label)?.value ?? ""
+    return attrValue(attr, specs)
   }
 
   function setAttr(attr: EditorType["attributes"][number], value: string) {
     const next = specs.filter((row) => row.id !== attr.id && row.label !== attr.label)
     onChange({ ...details, specs: value.trim() ? [...next, { id: attr.id, label: attr.label, value }] : next })
+    if (!value.trim()) onCardSpecIds(cardSpecIds.filter((id) => id !== attr.id))
+  }
+
+  function toggleCard(id: string, on: boolean) {
+    if (on) {
+      if (cardSpecIds.includes(id) || full) return
+      onCardSpecIds([...cardSpecIds, id])
+      return
+    }
+    onCardSpecIds(cardSpecIds.filter((item) => item !== id))
   }
 
   return (
@@ -343,8 +301,9 @@ function ProductDetailsFields({
       <div>
         <p className="font-semibold">Loại đang nhập: {type?.typeLabel ?? "Chưa khớp loại hàng"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Thuộc tính đã có lựa chọn thì chọn trong danh sách. Chỉ chữ mô tả, cam kết và phần xem thêm là nhập tay.
+          Chọn thông số trong danh sách. Đánh dấu Hiện trên thẻ cho tối đa 3 thông số đã chọn. Chỉ chữ mô tả, cam kết và phần xem thêm là nhập tay.
         </p>
+        <p className="mt-2 text-sm">Trên thẻ: {tags.length > 0 ? tags.join(" · ") : "chưa chọn thông số"}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
@@ -365,22 +324,36 @@ function ProductDetailsFields({
           {attributes.map((attr) => {
             const value = valueOf(attr)
             const choices = attr.values.includes(value) || !value ? attr.values : [value, ...attr.values]
+            const onCard = cardSpecIds.includes(attr.id) && value !== ""
             return (
-              <label key={attr.id} className="block text-sm">
-                {attr.label}
+              <div key={attr.id} className="text-sm">
+                <label className="block">
+                  {attr.label}
+                  {attr.values.length > 0 ? (
+                    <select value={value} onChange={(event) => setAttr(attr, event.target.value)} className={`${field} mt-1`}>
+                      <option value="">Chưa chọn</option>
+                      {choices.map((choice) => (
+                        <option key={choice} value={choice}>
+                          {choice}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="mt-1 text-muted-foreground">Chưa có lựa chọn. Thêm trong Loại hàng.</p>
+                  )}
+                </label>
                 {attr.values.length > 0 ? (
-                  <select value={value} onChange={(event) => setAttr(attr, event.target.value)} className={`${field} mt-1`}>
-                    <option value="">Chưa chọn</option>
-                    {choices.map((choice) => (
-                      <option key={choice} value={choice}>
-                        {choice}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="mt-1 text-sm text-muted-foreground">Chưa có lựa chọn. Thêm trong Loại hàng.</p>
-                )}
-              </label>
+                  <label className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={onCard}
+                      disabled={!value || (full && !onCard)}
+                      onChange={(event) => toggleCard(attr.id, event.target.checked)}
+                    />
+                    Hiện trên thẻ
+                  </label>
+                ) : null}
+              </div>
             )
           })}
         </div>
@@ -452,23 +425,28 @@ type Draft = {
   compareAt: string
   stock: string
   chips: string[]
+  cardSpecIds: string[]
   hidden: boolean
   images: string[]
   details: ProductDetails
 }
 
-function blankDraft(product: AdminProduct | null, category: string, suggested: ProductDetails): Draft {
+function blankDraft(product: AdminProduct | null, category: string, suggested: ProductDetails, types: EditorType[]): Draft {
+  const nextCategory = product?.category ?? category
+  const cardSpecIds = cardIdsFromChips(product?.chips ?? [], nextCategory, types, suggested.specs ?? [])
+  const details = suggested
   return {
     handle: product?.handle ?? "",
     name: product?.name ?? "",
-    category: product?.category ?? category,
+    category: nextCategory,
     price: product?.price == null ? null : String(product.price),
     compareAt: product?.compareAt ? String(product.compareAt) : "",
     stock: String(product?.stock ?? 0),
-    chips: product?.chips ?? [],
+    chips: cardTags(cardSpecIds, nextCategory, types, details),
+    cardSpecIds,
     hidden: product?.hidden ?? false,
     images: product?.images ?? [],
-    details: suggested,
+    details,
   }
 }
 
@@ -480,6 +458,7 @@ function blankFromFields(fields: {
   compareAt: string
   stock: string
   chips: string[]
+  cardSpecIds: string[]
   hidden: boolean
   images: string[]
   details: ProductDetails
@@ -492,10 +471,44 @@ function blankFromFields(fields: {
     compareAt: fields.compareAt,
     stock: fields.stock,
     chips: fields.chips,
+    cardSpecIds: fields.cardSpecIds,
     hidden: fields.hidden,
     images: fields.images,
     details: fields.details,
   }
+}
+
+function attrValue(attr: { id: string; label: string }, specs: { id: string; label: string; value: string }[]) {
+  return specs.find((row) => row.id === attr.id)?.value ?? specs.find((row) => row.label === attr.label)?.value ?? ""
+}
+
+function cardIdsFromChips(chips: string[], category: string, types: EditorType[], specs: { id: string; label: string; value: string }[]) {
+  const attributes = types.find((item) => item.slug === category)?.attributes ?? []
+  const ids: string[] = []
+  for (const chip of chips) {
+    let best: { id: string; score: number } | null = null
+    for (const attr of attributes) {
+      if (ids.includes(attr.id) || attr.values.length === 0) continue
+      const value = attrValue(attr, specs).trim()
+      if (!value) continue
+      const score = value === chip ? 2 : chip.length >= 2 && value.toLowerCase().includes(chip.toLowerCase()) ? 1 : 0
+      if (score > 0 && (!best || score > best.score)) best = { id: attr.id, score }
+    }
+    if (best) ids.push(best.id)
+    if (ids.length >= 3) break
+  }
+  return ids
+}
+
+function cardTags(ids: string[], category: string, types: EditorType[], details: ProductDetails) {
+  const attributes = types.find((item) => item.slug === category)?.attributes ?? []
+  const specs = details.specs ?? []
+  return ids.flatMap((id) => {
+    const attr = attributes.find((item) => item.id === id)
+    if (!attr) return []
+    const value = attrValue(attr, specs).trim()
+    return value ? [value] : []
+  }).slice(0, 3)
 }
 
 function money(value: string) {

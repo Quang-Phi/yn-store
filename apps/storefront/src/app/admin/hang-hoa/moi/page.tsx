@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { listMedia } from "@/lib/catalog-store"
-import { categoryOptions, chipChoices, editorTypes, suggestedDetails } from "@/modules/yn/admin/model"
+import { categoryOptions, editorTypes, suggestedDetails } from "@/modules/yn/admin/model"
 import { ProductEditor } from "@/modules/yn/admin/product-editor"
 
 export const metadata: Metadata = { title: "Thêm hàng" }
@@ -19,7 +19,6 @@ export default async function NewProductPage() {
         media={media}
         types={editorTypes()}
         suggested={suggestedDetails(null)}
-        chipChoices={chipChoices()}
       />
     </div>
   )
