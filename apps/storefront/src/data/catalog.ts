@@ -320,7 +320,7 @@ export const heroSlides = [
     image: I.gpu,
     kicker: "Linh kiện",
     title: "VGA, CPU và màn hình đang có hàng mẫu",
-    text: "Giá trên trang là dữ liệu mẫu để xem bố cục. Tồn thật sẽ lấy từ Medusa.",
+    text: "Giá niêm yết trên từng sản phẩm. Hết hàng thì nút mua tắt.",
     href: "/categories/vga-card-do-hoa",
     cta: "Xem card đồ họa",
   },
@@ -421,7 +421,7 @@ export const builderSlots: { name: string; href: string; image: string }[] = [
 export const cmsPages: Record<string, { title: string; body: string }> = {
   "chinh-sach-bao-hanh-doi-tra": {
     title: "Chính sách đổi trả và bảo hành",
-    body: "Nội dung chính sách sẽ nhập từ trang CMS hiện tại. Bản này giữ đúng đường dẫn để không mất trang đang được index.",
+    body: "PC lắp tại YN Store được bảo hành phần lắp ráp 12 tháng. Linh kiện bảo hành theo hãng, thời hạn ghi trên từng sản phẩm. Trong giờ đầu sau khi nhận máy, cửa hàng kiểm tra lỗi xuất xưởng.\n\nĐổi hàng khi sản phẩm lỗi do nhà sản xuất và còn đủ phụ kiện, hóa đơn. Không đổi vì đổi ý sau khi đã kích hoạt bản quyền phần mềm hoặc đã qua sử dụng. Mang máy tới 280/47/8 Bùi Hữu Nghĩa, P. Gia Định, hoặc gọi 0901 437 001 trước khi gửi.",
   },
   "huong-dan-dat-hang": {
     title: "Hướng dẫn đặt hàng",
@@ -437,18 +437,18 @@ export const cmsPages: Record<string, { title: string; body: string }> = {
   },
   "gioi-thieu": {
     title: "Giới thiệu",
-    body: "YN Store bán PC lắp sẵn, linh kiện và phụ kiện. Trang giới thiệu đầy đủ sẽ chuyển từ nội dung đang chạy.",
+    body: "YN Store bán PC lắp sẵn, linh kiện và phụ kiện tại 280/47/8 Bùi Hữu Nghĩa, P. Gia Định, TP. Hồ Chí Minh. Cửa hàng mở 8:30–19:30, trừ ngày lễ.\n\nKhách xem hàng, tự dựng cấu hình PC, rồi đặt trên web. Nhân viên gọi xác nhận trước khi giao. Điện thoại 0901 437 001. Email support@ynstore.vn.",
   },
   "thong-tin-lien-he": {
     title: "Liên hệ",
-    body: "Điện thoại 0901 437 001. Email support@ynstore.vn.",
+    body: "Điện thoại 0901 437 001. Email support@ynstore.vn.\n\nĐịa chỉ: 280/47/8 Bùi Hữu Nghĩa, P. Gia Định, TP. Hồ Chí Minh. Mở cửa 8:30–19:30, trừ ngày lễ. Có thể nhắn Zalo hoặc Messenger từ nút Chat trên web.",
   },
   "dieu-khoan-dich-vu": {
     title: "Điều khoản dịch vụ",
-    body: "Điều khoản sử dụng website sẽ nhập lại từ trang đang chạy, giữ nguyên slug.",
+    body: "Giá trên web là giá niêm yết tại thời điểm xem. Đơn chỉ được tạo khi khách bấm Đặt hàng ở bước xác nhận và cửa hàng còn đủ hàng.\n\nKhách chịu trách nhiệm với thông tin giao nhận đã nhập. Cửa hàng có thể gọi để xác nhận trước khi giao. Tiếp tục dùng web là đồng ý với các trang chính sách ở chân trang.",
   },
   "chinh-sach-bao-mat": {
     title: "Chính sách bảo mật",
-    body: "Thông tin đặt hàng chỉ dùng để giao hàng và chăm sóc đơn. Bản đầy đủ sẽ nhập từ CMS cũ.",
+    body: "Họ tên, số điện thoại, email và địa chỉ chỉ dùng để giao hàng, xác nhận đơn và chăm sóc sau bán. Cửa hàng không bán dữ liệu này.\n\nPhiên đăng nhập nằm trong cookie của trình duyệt. Đăng xuất là xóa phiên đó. Mật khẩu được lưu dưới dạng băm, không lưu mật khẩu gốc.",
   },
 }

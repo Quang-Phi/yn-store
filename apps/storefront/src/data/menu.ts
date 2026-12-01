@@ -137,7 +137,7 @@ export const mainMenu: MenuNode[] = [
     ] },
     { label: "Tần số quét", href: "/categories/monitor", children: [
       { label: "Màn hình < 100Hz", href: "/danh-muc/man-hinh-duoi-100hz" },
-      { label: "Màn hình 100Hz-144Hz", href: "/danh-muc/man-hinh-100hz-144hz" },
+      { label: "Màn hình 100Hz-144Hz", href: "/danh-muc/man-hinh-100-144hz" },
       { label: "Màn hình 144Hz-165Hz", href: "/danh-muc/man-hinh-144hz-165hz" },
       { label: "Màn hình 165Hz-240Hz", href: "/danh-muc/man-hinh-165hz-240hz" },
       { label: "Màn hình > 240Hz", href: "/danh-muc/man-hinh-tren-240hz" },
@@ -173,14 +173,14 @@ export const mainMenu: MenuNode[] = [
     { label: "Tai nghe", href: "/categories/headset", children: [
       { label: "Tai nghe không dây", href: "/danh-muc/tai-nghe-khong-day" },
     ] },
-    { label: "Ngoại vi", href: "/danh-muc/ngoai-vi", children: [
+    { label: "Ngoại vi", href: "/categories/ngoai-vi", children: [
       { label: "Loa", href: "/categories/speaker" },
       { label: "Game Controller", href: "/categories/game-controller" },
       { label: "Webcam", href: "/categories/webcam" },
       { label: "Cáp đầu chuyển", href: "/categories/adapter-cable" },
       { label: "Dây cáp", href: "/categories/cable" },
     ] },
-    { label: "Phụ kiện", href: "/danh-muc/phu-kien", children: [
+    { label: "Phụ kiện", href: "/categories/phu-kien", children: [
       { label: "Bàn", href: "/categories/desk" },
       { label: "Ghế", href: "/categories/chair" },
       { label: "Giá đỡ màn hình", href: "/categories/arm-monitor-stand" },

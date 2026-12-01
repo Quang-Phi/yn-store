@@ -13,8 +13,8 @@ const offers = [
     href: "/pages/huong-dan-dat-hang",
   },
   {
-    title: "Miễn phí giao hàng",
-    text: "Điều kiện phí ship nằm ở chính sách vận chuyển.",
+    title: "Phí giao hàng",
+    text: "Nội thành 30.000đ, tỉnh khác 50.000đ, nhận tại cửa hàng không tính phí.",
     href: "/pages/chinh-sach-van-chuyen",
   },
   {
@@ -25,10 +25,10 @@ const offers = [
 ]
 
 const services = [
-  { icon: ShieldCheck, label: "Bảo hành 1 giờ", href: "/pages/chinh-sach-bao-hanh-doi-tra" },
-  { icon: Wrench, label: "PC bảo hành vàng", href: "/pages/chinh-sach-bao-hanh-doi-tra" },
-  { icon: Headset, label: "Miễn phí lắp đặt", href: "/pages/huong-dan-dat-hang" },
-  { icon: Truck, label: "Miễn phí giao hàng", href: "/pages/chinh-sach-van-chuyen" },
+  { icon: ShieldCheck, label: "Kiểm tra giờ đầu", href: "/pages/chinh-sach-bao-hanh-doi-tra" },
+  { icon: Wrench, label: "Bảo hành lắp ráp 12 tháng", href: "/pages/chinh-sach-bao-hanh-doi-tra" },
+  { icon: Headset, label: "Hỗ trợ lắp đặt", href: "/pages/huong-dan-dat-hang" },
+  { icon: Truck, label: "Phí vận chuyển", href: "/pages/chinh-sach-van-chuyen" },
 ]
 
 export default function HomePage() {

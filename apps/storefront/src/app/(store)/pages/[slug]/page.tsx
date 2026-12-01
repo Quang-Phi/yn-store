@@ -20,7 +20,11 @@ export default async function CmsPage({ params }: Props) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-2xl font-semibold">{page.title}</h1>
-      <p className="mt-4 text-sm leading-7">{page.body}</p>
+      {page.body.split(/\n\n+/).map((paragraph) => (
+        <p key={paragraph.slice(0, 40)} className="mt-4 text-sm leading-7">
+          {paragraph}
+        </p>
+      ))}
     </article>
   )
 }

@@ -68,7 +68,7 @@ export function SiteFooter() {
           >
             Đã thông báo Bộ Công Thương
           </a>
-          <p className="text-xs leading-5 text-zinc-500">Giá trên web là dữ liệu mẫu.</p>
+          <p className="text-xs leading-5 text-zinc-500">Giá niêm yết trên từng sản phẩm.</p>
         </div>
       </div>
       <div className="border-t border-white/10 pb-16">

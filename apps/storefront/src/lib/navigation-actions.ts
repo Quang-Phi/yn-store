@@ -15,7 +15,7 @@ export async function saveNavigation(input: MenuNode[]) {
   if (process.env.NODE_ENV !== "development") {
     return {
       ok: false as const,
-      message: "Bản đang chạy chỉ cho sửa menu trên máy dev. Khi có Medusa, màn này ghi vào cơ sở dữ liệu.",
+      message: "Bản đang chạy chỉ cho sửa menu trên máy dev.",
     }
   }
 

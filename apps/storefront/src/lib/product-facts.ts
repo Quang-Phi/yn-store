@@ -45,7 +45,7 @@ function summaryFor(specs: Fact[]) {
     .slice(0, 3)
     .map((fact) => fact.value)
     .join(" · ")
-  return `${lead}. Bảng dưới liệt kê thông số đúng với loại hàng này. Giá trên trang là dữ liệu mẫu.`
+  return `${lead}. Bảng dưới liệt kê thông số đúng với loại hàng này.`
 }
 
 function specsFor(product: SampleProduct): Fact[] {
