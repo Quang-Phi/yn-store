@@ -37,7 +37,9 @@ const brands = [
 export function productFacts(product: SampleProduct): ProductFacts {
   const inferredBrand = brands.find((item) => product.name.toLowerCase().includes(item.toLowerCase())) ?? "YN Store"
   const saved = product.details?.specs?.filter((item) => item.label.trim() && item.value.trim()) ?? []
-  const specs = saved.length > 0 ? saved.map((item) => ({ label: item.label, value: item.value })) : specsFor(product)
+  const listed = saved.length > 0 ? saved.map((item) => ({ label: item.label, value: item.value })) : specsFor(product)
+  const highlights = highlightsFor(product.chips, listed)
+  const specs = [...highlights, ...listed.filter((item) => !highlights.includes(item))]
   const brand = product.details?.brand?.trim() || inferredBrand
   const warranty = product.details?.warranty?.trim() || (product.category === "pc-ynstore" ? "12 tháng phần lắp ráp, linh kiện theo hãng" : "36 tháng")
   const sku = product.details?.sku?.trim() || `YN-${product.handle.toUpperCase()}`
@@ -50,7 +52,7 @@ export function productFacts(product: SampleProduct): ProductFacts {
     warranty,
     availability: product.price == null ? "Liên hệ để chốt hàng" : stockLabel(product),
     summary,
-    highlights: specs.slice(0, 4),
+    highlights,
     specs,
     promises: promises.length > 0 ? promises : defaultPromises,
     story: [] as { title: string; body: string }[],
@@ -74,6 +76,27 @@ export function defaultStory(product: { name: string }, facts: Pick<ProductFacts
       body: `Thời hạn ghi với mã này là ${facts.warranty}. Tình trạng niêm yết: ${facts.availability}. Cửa hàng giao trong nội thành và kiểm tra cùng khách trước khi nhận. Đổi trả theo chính sách đang đăng trên trang.`,
     },
   ]
+}
+
+function highlightsFor(chips: string[], specs: Fact[]) {
+  if (chips.length === 0 || specs.length === 0) return specs.slice(0, 4)
+  const used = new Set<number>()
+  const picked: Fact[] = []
+  for (const chip of chips.slice(0, 3)) {
+    let index = specs.findIndex((fact, item) => !used.has(item) && fact.value === chip)
+    if (index < 0) {
+      const needle = chip.toLowerCase()
+      index = specs.findIndex((fact, item) => {
+        if (used.has(item)) return false
+        const value = fact.value.toLowerCase()
+        return value.includes(needle) || needle.includes(value)
+      })
+    }
+    if (index < 0) continue
+    used.add(index)
+    picked.push(specs[index])
+  }
+  return picked.length > 0 ? picked : specs.slice(0, 4)
 }
 
 function summaryFor(specs: Fact[]) {
