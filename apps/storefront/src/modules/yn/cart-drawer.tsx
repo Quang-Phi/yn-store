@@ -44,9 +44,6 @@ export function CartDrawer() {
                 <ShoppingBag className="size-7" />
               </span>
               <p className="text-sm font-medium">Giỏ trống</p>
-              <Button type="button" onClick={closeCart}>
-                Tiếp tục mua sắm
-              </Button>
             </div>
           ) : (
             <ul>
@@ -77,20 +74,25 @@ export function CartDrawer() {
             </ul>
           )}
         </div>
-        {items.length === 0 ? null : (
-          <SheetFooter className="border-t">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-muted-foreground">Tạm tính</span>
-              <span className="text-base font-semibold text-primary">{formatVnd(total)}</span>
-            </div>
-            <Button nativeButton={false} render={<Link href="/checkout" onClick={closeCart} />}>
-              Thanh toán
-            </Button>
-            <Button variant="outline" nativeButton={false} render={<Link href="/cart" onClick={closeCart} />}>
-              Xem giỏ hàng
-            </Button>
-          </SheetFooter>
-        )}
+        <SheetFooter className="border-t">
+          {items.length === 0 ? null : (
+            <>
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="text-muted-foreground">Tạm tính</span>
+                <span className="text-base font-semibold text-primary">{formatVnd(total)}</span>
+              </div>
+              <Button nativeButton={false} render={<Link href="/checkout" onClick={closeCart} />}>
+                Thanh toán
+              </Button>
+              <Button variant="outline" nativeButton={false} render={<Link href="/cart" onClick={closeCart} />}>
+                Xem giỏ hàng
+              </Button>
+            </>
+          )}
+          <Button type="button" variant={items.length === 0 ? "default" : "outline"} onClick={closeCart}>
+            Tiếp tục mua sắm
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )
