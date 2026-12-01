@@ -81,10 +81,7 @@ export function CartDrawer() {
                 <span className="text-muted-foreground">Tạm tính</span>
                 <span className="text-base font-semibold text-primary">{formatVnd(total)}</span>
               </div>
-              <Button nativeButton={false} render={<Link href="/checkout" onClick={closeCart} />}>
-                Thanh toán
-              </Button>
-              <Button variant="outline" nativeButton={false} render={<Link href="/cart" onClick={closeCart} />}>
+              <Button nativeButton={false} render={<Link href="/cart" onClick={closeCart} />}>
                 Xem giỏ hàng
               </Button>
             </>
