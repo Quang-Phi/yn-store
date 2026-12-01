@@ -14,8 +14,8 @@ export default function CatalogTypeAdminPage() {
     <div className="px-4 py-6 lg:px-8">
       <h1 className="text-2xl font-semibold tracking-tight">Loại hàng và bộ lọc</h1>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-        Mỗi loại hàng mang một bộ lọc riêng trên trang danh mục. Slug hoặc tiền tố quyết định trang nào dùng bộ đó: vga khớp
-        vga-nvidia, vga-amd và trang Card/VGA. Thuộc tính lấy từ thông số sản phẩm. Đổi tên thì mọi loại dùng chung tên đó.
+        Mỗi loại hàng có bộ lọc riêng. Mở một thuộc tính để sửa danh sách giá trị: ASUS, MSI, dòng VGA, VRAM và các lựa chọn còn lại nằm ở đó.
+        Trang danh mục hiện đủ các lựa chọn, kể cả khi chưa có sản phẩm khớp. Slug hoặc tiền tố quyết định trang nào dùng bộ đó.
       </p>
       <div className="mt-6">
         <TypeEditor initial={file} />

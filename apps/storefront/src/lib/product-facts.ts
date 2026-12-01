@@ -155,7 +155,7 @@ function cpuSpecs(product: SampleProduct, text: string): Fact[] {
     ["RAM hỗ trợ", product.chips.find((chip) => /DDR/i.test(chip))],
     ["Đóng gói", product.chips.find((chip) => /tray|box/i.test(chip))],
     ["Nhân đồ họa", noGraphics ? "Không" : undefined],
-    ["Thế hệ", /arrow lake/i.test(text) ? "Arrow Lake" : /zen 5/i.test(text) ? "Zen 5" : /3D V-Cache/i.test(text) ? "3D V-Cache" : undefined],
+    ["Thế hệ", /arrow lake/i.test(text) ? "Arrow Lake" : /\bzen\s*5\b/i.test(text) ? "Zen 5" : /3D V-Cache/i.test(text) ? "3D V-Cache" : undefined],
   ])
 }
 

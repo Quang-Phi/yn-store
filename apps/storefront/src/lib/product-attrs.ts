@@ -45,6 +45,10 @@ export type ProductAttrs = {
 
 const cache = new Map<string, ProductAttrs>()
 
+export function clearProductAttrs() {
+  cache.clear()
+}
+
 export function productFamily(category: string) {
   if (category.startsWith("vga")) return "vga"
   if (category.startsWith("cpu")) return "cpu"

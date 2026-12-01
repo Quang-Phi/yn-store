@@ -5,13 +5,16 @@ import { useState, useTransition, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { saveCatalogTypes } from "@/lib/catalog-type-actions"
-import { filterFields, isSlug, type CatalogTypeFile, type ProductType } from "@/lib/catalog-types"
+import { isSlug, type CatalogTypeFile, type FilterAttribute, type ProductType } from "@/lib/catalog-types"
 
 export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
   const [file, setFile] = useState(initial)
   const [selected, setSelected] = useState(initial.types[0]?.id ?? "")
   const [matchText, setMatchText] = useState(initial.types[0]?.match.join(", ") ?? "")
+  const [openAttr, setOpenAttr] = useState<string | null>(brandOf(initial, initial.types[0]))
   const [draftName, setDraftName] = useState("")
+  const [draftAttr, setDraftAttr] = useState("")
+  const [draftValue, setDraftValue] = useState("")
   const [message, setMessage] = useState("")
   const [pending, startTransition] = useTransition()
   const current = file.types.find((type) => type.id === selected) ?? file.types[0]
@@ -19,6 +22,8 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
   function choose(type: ProductType) {
     setSelected(type.id)
     setMatchText(type.match.join(", "))
+    setOpenAttr(brandOf(file, type))
+    setDraftValue("")
   }
 
   function patch(partial: Partial<ProductType>) {
@@ -30,11 +35,11 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
     }))
   }
 
-  function toggleFilter(id: string) {
-    if (!current) return
-    const next = current.filters.includes(id) ? current.filters.filter((item) => item !== id) : [...current.filters, id]
-    const order = file.attributes.map((attr) => attr.id)
-    patch({ filters: order.filter((item) => next.includes(item)) })
+  function patchAttribute(id: string, partial: Partial<FilterAttribute>) {
+    setFile((prev) => ({
+      ...prev,
+      attributes: prev.attributes.map((attr) => (attr.id === id ? { ...attr, ...partial } : attr)),
+    }))
   }
 
   function onMatch(text: string) {
@@ -61,6 +66,7 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
     setFile((prev) => ({ ...prev, types: [...prev.types, type] }))
     setSelected(id)
     setMatchText(id)
+    setOpenAttr(null)
     setDraftName("")
     setMessage("Đã thêm loại. Bấm Lưu để cửa hàng dùng bản này.")
   }
@@ -72,7 +78,68 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
     setFile((prev) => ({ ...prev, types }))
     setSelected(next.id)
     setMatchText(next.match.join(", "))
+    setOpenAttr(brandOf({ ...file, types }, next))
     setMessage("Đã xóa khỏi bản nháp. Bấm Lưu để cửa hàng cập nhật.")
+  }
+
+  function addAttribute(event: FormEvent) {
+    event.preventDefault()
+    if (!current) return
+    const label = draftAttr.trim()
+    const base = slugify(label)
+    if (!base) {
+      setMessage("Đặt tên thuộc tính có chữ hoặc số.")
+      return
+    }
+    let id = `${current.id}-${base}`.slice(0, 60).replace(/-+$/g, "")
+    let n = 2
+    while (file.attributes.some((attr) => attr.id === id)) {
+      const suffix = `-${n}`
+      id = `${current.id}-${base}`.slice(0, 60 - suffix.length).replace(/-+$/g, "") + suffix
+      n += 1
+    }
+    const attr: FilterAttribute = { id, label: label.slice(0, 80), field: "text", values: [] }
+    setFile((prev) => ({
+      ...prev,
+      attributes: [...prev.attributes, attr],
+      types: prev.types.map((type) => (type.id === current.id ? { ...type, filters: [...type.filters, id] } : type)),
+    }))
+    setOpenAttr(id)
+    setDraftAttr("")
+    setMessage("Đã thêm thuộc tính. Thêm giá trị bên trong, rồi bấm Lưu.")
+  }
+
+  function removeAttribute(id: string) {
+    if (!current || id === "gia") return
+    setFile((prev) => {
+      const types = prev.types.map((type) => (type.id === current.id ? { ...type, filters: type.filters.filter((item) => item !== id) } : type))
+      const used = types.some((type) => type.filters.includes(id))
+      return {
+        ...prev,
+        types,
+        attributes: used ? prev.attributes : prev.attributes.filter((attr) => attr.id !== id),
+      }
+    })
+    if (openAttr === id) setOpenAttr(null)
+  }
+
+  function addValue(attr: FilterAttribute) {
+    const label = draftValue.trim().replace(/\|/g, "/").slice(0, 120)
+    if (!label) return
+    if (attr.values.some((value) => value.label.toLowerCase() === label.toLowerCase())) {
+      setMessage("Giá trị này đã có.")
+      return
+    }
+    const ids = new Set(attr.values.map((value) => value.id))
+    let id = slugify(label)
+    let n = 2
+    while (ids.has(id)) {
+      const suffix = `-${n}`
+      id = `${slugify(label).slice(0, 40 - suffix.length)}${suffix}`
+      n += 1
+    }
+    patchAttribute(attr.id, { values: [...attr.values, { id, label }] })
+    setDraftValue("")
   }
 
   function save() {
@@ -123,7 +190,7 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
 
       <div className="min-w-0 space-y-6">
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3">
-          <p className="min-w-0 flex-1 text-sm leading-5 text-muted-foreground">{message || "Sửa xong thì lưu để trang danh mục dùng bộ lọc này."}</p>
+          <p className="min-w-0 flex-1 text-sm leading-5 text-muted-foreground">{message || "Sửa giá trị xong thì lưu để trang danh mục dùng bộ lọc này."}</p>
           <Button type="button" onClick={save} disabled={pending || !current}>
             {pending ? "Đang lưu" : "Lưu loại hàng"}
           </Button>
@@ -152,52 +219,142 @@ export function TypeEditor({ initial }: { initial: CatalogTypeFile }) {
               </span>
               {current.match.length === 0 ? <span className="block text-xs text-primary">Thêm ít nhất một slug trước khi lưu.</span> : null}
             </label>
-            <div>
-              <h3 className="text-sm font-semibold">Thuộc tính lọc</h3>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Tick mục khách được lọc. Mục hiện trên cửa hàng khi sản phẩm trong trang có thông số đó.
-              </p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {file.attributes.map((attr) => (
-                  <label key={attr.id} className="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm">
-                    <input type="checkbox" className="size-4 accent-primary" checked={current.filters.includes(attr.id)} onChange={() => toggleFilter(attr.id)} />
-                    <span>{attr.label || filterFields.find((field) => field.id === attr.id)?.label}</span>
-                  </label>
-                ))}
+
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold">Thuộc tính và giá trị</h3>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  ASUS, MSI, dòng VGA, VRAM và mọi lựa chọn khác sửa tại đây. Thuộc tính chưa có sản phẩm vẫn hiện trên cửa hàng; khách chọn thì danh sách trống.
+                </p>
               </div>
+              {current.filters.map((id) => {
+                const attr = file.attributes.find((item) => item.id === id)
+                if (!attr) return null
+                const opened = openAttr === attr.id
+                return (
+                  <div key={attr.id} className="rounded-2xl border">
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm"
+                      aria-expanded={opened}
+                      onClick={() => {
+                        setOpenAttr(opened ? null : attr.id)
+                        setDraftValue("")
+                      }}
+                    >
+                      <span className="min-w-0 font-medium">{attr.label || attr.id}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {attr.field === "price" ? "Theo giá đang bán" : attr.values.length > 0 ? `${attr.values.length} giá trị` : "Theo sản phẩm"}
+                      </span>
+                    </button>
+                    {opened ? (
+                      <div className="space-y-3 border-t px-3 py-3">
+                        <label className="block space-y-1.5 text-sm">
+                          <span className="font-medium">Tên trên bộ lọc</span>
+                          <Input
+                            value={attr.label}
+                            maxLength={80}
+                            aria-label={`Tên của ${attr.label}`}
+                            onChange={(event) => patchAttribute(attr.id, { label: event.target.value.slice(0, 80) })}
+                          />
+                        </label>
+                        {attr.field === "price" ? (
+                          <p className="text-xs leading-5 text-muted-foreground">Khoảng giá tự chia theo sản phẩm đang bán. Khách vẫn nhập từ–đến.</p>
+                        ) : (
+                          <>
+                            <form
+                              className="flex gap-2"
+                              onSubmit={(event) => {
+                                event.preventDefault()
+                                addValue(attr)
+                              }}
+                            >
+                              <Input
+                                value={draftValue}
+                                maxLength={120}
+                                placeholder="Thêm giá trị, ví dụ ASUS"
+                                aria-label={`Giá trị mới cho ${attr.label}`}
+                                onChange={(event) => setDraftValue(event.target.value)}
+                              />
+                              <Button type="submit" variant="outline">
+                                Thêm
+                              </Button>
+                            </form>
+                            {attr.values.length === 0 ? (
+                              <p className="text-xs leading-5 text-muted-foreground">Chưa có danh sách riêng. Cửa hàng đang lấy giá trị từ thông số sản phẩm đang bán.</p>
+                            ) : (
+                              <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+                                {attr.values.map((value, index) => (
+                                  <div key={value.id} className="flex items-center gap-2">
+                                    <Input
+                                      value={value.label}
+                                      maxLength={120}
+                                      aria-label={`Giá trị ${value.label}`}
+                                      onChange={(event) =>
+                                        patchAttribute(attr.id, {
+                                          values: attr.values.map((item) =>
+                                            item.id === value.id ? { ...item, label: event.target.value.replace(/\|/g, "/").slice(0, 120) } : item,
+                                          ),
+                                        })
+                                      }
+                                    />
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      disabled={index === 0}
+                                      onClick={() => {
+                                        const values = [...attr.values]
+                                        const [item] = values.splice(index, 1)
+                                        values.splice(index - 1, 0, item)
+                                        patchAttribute(attr.id, { values })
+                                      }}
+                                    >
+                                      Lên
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      onClick={() => patchAttribute(attr.id, { values: attr.values.filter((item) => item.id !== value.id) })}
+                                    >
+                                      Xóa
+                                    </Button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {attr.id !== "gia" ? (
+                          <Button type="button" variant="outline" onClick={() => removeAttribute(attr.id)}>
+                            Bỏ thuộc tính này
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                )
+              })}
+              <form onSubmit={addAttribute} className="flex gap-2">
+                <Input value={draftAttr} maxLength={80} placeholder="Tên thuộc tính mới" aria-label="Tên thuộc tính mới" onChange={(event) => setDraftAttr(event.target.value)} />
+                <Button type="submit" variant="outline">
+                  Thêm thuộc tính
+                </Button>
+              </form>
             </div>
           </section>
         ) : null}
-
-        <section className="space-y-4 rounded-3xl border bg-card p-5">
-          <div>
-            <h2 className="text-lg font-semibold">Tên thuộc tính</h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">Tên này hiện trên bộ lọc của mọi loại hàng đang dùng thuộc tính đó.</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {file.attributes.map((attr) => {
-              const base = filterFields.find((field) => field.id === attr.id)?.label ?? attr.id
-              return (
-                <label key={attr.id} className="space-y-1.5 text-sm">
-                  <span className="font-medium">{base}</span>
-                  <Input
-                    value={attr.label}
-                    maxLength={40}
-                    aria-label={`Tên hiển thị của ${base}`}
-                    onChange={(event) =>
-                      setFile((prev) => ({
-                        ...prev,
-                        attributes: prev.attributes.map((item) => (item.id === attr.id ? { ...item, label: event.target.value.slice(0, 40) } : item)),
-                      }))
-                    }
-                  />
-                </label>
-              )
-            })}
-          </div>
-        </section>
       </div>
     </div>
+  )
+}
+
+function brandOf(file: CatalogTypeFile, type: ProductType | undefined) {
+  if (!type) return null
+  return (
+    type.filters.find((id) => {
+      const attr = file.attributes.find((item) => item.id === id)
+      return attr?.field === "brand" || /hãng|thương hiệu/i.test(attr?.label ?? "")
+    }) ?? null
   )
 }
 

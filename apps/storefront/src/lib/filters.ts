@@ -1,7 +1,8 @@
 import type { SampleProduct } from "@/data/catalog"
 import { danhMuc } from "@/data/danh-muc"
 import { productsForListing, searchProducts } from "@/lib/catalog"
-import { readCatalogTypes, filtersForSlug } from "@/lib/catalog-types"
+import { readCatalogTypes, filtersForSlug, type FilterAttribute } from "@/lib/catalog-types"
+import { prepareProduct, valueMatches } from "@/lib/filter-match"
 import { productAttrs, type ProductAttrs } from "@/lib/product-attrs"
 
 export type ListingQuery = {
@@ -180,18 +181,32 @@ export function formatDong(value: number) {
   return `${Math.round(value)}đ`
 }
 
-export function buildFacets(products: SampleProduct[], allowed: string[] | null = null): Facet[] {
+export function buildFacets(products: SampleProduct[], allowed: string[] | null = null, showEmpty = false): Facet[] {
   const catalog = readCatalogTypes()
   const labelOf = (id: string, fallback: string) => catalog.attributes.find((item) => item.id === id)?.label ?? fallback
   const rich = allowed != null
   const ids = allowed ?? ["gia", ...facetDefs.map((def) => def.id)]
+  const prepared = new Map(products.map((product) => [product.handle, prepareProduct(product)]))
   const facets: Facet[] = []
 
   for (const id of ids) {
-    if (id === "gia") {
+    const attr = catalog.attributes.find((item) => item.id === id)
+    if (id === "gia" || attr?.field === "price") {
       const options = adaptivePrices(products)
       if (options.length === 0 || (!rich && options.length < 2)) continue
       facets.push({ id: "gia", label: labelOf("gia", "Khoảng giá"), options })
+      continue
+    }
+    if (attr && attr.values.length > 0) {
+      const options = attr.values.map((value) => ({
+        value: value.id,
+        label: value.label,
+        count: products.filter((product) => valueMatches(product, attr.field, value.label, prepared.get(product.handle))).length,
+      }))
+      const visible = showEmpty ? options : options.filter((option) => option.count > 0)
+      if (visible.length === 0) continue
+      visible.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
+      facets.push({ id, label: attr.label, options: visible })
       continue
     }
     const def = facetDefs.find((item) => item.id === id)
@@ -276,8 +291,10 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
     grouped.set(id, [...(grouped.get(id) ?? []), value])
   }
 
+  const catalog = readCatalogTypes()
   return products.filter((product) => {
     const attrs = productAttrs(product)
+    const ready = prepareProduct(product)
     if (query.stock === "1" && (product.price == null || product.stock <= 0)) return false
     if (query.sale === "1" && !(product.compareAt && product.price && product.compareAt > product.price)) return false
     if (brands.length > 0 && !brands.includes(attrs.brand)) return false
@@ -287,12 +304,22 @@ export function applyFilters(products: SampleProduct[], query: ListingQuery) {
     if ((tu != null || den != null) && product.price == null) return false
     if (tu != null && product.price! < tu) return false
     if (den != null && product.price! > den) return false
-    for (const [id, values] of grouped) {
+    for (const [id, tokens] of grouped) {
+      const attr = catalog.attributes.find((item) => item.id === id)
+      if (attr && attr.values.length > 0) {
+        if (!tokens.some((token) => listedValueMatches(product, attr, token, ready))) return false
+        continue
+      }
       const current = facetDefs.find((def) => def.id === id)?.get(product, attrs)
-      if (!current || !values.includes(current)) return false
+      if (!current || !tokens.includes(current)) return false
     }
     return true
   })
+}
+
+function listedValueMatches(product: SampleProduct, attr: FilterAttribute, token: string, ready: ReturnType<typeof prepareProduct>) {
+  const value = attr.values.find((item) => item.id === token || item.label === token)
+  return valueMatches(product, attr.field, value?.label ?? token, ready)
 }
 
 function inBucket(price: number | null, min: number, max: number) {
@@ -341,7 +368,7 @@ export function listProducts(slug: string | null, query: ListingQuery) {
     total: grouped.length,
     pool: base.length,
     products: applyFilters(grouped, query),
-    facets: buildFacets(base, filtersForSlug(slug)),
+    facets: buildFacets(base, filtersForSlug(slug), Boolean(slug)),
     groups: slug ? listingGroups(slug, found, query.nhom) : [],
     meta: listingMeta(base),
   }

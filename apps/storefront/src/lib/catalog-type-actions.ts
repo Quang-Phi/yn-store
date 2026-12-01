@@ -5,6 +5,7 @@ import path from "node:path"
 import { revalidatePath } from "next/cache"
 
 import { readCatalogTypes, sanitizeCatalogTypes, type CatalogTypeFile } from "@/lib/catalog-types"
+import { clearProductAttrs } from "@/lib/product-attrs"
 
 export async function saveCatalogTypes(input: CatalogTypeFile) {
   const { file, dropped } = sanitizeCatalogTypes(input)
@@ -25,6 +26,7 @@ export async function saveCatalogTypes(input: CatalogTypeFile) {
 
   const filePath = path.join(process.cwd(), "src/data/catalog-types.json")
   await writeFile(filePath, `${JSON.stringify(file, null, 2)}\n`)
+  clearProductAttrs()
   revalidatePath("/", "layout")
   return { ok: true as const, file, message: "Đã lưu. Bộ lọc trên cửa hàng cập nhật theo từng loại hàng." }
 }

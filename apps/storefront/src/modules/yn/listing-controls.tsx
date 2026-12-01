@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { SlidersHorizontal } from "lucide-react"
+import { ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -75,7 +75,7 @@ export function ListingControls({
   const to = shown === 0 ? 0 : from + shown - 1
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div className="hidden lg:block">
         <div className="sticky top-[var(--site-header)] z-20 max-h-[calc(100dvh-var(--site-header)-0.75rem)] overflow-y-auto pr-1">
           <FilterPanel
@@ -268,6 +268,7 @@ function FilterPanel({
   onVisit: (query: ListingQuery) => void
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [groupsOpenState, setGroupsOpenState] = useState<Record<string, boolean>>({})
   const groupsOpen = expanded.groups ?? false
   const shownGroups =
     groupsOpen || groups.length <= 6
@@ -327,30 +328,45 @@ function FilterPanel({
         {facets.map((facet) => {
           const open = expanded[facet.id] ?? false
           const options = open ? facet.options : facet.options.slice(0, 6)
+          const active = !facetIsAll(query, facet.id)
+          const groupOpen = groupsOpenState[facet.id] ?? (active || facet.id === "gia" || facet.options.some((option) => option.count > 0))
           return (
-            <fieldset key={facet.id} className="space-y-2 border-t pt-3">
-              <legend className="text-sm font-semibold">{facet.label}</legend>
-              <CheckRow label="Tất cả" checked={facetIsAll(query, facet.id)} onChange={() => onVisit(clearOneFacet(query, facet.id))} />
-              {options.map((option) => (
-                <CheckRow
-                  key={option.value}
-                  label={option.label}
-                  count={option.count}
-                  checked={isFacetOn(query, facet.id, option.value)}
-                  onChange={() => onVisit(facet.id === "gia" ? { ...toggleFacet(query, facet.id, option.value), tu: undefined, den: undefined } : toggleFacet(query, facet.id, option.value))}
-                />
-              ))}
-              {facet.options.length > 6 ? (
-                <button
-                  type="button"
-                  className="text-sm text-primary hover:underline"
-                  onClick={() => setExpanded((current) => ({ ...current, [facet.id]: !open }))}
-                >
-                  {open ? "Thu gọn" : `Xem thêm ${facet.options.length - 6}`}
-                </button>
-              ) : null}
-              {facet.id === "gia" ? <PriceRange query={query} onVisit={onVisit} /> : null}
-            </fieldset>
+            <details
+              key={facet.id}
+              {...(groupOpen ? { open: true } : {})}
+              onToggle={(event) => {
+                const next = event.currentTarget.open
+                setGroupsOpenState((current) => (current[facet.id] === next ? current : { ...current, [facet.id]: next }))
+              }}
+              className="group border-t pt-3"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 leading-5">{facet.label}</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-2 space-y-2">
+                <CheckRow label="Tất cả" checked={facetIsAll(query, facet.id)} onChange={() => onVisit(clearOneFacet(query, facet.id))} />
+                {options.map((option) => (
+                  <CheckRow
+                    key={option.value}
+                    label={option.label}
+                    count={option.count}
+                    checked={isFacetOn(query, facet.id, option.value)}
+                    onChange={() => onVisit(facet.id === "gia" ? { ...toggleFacet(query, facet.id, option.value), tu: undefined, den: undefined } : toggleFacet(query, facet.id, option.value))}
+                  />
+                ))}
+                {facet.options.length > 6 ? (
+                  <button
+                    type="button"
+                    className="text-sm text-primary hover:underline"
+                    onClick={() => setExpanded((current) => ({ ...current, [facet.id]: !open }))}
+                  >
+                    {open ? "Thu gọn" : `Xem thêm ${facet.options.length - 6}`}
+                  </button>
+                ) : null}
+                {facet.id === "gia" ? <PriceRange query={query} onVisit={onVisit} /> : null}
+              </div>
+            </details>
           )
         })}
       </div>
@@ -446,7 +462,7 @@ function CheckRow({
   return (
     <label className="flex cursor-pointer items-center gap-2 text-sm">
       <input type="checkbox" className="size-4 accent-primary" checked={checked} onChange={onChange} />
-      <span className="min-w-0 flex-1">{label}</span>
+      <span className={`min-w-0 flex-1 leading-5 ${count === 0 && !checked ? "text-muted-foreground" : ""}`}>{label}</span>
       {count != null ? <span className="text-xs text-muted-foreground">{count}</span> : null}
     </label>
   )
