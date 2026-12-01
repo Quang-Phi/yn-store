@@ -14,6 +14,7 @@ export type ProductDetails = {
   warranty?: string
   sku?: string
   summary?: string
+  storyImage?: string
   specs?: SpecRow[]
   story?: StoryBlock[]
   promises?: string[]
@@ -141,6 +142,7 @@ export function sanitizeDetails(value: unknown): ProductDetails | undefined {
   if (warranty) details.warranty = warranty
   if (sku) details.sku = sku
   if (summary) details.summary = summary
+  if (typeof raw.storyImage === "string" && safeImage(raw.storyImage)) details.storyImage = raw.storyImage
   if (Array.isArray(raw.specs)) {
     const specs = raw.specs.flatMap((item) => {
       if (!item || typeof item !== "object") return []

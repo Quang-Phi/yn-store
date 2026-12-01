@@ -107,7 +107,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
-      <ProductStory sections={facts.story} image={images[1] ?? images[0]} />
+      <ProductStory sections={facts.story} image={storyImageOf(product.details?.storyImage, images)} />
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold tracking-tight">Thông số kỹ thuật</h2>
@@ -137,4 +137,9 @@ export default async function ProductPage({ params }: Props) {
       <RecentlyViewed current={product.handle} />
     </div>
   )
+}
+
+function storyImageOf(chosen: string | undefined, images: string[]) {
+  if (chosen && images.includes(chosen)) return chosen
+  return images[1] ?? images[0]
 }

@@ -256,7 +256,7 @@ export function ProductEditor({
           Không hiện trên cửa hàng (nháp hoặc ngừng bán)
         </label>
         {price && !contact ? <p className="text-sm text-muted-foreground">Giá đang nhập: {formatVnd(money(price))}</p> : null}
-        <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} cardSpecIds={cardSpecIds} onCardSpecIds={setCardSpecIds} />
+        <ProductDetailsFields category={category} types={types} details={details} onChange={setDetails} cardSpecIds={cardSpecIds} onCardSpecIds={setCardSpecIds} images={images} />
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={pending} onClick={() => save("draft")}>
             Lưu nháp
@@ -295,6 +295,7 @@ function ProductDetailsFields({
   onChange,
   cardSpecIds,
   onCardSpecIds,
+  images,
 }: {
   category: string
   types: EditorType[]
@@ -302,6 +303,7 @@ function ProductDetailsFields({
   onChange: (details: ProductDetails) => void
   cardSpecIds: string[]
   onCardSpecIds: (ids: string[]) => void
+  images: string[]
 }) {
   const type = types.find((item) => item.slug === category)
   const attributes = type?.attributes ?? []
@@ -414,6 +416,28 @@ function ProductDetailsFields({
       </div>
       <div className="space-y-3">
         <p className="text-sm font-medium">Phần xem thêm</p>
+        <label className="block text-sm">
+          Ảnh trong phần thông tin sản phẩm
+          <select
+            value={details.storyImage && images.includes(details.storyImage) ? details.storyImage : ""}
+            onChange={(event) => {
+              const storyImage = event.target.value
+              const next = { ...details }
+              if (storyImage) next.storyImage = storyImage
+              else delete next.storyImage
+              onChange(next)
+            }}
+            className={`${field} mt-1`}
+          >
+            <option value="">Ảnh thứ 2 trong khối Hình ảnh</option>
+            {images.map((image, index) => (
+              <option key={`${image}-${index}`} value={image}>
+                {index === 0 ? "Ảnh chính · " : ""}
+                {image.replace("/media/", "")}
+              </option>
+            ))}
+          </select>
+        </label>
         {(details.story ?? []).map((block, index) => (
           <StoryEditor key={index} index={index} block={block} onChange={(next) => {
             const story = [...(details.story ?? [])]
