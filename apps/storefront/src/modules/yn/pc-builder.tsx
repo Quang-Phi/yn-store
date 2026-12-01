@@ -81,11 +81,12 @@ export function PcBuilder() {
   if (!ready) return null
 
   const openIssues = checks.filter((check) => check.tone !== "ok")
+  const clashes = checks.filter((check) => check.tone === "bad")
   const status =
     chosenCount === 0
       ? "Chưa có món nào trong cấu hình."
-      : bad > 0
-        ? "Có món chưa lắp vừa. Vẫn cho vào giỏ được, nên sửa trước khi chốt."
+      : clashes.length > 0
+        ? clashes.map((check) => check.detail).join(" ")
         : review.missing.length > 0
           ? "Còn thiếu món bắt buộc."
           : "Các món đã chọn lắp vừa với nhau."

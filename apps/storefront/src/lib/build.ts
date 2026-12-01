@@ -261,7 +261,7 @@ export function buildChecks(parts: ChosenPart[]): BuildCheck[] {
   if (!cpu) {
     checks.push({ label: "Nhân đồ họa", detail: "Chưa chọn CPU.", tone: "wait" })
   } else if (productAttrs(cpu).noGraphics && !vga) {
-    checks.push({ label: "Nhân đồ họa", detail: "CPU không có nhân đồ họa. Cần thêm card màn hình.", tone: "bad" })
+    checks.push({ label: "Nhân đồ họa", detail: "CPU này không có nhân đồ họa. Cần chọn card màn hình.", tone: "wait" })
   } else if (productAttrs(cpu).noGraphics) {
     checks.push({ label: "Nhân đồ họa", detail: "Đã có card cho CPU không nhân đồ họa.", tone: "ok" })
   } else {
