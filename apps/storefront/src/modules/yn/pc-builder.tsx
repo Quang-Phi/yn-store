@@ -80,13 +80,17 @@ export function PcBuilder() {
 
   if (!ready) return null
 
-  const openIssues = checks.filter((check) => check.tone !== "ok")
   const clashes = checks.filter((check) => check.tone === "bad")
+  const listed = checks.filter((check) => {
+    if (check.tone === "ok") return false
+    if (check.tone === "bad") return true
+    return check.label === "Linh kiện bắt buộc" || check.label === "Nhân đồ họa"
+  })
   const status =
     chosenCount === 0
       ? "Chưa có món nào trong cấu hình."
       : clashes.length > 0
-        ? clashes.map((check) => check.detail).join(" ")
+        ? `${clashes.length} chỗ không lắp vừa.`
         : review.missing.length > 0
           ? "Còn thiếu món bắt buộc."
           : "Các món đã chọn lắp vừa với nhau."
@@ -105,9 +109,9 @@ export function PcBuilder() {
             </p>
             <p className="mt-5 text-3xl font-semibold text-primary">{formatVnd(review.total)}</p>
             <p className={`mt-2 max-w-xl text-sm leading-6 ${bad > 0 ? "text-primary" : "text-foreground"}`}>{status}</p>
-            {openIssues.length > 0 ? (
+            {listed.length > 0 ? (
               <ul className="mt-3 max-w-xl space-y-1 text-sm leading-6">
-                {openIssues.map((issue) => (
+                {listed.map((issue) => (
                   <li key={issue.label} className={issue.tone === "bad" ? "text-primary" : "text-amber-800 dark:text-amber-200"}>
                     {issue.detail}
                   </li>

@@ -126,33 +126,34 @@ export function partNote(slotId: string, product: SampleProduct, chosen: Map<str
   const psuWatts = productAttrs(product).watts
   const pcCase = chosen.get("case")
   const cool = chosen.get("cool")
+  const notes: string[] = []
 
   if (slotId === "main" && cpu) {
     const socket = productAttrs(cpu).socket
-    if (socket && attrs.socket && socket !== attrs.socket) return `Khác socket ${socket} của CPU`
+    if (socket && attrs.socket && socket !== attrs.socket) notes.push(`Khác socket ${socket} của CPU`)
   }
   if (slotId === "cpu" && board) {
     const socket = productAttrs(board).socket
-    if (socket && attrs.socket && socket !== attrs.socket) return `Khác socket ${socket} của main`
+    if (socket && attrs.socket && socket !== attrs.socket) notes.push(`Khác socket ${socket} của main`)
   }
   if (slotId === "ram" && board) {
     const ramType = productAttrs(board).ramType
-    if (ramType && attrs.ramType && ramType !== attrs.ramType) return `Main đang chọn ${ramType}`
+    if (ramType && attrs.ramType && ramType !== attrs.ramType) notes.push(`Main đang chọn ${ramType}`)
   }
   if (slotId === "main" && ram) {
     const ramType = productAttrs(ram).ramType
-    if (ramType && attrs.ramType && ramType !== attrs.ramType) return `RAM đang chọn ${ramType}`
+    if (ramType && attrs.ramType && ramType !== attrs.ramType) notes.push(`RAM đang chọn ${ramType}, main này ${attrs.ramType}`)
   }
   if (slotId === "case" && board) {
     const boardForm = productAttrs(board).form
     if (boardForm && attrs.form && (formRank[boardForm] ?? 0) > (formRank[attrs.form] ?? 0)) {
-      return `Nhỏ hơn main ${boardForm}`
+      notes.push(`Nhỏ hơn main ${boardForm}`)
     }
   }
   if (slotId === "main" && pcCase) {
     const caseForm = productAttrs(pcCase).form
     if (caseForm && attrs.form && (formRank[attrs.form] ?? 0) > (formRank[caseForm] ?? 0)) {
-      return `Lớn hơn case ${caseForm}`
+      notes.push(`Lớn hơn case ${caseForm}`)
     }
   }
   if (slotId === "psu" && psuWatts) {
@@ -160,18 +161,18 @@ export function partNote(slotId: string, product: SampleProduct, chosen: Map<str
     draft.delete("psu")
     const draw = [...draft.values()].reduce((sum, item) => sum + partDraw(item), 0) + 40
     const recommended = Math.ceil((draw * 1.35) / 50) * 50
-    if (draft.size > 0 && psuWatts < recommended) return `Thấp hơn mức gợi ý ${recommended}W`
+    if (draft.size > 0 && psuWatts < recommended) notes.push(`Thấp hơn mức gợi ý ${recommended}W`)
   }
   if (slotId === "cool" && pcCase) {
     const form = productAttrs(pcCase).form
-    if (/aio/i.test(product.name) && form === "ITX" && /240|360/.test(product.chips.join(" "))) return "Khó gắn vào case ITX"
-    if (/aio/i.test(product.name) && form === "mATX" && /360/.test(product.chips.join(" "))) return "Case mATX khó gắn AIO 360"
+    if (/aio/i.test(product.name) && form === "ITX" && /240|360/.test(product.chips.join(" "))) notes.push("Khó gắn vào case ITX")
+    if (/aio/i.test(product.name) && form === "mATX" && /360/.test(product.chips.join(" "))) notes.push("Case mATX khó gắn AIO 360")
   }
   if (slotId === "case" && cool && /aio/i.test(cool.name)) {
-    if (attrs.form === "ITX" && /240|360/.test(cool.chips.join(" "))) return "Khó chứa tản nước đã chọn"
-    if (attrs.form === "mATX" && /360/.test(cool.chips.join(" "))) return "Khó chứa AIO 360 đã chọn"
+    if (attrs.form === "ITX" && /240|360/.test(cool.chips.join(" "))) notes.push("Khó chứa tản nước đã chọn")
+    if (attrs.form === "mATX" && /360/.test(cool.chips.join(" "))) notes.push("Khó chứa AIO 360 đã chọn")
   }
-  return null
+  return notes.length > 0 ? notes.join(". ") : null
 }
 
 export type BuildCheck = { label: string; detail: string; tone: "ok" | "wait" | "bad" }
@@ -186,11 +187,14 @@ export function buildChecks(parts: ChosenPart[]): BuildCheck[] {
   const psu = byId.get("psu") ?? null
   const pcCase = byId.get("case") ?? null
   const cool = byId.get("cool") ?? null
+  const missingNames = review.missing.map((name) =>
+    name === "Nguồn" && !psu && review.recommended > 0 ? `Nguồn (nên từ ${review.recommended}W)` : name,
+  )
   const checks: BuildCheck[] = [
     {
       label: "Linh kiện bắt buộc",
-      detail: review.missing.length > 0 ? `Thiếu: ${review.missing.join(", ")}.` : "Đã chọn đủ món bắt buộc.",
-      tone: review.missing.length > 0 ? "wait" : "ok",
+      detail: missingNames.length > 0 ? `Thiếu: ${missingNames.join(", ")}.` : "Đã chọn đủ món bắt buộc.",
+      tone: missingNames.length > 0 ? "wait" : "ok",
     },
   ]
 
