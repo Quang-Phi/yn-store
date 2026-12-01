@@ -425,15 +425,15 @@ export const cmsPages: Record<string, { title: string; body: string }> = {
   },
   "huong-dan-dat-hang": {
     title: "Hướng dẫn đặt hàng",
-    body: "Chọn sản phẩm, thêm vào giỏ, rồi điền họ tên, số điện thoại và địa chỉ. Có thể trả tiền mặt khi nhận hoặc chuyển khoản. Giữ mã đơn để tra cứu cùng số điện thoại. Nhân viên gọi xác nhận trước khi giao.",
+    body: "Thêm hàng vào giỏ, điền thông tin người đặt và cách nhận hàng, rồi mở bước xác nhận. Đơn và việc giữ tồn chỉ xảy ra khi bấm Đặt hàng. Tiền mặt thu khi nhận. Chuyển khoản giữ hàng 24 giờ cho đến khi cửa hàng ghi nhận tiền. Giữ mã đơn và số điện thoại để theo dõi.",
   },
   "chinh-sach-van-chuyen": {
     title: "Chính sách vận chuyển",
-    body: "Phí giao thường và giao nhanh sẽ khai trong admin. Trang này là chỗ khách đọc điều kiện nhận hàng.",
+    body: "Nhận tại cửa hàng không tính phí. Giao tiêu chuẩn nội thành TP. Hồ Chí Minh 30.000đ, các tỉnh thành khác trong danh sách 50.000đ. Phí hiện sau khi có địa chỉ. Giỏ hàng chưa giữ tồn.",
   },
   "chinh-sach-thanh-toan": {
     title: "Chính sách thanh toán",
-    body: "Đợt đầu nhận tiền mặt khi giao và chuyển khoản. Cổng thẻ và trả góp để sau, khi có hợp đồng.",
+    body: "Tiền mặt thu khi nhận hàng, chưa ghi là đã thu lúc đặt. Chuyển khoản ở trạng thái chưa nhận tiền cho đến khi nhân viên ghi nhận; hết 24 giờ thì giữ hàng được trả về kho. Bấm đặt lại cùng một lần xác nhận không tạo đơn thứ hai. Hết hàng thì không tạo đơn và không ghi nhận tiền.",
   },
   "gioi-thieu": {
     title: "Giới thiệu",

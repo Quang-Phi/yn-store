@@ -1,11 +1,12 @@
 "use client"
 
-import { useActionState, type ComponentProps, type ReactNode } from "react"
-import { Lock, Mail, User } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { submitAccount } from "@/modules/yn/account-action"
+import { confirmRegister, confirmReset, loginAccount, startRegister, startReset } from "@/lib/account-session"
+import { useAuth } from "@/modules/yn/auth-provider"
 
 type Mode = "login" | "register"
 
@@ -90,83 +91,293 @@ export function AuthPanel({
 }
 
 function LoginFields() {
-  const [state, action, pending] = useActionState(submitAccount, { message: "" })
+  const { complete, logout } = useAuth()
+  const [step, setStep] = useState<"login" | "forgot" | "reset">("login")
+  const [target, setTarget] = useState("")
+  const [password, setPassword] = useState("")
+  const [nextPassword, setNextPassword] = useState("")
+  const [again, setAgain] = useState("")
+  const [code, setCode] = useState("")
+  const [challengeId, setChallengeId] = useState("")
+  const [devCode, setDevCode] = useState("")
+  const [message, setMessage] = useState("")
+  const [pending, setPending] = useState(false)
+
+  async function login() {
+    setPending(true)
+    const result = await loginAccount({ target, password })
+    setPending(false)
+    setMessage(result.message)
+    if (result.ok) complete({ name: result.name })
+  }
+
+  async function requestReset() {
+    setPending(true)
+    const result = await startReset({ target })
+    setPending(false)
+    setMessage(result.message)
+    if (!result.ok) return
+    setChallengeId(result.challengeId)
+    setDevCode(result.devCode ?? "")
+    setStep("reset")
+  }
+
+  async function reset() {
+    if (nextPassword !== again) return setMessage("Mật khẩu nhập lại chưa khớp.")
+    if (!challengeId) return setMessage("Mã không đúng hoặc đã hết hạn.")
+    setPending(true)
+    const result = await confirmReset({ challengeId, code, password: nextPassword })
+    setPending(false)
+    setMessage(result.message)
+    if (!result.ok) return
+    setPassword("")
+    setNextPassword("")
+    setAgain("")
+    setCode("")
+    logout()
+    setStep("login")
+  }
+
+  if (step === "forgot" || step === "reset") {
+    return (
+      <div className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+        <div className="mb-1 hidden md:block">
+          <h2 className="text-2xl font-semibold">Quên mật khẩu</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Mã gửi tới đúng email hoặc số điện thoại đã nhập.</p>
+        </div>
+        {step === "forgot" ? (
+          <>
+            <TextField label="Email hoặc số điện thoại" icon={<Mail className="size-4" />} value={target} autoComplete="username" onChange={setTarget} />
+            <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={requestReset}>
+              Gửi mã
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">Mã cho {target}</p>
+            <DevCode code={devCode} />
+            <TextField label="Mã 6 số" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
+            <SecretField label="Mật khẩu mới" autoComplete="new-password" value={nextPassword} onChange={setNextPassword} />
+            <SecretField label="Nhập lại mật khẩu mới" autoComplete="new-password" value={again} onChange={setAgain} />
+            <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={reset}>
+              Đổi mật khẩu
+            </Button>
+          </>
+        )}
+        {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
+        <button type="button" className="text-left text-sm text-primary" onClick={() => { setStep("login"); setMessage("") }}>
+          Quay lại đăng nhập
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form action={action} className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+    <form
+      className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void login()
+      }}
+    >
       <div className="mb-1 hidden md:block">
         <h2 className="text-2xl font-semibold">Đăng nhập</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Email và mật khẩu của tài khoản cửa hàng.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Email hoặc số điện thoại và mật khẩu của tài khoản.</p>
       </div>
-      <Field label="Email" icon={<Mail className="size-4" />} name="email" type="email" autoComplete="email" required />
-      <Field
-        label="Mật khẩu"
-        icon={<Lock className="size-4" />}
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        minLength={8}
-      />
-      <Button type="submit" className="mt-1 h-11 w-full rounded-xl" disabled={pending}>
+      <TextField label="Email hoặc số điện thoại" icon={<Mail className="size-4" />} value={target} autoComplete="username" onChange={setTarget} />
+      <SecretField label="Mật khẩu" autoComplete="current-password" value={password} onChange={setPassword} />
+      <button type="button" className="text-left text-sm text-primary" onClick={() => { setStep("forgot"); setMessage("") }}>
+        Quên mật khẩu
+      </button>
+      <Button type="submit" className="h-11 w-full rounded-xl" disabled={pending}>
         Đăng nhập
       </Button>
-      {state.message ? <p className="text-sm text-muted-foreground">{state.message}</p> : null}
+      {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
     </form>
   )
 }
 
 function RegisterFields() {
-  const [state, action, pending] = useActionState(submitAccount, { message: "" })
+  const { complete } = useAuth()
+  const [step, setStep] = useState<"form" | "code">("form")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [channel, setChannel] = useState<"email" | "phone">("email")
+  const [target, setTarget] = useState("")
+  const [password, setPassword] = useState("")
+  const [again, setAgain] = useState("")
+  const [terms, setTerms] = useState(false)
+  const [code, setCode] = useState("")
+  const [challengeId, setChallengeId] = useState("")
+  const [devCode, setDevCode] = useState("")
+  const [message, setMessage] = useState("")
+  const [pending, setPending] = useState(false)
+
+  async function send() {
+    if (password !== again) return setMessage("Mật khẩu nhập lại chưa khớp.")
+    if (!terms) return setMessage("Cần đồng ý điều khoản trước khi nhận mã.")
+    setPending(true)
+    const result = await startRegister({ name: `${lastName} ${firstName}`.trim(), target, password })
+    setPending(false)
+    setMessage(result.message)
+    if (!result.ok) return
+    setChallengeId(result.challengeId)
+    setDevCode(result.devCode ?? "")
+    setStep("code")
+  }
+
+  async function verify() {
+    setPending(true)
+    const result = await confirmRegister({ challengeId, code })
+    setPending(false)
+    setMessage(result.message)
+    if (result.ok) complete({ name: result.name })
+  }
+
+  if (step === "code") {
+    return (
+      <div className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+        <div className="mb-1 hidden md:block">
+          <h2 className="text-2xl font-semibold">Nhập mã xác nhận</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Kiểm tra lại {target} trước khi nhập mã. Mã dùng một lần, hết hạn sau 10 phút.</p>
+        </div>
+        <DevCode code={devCode} />
+        <TextField label="Mã 6 số" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
+        <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={() => void verify()}>
+          Xác nhận tài khoản
+        </Button>
+        {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
+        <button type="button" className="text-left text-sm text-primary" onClick={() => setStep("form")}>
+          Sửa email hoặc số điện thoại
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form action={action} className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10">
+    <form
+      className="flex h-full flex-col justify-center gap-3 overflow-y-auto px-1 md:px-10"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void send()
+      }}
+    >
       <div className="mb-1 hidden md:block">
         <h2 className="text-2xl font-semibold">Tạo tài khoản</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Một tài khoản cho đơn hàng và cấu hình PC.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Tài khoản chỉ dùng được sau khi nhập mã gửi về email hoặc số điện thoại.</p>
       </div>
       <div className="grid gap-3">
-        <Field label="Tên" icon={<User className="size-4" />} name="firstName" autoComplete="given-name" required />
-        <Field label="Họ" icon={<User className="size-4" />} name="lastName" autoComplete="family-name" required />
+        <TextField label="Tên" icon={<User className="size-4" />} value={firstName} autoComplete="given-name" onChange={setFirstName} />
+        <TextField label="Họ" icon={<User className="size-4" />} value={lastName} autoComplete="family-name" onChange={setLastName} />
       </div>
-      <Field label="Email" icon={<Mail className="size-4" />} name="email" type="email" autoComplete="email" required />
-      <Field
-        label="Mật khẩu"
-        icon={<Lock className="size-4" />}
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
+      <div className="flex gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="radio" checked={channel === "email"} onChange={() => setChannel("email")} />
+          Email
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" checked={channel === "phone"} onChange={() => setChannel("phone")} />
+          Số điện thoại
+        </label>
+      </div>
+      <TextField
+        label={channel === "email" ? "Email" : "Số điện thoại"}
+        icon={channel === "email" ? <Mail className="size-4" /> : <Phone className="size-4" />}
+        value={target}
+        type={channel === "email" ? "email" : "tel"}
+        autoComplete={channel === "email" ? "email" : "tel"}
+        onChange={setTarget}
       />
+      <SecretField label="Mật khẩu" autoComplete="new-password" value={password} onChange={setPassword} />
+      <SecretField label="Nhập lại mật khẩu" autoComplete="new-password" value={again} onChange={setAgain} />
       <label className="flex items-start gap-2 text-left text-sm leading-5">
-        <input type="checkbox" name="terms" required className="mt-1" />
+        <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} className="mt-1" />
         Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật.
       </label>
       <Button type="submit" className="h-11 w-full rounded-xl" disabled={pending}>
-        Đăng ký
+        Nhận mã xác nhận
       </Button>
-      {state.message ? <p className="text-sm text-muted-foreground">{state.message}</p> : null}
+      {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
     </form>
   )
 }
 
-function Field({
+function DevCode({ code }: { code: string }) {
+  if (!code) return null
+  return (
+    <p className="rounded-xl bg-muted px-3 py-2 text-sm leading-5">
+      Máy này chưa nối email hoặc SMS. Mã xác nhận: <strong className="font-semibold">{code}</strong>
+    </p>
+  )
+}
+
+function TextField({
   label,
   icon,
-  ...props
-}: ComponentProps<"input"> & { label: string; icon?: ReactNode }) {
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+  inputMode,
+}: {
+  label: string
+  icon?: ReactNode
+  value: string
+  onChange: (value: string) => void
+  type?: string
+  autoComplete?: string
+  inputMode?: "numeric" | "tel" | "email" | "text"
+}) {
   return (
     <label className="block text-left text-sm">
       <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</span>
       <span className="relative block">
-        {icon ? (
-          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">
-            {icon}
-          </span>
-        ) : null}
+        {icon ? <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{icon}</span> : null}
         <Input
-          {...props}
+          type={type}
+          value={value}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          onChange={(event) => onChange(event.target.value)}
           className={`h-11 rounded-xl border-transparent bg-[#f3efe9] px-3 ${icon ? "pl-10" : ""}`}
         />
+      </span>
+    </label>
+  )
+}
+
+function SecretField({
+  label,
+  value,
+  onChange,
+  autoComplete,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  autoComplete: string
+}) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <label className="block text-left text-sm">
+      <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="relative block">
+        <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type={visible ? "text" : "password"}
+          value={value}
+          autoComplete={autoComplete}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-11 rounded-xl border-transparent bg-[#f3efe9] pr-11 pl-10"
+        />
+        <button
+          type="button"
+          className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center text-muted-foreground"
+          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
       </span>
     </label>
   )

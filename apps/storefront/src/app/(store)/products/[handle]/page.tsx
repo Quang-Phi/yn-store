@@ -6,6 +6,7 @@ import { ShieldCheck, Truck, Wrench } from "lucide-react"
 import { galleryFor } from "@/data/catalog"
 import { categoryName, findProduct, relatedProducts } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
+import { withSellable } from "@/lib/sale-engine"
 import { productFacts } from "@/lib/product-facts"
 import { BuyBox } from "@/modules/yn/buy-box"
 import { ProductGallery } from "@/modules/yn/product-gallery"
@@ -25,15 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { handle } = await params
-  const product = findProduct(handle)
-  if (!product || product.hidden) notFound()
+  const found = findProduct(handle)
+  if (!found || found.hidden) notFound()
+  const product = (await withSellable([found]))[0] ?? found
   const facts = productFacts(product)
   const contact = product.price == null
   const discount =
     product.compareAt && product.price
       ? Math.round((1 - product.price / product.compareAt) * 100)
       : null
-  const related = relatedProducts(product.handle, product.category)
+  const related = await withSellable(relatedProducts(product.handle, product.category))
   const images = galleryFor(product)
 
   return (

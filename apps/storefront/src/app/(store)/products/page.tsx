@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { PackageSearch, SlidersHorizontal } from "lucide-react"
 
 import { sortProducts } from "@/lib/catalog"
+import { withSellable } from "@/lib/sale-engine"
 import { listProducts, pageOf, readListingQuery, slicePage } from "@/lib/filters"
 import { EmptyState } from "@/modules/yn/empty-state"
 import { ListingControls } from "@/modules/yn/listing-controls"
@@ -65,7 +66,7 @@ export default async function SearchPage({
                 text="Bỏ bớt điều kiện trong bộ lọc để thấy hàng còn lại."
               />
             ) : (
-              <ProductGrid products={paged.items} />
+              <ProductGrid products={await withSellable(paged.items)} />
             )}
           </ListingControls>
         </div>

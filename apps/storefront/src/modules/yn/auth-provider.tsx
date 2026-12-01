@@ -3,12 +3,22 @@
 import { createContext, useContext, useEffect, useState } from "react"
 import { X } from "lucide-react"
 
+import { currentAccount, logoutAccount } from "@/lib/account-session"
 import { AuthPanel } from "@/modules/yn/auth-panel"
 
 type Mode = "login" | "register"
+type Viewer = { name: string }
 
-const AuthContext = createContext<{ openAuth: (mode: Mode) => void }>({
+const AuthContext = createContext<{
+  openAuth: (mode: Mode) => void
+  viewer: Viewer | null
+  complete: (viewer: Viewer) => void
+  logout: () => void
+}>({
   openAuth: () => {},
+  viewer: null,
+  complete: () => {},
+  logout: () => {},
 })
 
 export function useAuth() {
@@ -18,11 +28,22 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<Mode>("login")
+  const [viewer, setViewer] = useState<Viewer | null>(null)
 
   useEffect(() => {
     const img = new Image()
     img.src = "/media/setup.jpg"
     img.decode?.().catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    let cancel = false
+    currentAccount().then((account) => {
+      if (!cancel && account) setViewer({ name: account.name })
+    }).catch(() => {})
+    return () => {
+      cancel = true
+    }
   }, [])
 
   useEffect(() => {
@@ -37,9 +58,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
+        viewer,
         openAuth: (next) => {
           setMode(next)
           setOpen(true)
+        },
+        complete: (next) => {
+          setViewer(next)
+          setOpen(false)
+        },
+        logout: () => {
+          void logoutAccount().then(() => setViewer(null))
         },
       }}
     >

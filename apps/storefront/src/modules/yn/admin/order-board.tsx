@@ -3,11 +3,9 @@
 import { useState, useTransition } from "react"
 
 import { formatVnd } from "@/lib/money"
-import { setOrderStatus } from "@/lib/order-actions"
-import { statusLabel, type OrderRecord, type OrderStatus } from "@/lib/order-model"
+import { recordPayment, setOrderStatus } from "@/lib/order-actions"
+import { orderStatuses, paymentStatusLabel, statusLabel, type OrderRecord, type OrderStatus } from "@/lib/order-model"
 import { Button } from "@/components/ui/button"
-
-const statuses: OrderStatus[] = ["new", "confirmed", "shipping", "done", "cancelled"]
 
 export function OrderBoard({ orders }: { orders: OrderRecord[] }) {
   const [rows, setRows] = useState(orders)
@@ -21,7 +19,7 @@ export function OrderBoard({ orders }: { orders: OrderRecord[] }) {
       <div className="mb-3 flex flex-wrap gap-2">
         <select value={status} onChange={(event) => setStatus(event.target.value as "all" | OrderStatus)} aria-label="Lọc đơn" className="h-9 rounded-lg border bg-background px-2 text-sm">
           <option value="all">Mọi đơn</option>
-          {statuses.map((item) => (
+          {orderStatuses.map((item) => (
             <option key={item} value={item}>
               {statusLabel(item)}
             </option>
@@ -57,9 +55,40 @@ export function OrderBoard({ orders }: { orders: OrderRecord[] }) {
                 <td className="px-3 py-3">
                   <p>{order.name}</p>
                   <p className="text-xs text-muted-foreground">{order.phone}</p>
-                  <p className="text-xs text-muted-foreground">{order.address}, {order.city}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {order.fulfillment === "pickup" ? "Nhận tại cửa hàng" : "Giao tận nơi"} · {[order.address, order.district, order.city].filter(Boolean).join(", ")}
+                  </p>
+                  {order.receiverName ? <p className="text-xs text-muted-foreground">Nhận hộ: {order.receiverName} {order.receiverPhone}</p> : null}
+                  {order.install ? <p className="text-xs text-muted-foreground">Cần lắp đặt</p> : null}
                 </td>
-                <td className="px-3 py-3">{order.payment === "cod" ? "Tiền mặt" : "Chuyển khoản"}</td>
+                <td className="px-3 py-3">
+                  <p>{order.payment === "cod" ? "Tiền mặt khi nhận" : "Chuyển khoản"}</p>
+                  <p className="text-xs text-muted-foreground">{paymentStatusLabel(order.paymentStatus)}</p>
+                  {order.payment === "transfer" && order.paymentStatus === "unpaid" && order.status !== "cancelled" && order.status !== "expired" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="mt-2"
+                      disabled={pending}
+                      onClick={() => {
+                        startTransition(async () => {
+                          const result = await recordPayment(order.code)
+                          setMessage(result.message)
+                          if (result.ok) {
+                            setRows((current) => current.map((item) => (
+                              item.code === order.code
+                                ? { ...item, paymentStatus: "paid", status: item.status === "awaiting_payment" ? "confirmed" : item.status, holdUntil: null }
+                                : item
+                            )))
+                          }
+                        })
+                      }}
+                    >
+                      Đã nhận tiền
+                    </Button>
+                  ) : null}
+                </td>
                 <td className="px-3 py-3 font-medium">{formatVnd(order.total)}</td>
                 <td className="px-3 py-3">
                   <select
@@ -71,7 +100,7 @@ export function OrderBoard({ orders }: { orders: OrderRecord[] }) {
                     }}
                     className="h-8 rounded-lg border bg-background px-2 text-sm"
                   >
-                    {statuses.map((item) => (
+                    {orderStatuses.map((item) => (
                       <option key={item} value={item}>
                         {statusLabel(item)}
                       </option>

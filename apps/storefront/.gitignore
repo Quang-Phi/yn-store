@@ -42,3 +42,8 @@ next-env.d.ts
 
 # menu đã lưu trên máy dev
 src/data/navigation.json
+
+# sổ bán trên máy đang chạy: đơn, giữ hàng, tài khoản
+src/data/sale-book.json
+src/data/sale-book.json.tmp
+src/data/sale-book.lock

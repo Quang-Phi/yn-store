@@ -13,7 +13,7 @@ export default async function OrdersAdminPage() {
     <div className="px-4 py-6 lg:px-8">
       <AdminHeader
         title="Đơn hàng"
-        text="Đơn khách đặt trên cửa hàng vào sổ này và trừ tồn. Đổi trạng thái khi đã gọi xác nhận, giao, hoặc hoàn tất."
+        text="Đơn tạo lúc khách xác nhận và giữ đủ số lượng. Chuyển khoản giữ 24 giờ; bấm Đã nhận tiền để chốt. Hủy trước khi giao thì trả phần đang giữ. Chuyển sang đang giao thì số trong kho mới giảm."
       />
       <OrderBoard orders={orders} />
     </div>

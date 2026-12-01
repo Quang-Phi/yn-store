@@ -2,11 +2,12 @@ import Link from "next/link"
 
 const steps = [
   { href: "/cart", label: "Giỏ hàng" },
-  { href: "/checkout", label: "Thanh toán" },
-  { href: "/tra-cuu-don", label: "Theo dõi đơn" },
+  { href: "/checkout", label: "Thông tin" },
+  { href: "/checkout/xac-nhan", label: "Xác nhận" },
+  { href: "/tra-cuu-don", label: "Theo dõi" },
 ]
 
-export function CheckoutSteps({ current }: { current: 0 | 1 | 2 }) {
+export function CheckoutSteps({ current }: { current: 0 | 1 | 2 | 3 }) {
   return (
     <ol className="mt-4 flex flex-wrap gap-2 text-sm">
       {steps.map((step, index) => {

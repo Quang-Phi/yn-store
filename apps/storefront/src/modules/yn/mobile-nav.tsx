@@ -17,7 +17,7 @@ import {
 
 export function MobileNav({ menu }: { menu: MenuNode[] }) {
   const [open, setOpen] = useState(false)
-  const { openAuth } = useAuth()
+  const { openAuth, viewer, logout } = useAuth()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -43,26 +43,37 @@ export function MobileNav({ menu }: { menu: MenuNode[] }) {
             So sánh sản phẩm
           </NavLink>
           <div className="flex gap-3 text-sm">
-            <button
-              type="button"
-              className="font-medium text-primary"
-              onClick={() => {
-                setOpen(false)
-                openAuth("login")
-              }}
-            >
-              Đăng nhập
-            </button>
-            <button
-              type="button"
-              className="text-muted-foreground"
-              onClick={() => {
-                setOpen(false)
-                openAuth("register")
-              }}
-            >
-              Đăng ký
-            </button>
+            {viewer ? (
+              <>
+                <span className="font-medium">{viewer.name}</span>
+                <button type="button" className="text-muted-foreground" onClick={() => { setOpen(false); logout() }}>
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="font-medium text-primary"
+                  onClick={() => {
+                    setOpen(false)
+                    openAuth("login")
+                  }}
+                >
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  className="text-muted-foreground"
+                  onClick={() => {
+                    setOpen(false)
+                    openAuth("register")
+                  }}
+                >
+                  Đăng ký
+                </button>
+              </>
+            )}
           </div>
           {menu.map((item) => (
             <details key={item.id ?? item.label} className="border-b pb-3">

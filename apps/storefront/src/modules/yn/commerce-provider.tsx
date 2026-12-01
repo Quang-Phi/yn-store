@@ -29,10 +29,16 @@ export type StoredOrder = {
   payment: "cod" | "transfer"
   lines: OrderLine[]
   total: number
-}
-
-export type OrderInput = Omit<StoredOrder, "code" | "createdAt" | "lines" | "total" | "phone"> & {
-  phone: string
+  status?: "new" | "awaiting_payment" | "confirmed" | "shipping" | "done" | "cancelled" | "expired"
+  fulfillment?: "delivery" | "pickup"
+  district?: string
+  shippingFee?: number
+  paymentStatus?: "unpaid" | "cod_due" | "paid"
+  holdUntil?: string | null
+  citizenId?: string
+  install?: boolean
+  receiverName?: string
+  receiverPhone?: string
 }
 
 type CommerceValue = {
@@ -52,7 +58,8 @@ type CommerceValue = {
   setPart: (slot: string, handle: string | null) => void
   clearBuild: () => void
   orders: StoredOrder[]
-  placeOrder: (input: OrderInput) => StoredOrder | null
+  rememberOrder: (order: StoredOrder) => void
+  releaseSelected: () => void
   findOrder: (code: string, phone: string) => StoredOrder | undefined
 }
 
@@ -122,26 +129,11 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       setPart: (slot, handle) => buildStore.set({ ...buildStore.get(), [slot]: handle }),
       clearBuild: () => buildStore.set(emptyBuild()),
       orders,
-      placeOrder: (input) => {
-        const all = cartStore.get()
-        const snapshot = all.flatMap((line) => {
-          if (!line.selected) return []
-          const product = findProduct(line.handle)
-          if (!product || product.price == null) return []
-          return [{ handle: product.handle, name: product.name, price: product.price, qty: line.qty, image: product.image }]
-        })
-        if (snapshot.length === 0) return null
-        const order: StoredOrder = {
-          ...input,
-          phone: input.phone.replace(/\D/g, ""),
-          code: orderCode(),
-          createdAt: new Date().toISOString(),
-          lines: snapshot,
-          total: snapshot.reduce((sum, line) => sum + line.price * line.qty, 0),
-        }
-        orderStore.set([order, ...orderStore.get()].slice(0, 30))
-        cartStore.set(all.filter((line) => !line.selected))
-        return order
+      rememberOrder: (order) => {
+        orderStore.set([order, ...orderStore.get().filter((item) => item.code !== order.code)].slice(0, 30))
+      },
+      releaseSelected: () => {
+        cartStore.set(cartStore.get().filter((line) => !line.selected))
       },
       findOrder: (code, phone) =>
         orderStore.get().find(
@@ -212,17 +204,6 @@ function isOrder(value: unknown): value is StoredOrder {
   if (!value || typeof value !== "object") return false
   const order = value as Partial<StoredOrder>
   return typeof order.code === "string" && typeof order.phone === "string" && Array.isArray(order.lines)
-}
-
-function orderCode() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Saigon",
-    year: "2-digit",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date())
-  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "00"
-  return `YN${pick("year")}${pick("month")}${pick("day")}${Math.floor(1000 + Math.random() * 9000)}`
 }
 
 function createStore<T>(key: string, fallback: T, parse: (value: unknown) => T) {

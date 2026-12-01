@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react"
 
-export function QtyStepper({ qty, onChange }: { qty: number; onChange: (qty: number) => void }) {
+export function QtyStepper({ qty, max = 99, onChange }: { qty: number; max?: number; onChange: (qty: number) => void }) {
   return (
     <div className="inline-flex items-center rounded-full border bg-card">
       <button
@@ -19,7 +19,7 @@ export function QtyStepper({ qty, onChange }: { qty: number; onChange: (qty: num
         type="button"
         className="grid size-8 place-items-center disabled:opacity-40"
         aria-label="Tăng số lượng"
-        disabled={qty >= 99}
+        disabled={qty >= max}
         onClick={() => onChange(qty + 1)}
       >
         <Plus className="size-3.5" />

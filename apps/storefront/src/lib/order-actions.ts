@@ -2,39 +2,46 @@
 
 import { revalidatePath } from "next/cache"
 
-import { takeStock } from "@/lib/catalog-actions"
-import { sanitizeOrder, type OrderStatus } from "@/lib/order-model"
-import { readOrders, writeOrders } from "@/lib/orders"
+import { findOrderForCustomer, placeSaleInBook, quoteSale, recordPaymentInBook, sellableStock, transitionOrder } from "@/lib/sale-engine"
+import type { OrderStatus } from "@/lib/order-model"
 
-export async function recordOrder(input: unknown) {
-  if (process.env.NODE_ENV !== "development") {
-    return { ok: false as const, message: "Đơn được giữ trên trình duyệt khách. Máy chủ công khai chưa có sổ đơn." }
-  }
-  const order = sanitizeOrder(input)
-  if (!order) return { ok: false as const, message: "Đơn không hợp lệ." }
-  const orders = await readOrders()
-  if (orders.some((item) => item.code === order.code)) return { ok: true as const, message: "Đơn đã có trong sổ." }
-  await writeOrders([order, ...orders])
-  await takeStock(order.lines.map((line) => ({ handle: line.handle, qty: line.qty })))
-  revalidatePath("/admin/don-hang")
-  return { ok: true as const, message: "Đã ghi đơn và trừ tồn." }
+export async function stockSnapshot(handles: string[]) {
+  return sellableStock(handles)
 }
 
-export async function lookupOrder(code: string, phone: string) {
-  const digits = phone.replace(/\D/g, "")
-  const orders = await readOrders()
-  return orders.find((order) => order.code.toLowerCase() === code.trim().toLowerCase() && order.phone === digits) ?? null
+export async function quoteCheckout(input: unknown) {
+  return quoteSale(input)
+}
+
+export async function placeSale(input: unknown) {
+  const result = await placeSaleInBook(input)
+  if (result.ok) {
+    revalidatePath("/", "layout")
+    revalidatePath("/admin/don-hang")
+    revalidatePath("/admin/ton-kho")
+  }
+  return result
 }
 
 export async function setOrderStatus(code: string, status: OrderStatus) {
-  if (process.env.NODE_ENV !== "development") {
-    return { ok: false as const, message: "Bản đang chạy không đổi được trạng thái đơn." }
+  const result = await transitionOrder(code, status)
+  if (result.ok) {
+    revalidatePath("/admin/don-hang")
+    revalidatePath("/", "layout")
+    revalidatePath("/admin/ton-kho")
   }
-  const orders = await readOrders()
-  const index = orders.findIndex((order) => order.code === code)
-  if (index < 0) return { ok: false as const, message: "Không thấy đơn." }
-  orders[index] = { ...orders[index], status }
-  await writeOrders(orders)
-  revalidatePath("/admin/don-hang")
-  return { ok: true as const, message: "Đã cập nhật đơn." }
+  return result
+}
+
+export async function recordPayment(code: string) {
+  const result = await recordPaymentInBook(code)
+  if (result.ok) {
+    revalidatePath("/admin/don-hang")
+    revalidatePath("/", "layout")
+  }
+  return result
+}
+
+export async function lookupOrder(code: string, phone: string) {
+  return findOrderForCustomer(code, phone)
 }

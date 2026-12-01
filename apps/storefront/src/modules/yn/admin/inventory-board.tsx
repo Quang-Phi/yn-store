@@ -8,17 +8,20 @@ import { lowStockAt } from "@/lib/stock"
 import type { AdminProduct } from "@/modules/yn/admin/model"
 import { Button } from "@/components/ui/button"
 
-export function InventoryBoard({ products }: { products: AdminProduct[] }) {
+export function InventoryBoard({ products, reserved }: { products: AdminProduct[]; reserved: Record<string, number> }) {
   const [rows, setRows] = useState(products)
   const [filter, setFilter] = useState("attention")
   const [message, setMessage] = useState("")
   const [pending, startTransition] = useTransition()
   const dirty = rows.filter((row, index) => row.stock !== products[index]?.stock)
+  const heldOf = (handle: string) => reserved[handle] ?? 0
+  const availableOf = (product: AdminProduct) => Math.max(0, product.stock - heldOf(product.handle))
   const shown = rows.filter((product) => {
+    const available = availableOf(product)
     if (product.hidden || product.price == null) return filter === "all"
-    if (filter === "out") return product.stock <= 0
-    if (filter === "low") return product.stock > 0 && product.stock <= lowStockAt
-    if (filter === "attention") return product.stock <= lowStockAt
+    if (filter === "out") return available <= 0
+    if (filter === "low") return available > 0 && available <= lowStockAt
+    if (filter === "attention") return available <= lowStockAt
     return true
   })
 
@@ -50,7 +53,9 @@ export function InventoryBoard({ products }: { products: AdminProduct[] }) {
           <thead className="border-b text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">Hàng</th>
-              <th className="px-3 py-2 font-medium">Tồn</th>
+              <th className="px-3 py-2 font-medium">Trong kho</th>
+              <th className="px-3 py-2 font-medium">Đang giữ</th>
+              <th className="px-3 py-2 font-medium">Có thể bán</th>
               <th className="px-3 py-2 font-medium">Chênh</th>
             </tr>
           </thead>
@@ -69,7 +74,7 @@ export function InventoryBoard({ products }: { products: AdminProduct[] }) {
                     <input
                       value={product.stock}
                       inputMode="numeric"
-                      aria-label={`Tồn ${product.name}`}
+                      aria-label={`Trong kho ${product.name}`}
                       onChange={(event) => {
                         const stock = Math.max(0, Math.round(Number(event.target.value.replace(/\D/g, "")) || 0))
                         setRows((current) => current.map((item) => (item.handle === product.handle ? { ...item, stock } : item)))
@@ -77,6 +82,8 @@ export function InventoryBoard({ products }: { products: AdminProduct[] }) {
                       className="h-8 w-24 rounded-lg border bg-background px-2"
                     />
                   </td>
+                  <td className="px-3 py-2">{heldOf(product.handle)}</td>
+                  <td className="px-3 py-2">{availableOf(product)}</td>
                   <td className="px-3 py-2 text-muted-foreground">{product.stock - origin}</td>
                 </tr>
               )

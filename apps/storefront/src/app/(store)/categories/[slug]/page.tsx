@@ -6,6 +6,7 @@ import { PackageSearch, SlidersHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { findDanhMuc } from "@/data/danh-muc"
 import { categoryName, sortProducts } from "@/lib/catalog"
+import { withSellable } from "@/lib/sale-engine"
 import { listProducts, pageOf, readListingQuery, slicePage } from "@/lib/filters"
 import { EmptyState } from "@/modules/yn/empty-state"
 import { ListingControls } from "@/modules/yn/listing-controls"
@@ -82,7 +83,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               />
             )
           ) : (
-            <ProductGrid products={paged.items} />
+            <ProductGrid products={await withSellable(paged.items)} />
           )}
         </ListingControls>
       </div>

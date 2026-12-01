@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ShoppingBag, Trash2 } from "lucide-react"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { sampleProducts } from "@/data/catalog"
 import { findProduct } from "@/lib/catalog"
 import { formatVnd } from "@/lib/money"
+import { stockSnapshot } from "@/lib/order-actions"
 import { productFacts } from "@/lib/product-facts"
 import { useCommerce } from "@/modules/yn/commerce-provider"
 import { CheckoutSteps } from "@/modules/yn/checkout-steps"
@@ -31,6 +32,24 @@ export function CartView() {
   const allSelected = items.length > 0 && items.every((item) => item.line.selected)
   const someSelected = items.some((item) => item.line.selected)
   const selectAll = useRef<HTMLInputElement>(null)
+  const [live, setLive] = useState<Record<string, number>>({})
+  const handles = lines.map((line) => line.handle).join("|")
+  useEffect(() => {
+    const list = handles.split("|").filter(Boolean)
+    if (list.length === 0) return
+    let cancel = false
+    stockSnapshot(list)
+      .then((rows) => {
+        if (cancel) return
+        const next: Record<string, number> = {}
+        for (const row of rows) next[row.handle] = row.available
+        setLive(next)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancel = true
+    }
+  }, [handles])
   const suggestions = sampleProducts
     .filter((product) => product.price != null && product.stock > 0 && !lines.some((line) => line.handle === product.handle))
     .slice(0, 4)
@@ -72,7 +91,7 @@ export function CartView() {
               />
               Tất cả sản phẩm ({items.length})
             </label>
-            <div className="hidden items-center gap-3 border-b px-4 py-3 text-sm text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_9.5rem]">
+            <div className="hidden items-center gap-3 border-b px-4 py-3 text-sm text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_13rem]">
               <label className="flex items-center gap-3">
                 <input
                   ref={selectAll}
@@ -89,10 +108,11 @@ export function CartView() {
             <ul>
               {items.map(({ line, product, price }) => {
                 const facts = productFacts(product)
+                const available = live[line.handle] ?? product.stock
                 return (
                   <li
                     key={line.handle}
-                    className="grid gap-3 border-b px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_7.5rem_9.5rem] sm:items-center"
+                    className="grid gap-3 border-b px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_7.5rem_13rem] sm:items-center"
                   >
                     <div className="flex min-w-0 gap-3">
                       <input
@@ -110,14 +130,9 @@ export function CartView() {
                           {product.name}
                         </Link>
                         <p className="mt-1 text-xs text-muted-foreground">Bảo hành {facts.warranty}</p>
-                        <button
-                          type="button"
-                          className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-                          onClick={() => remove(line.handle)}
-                        >
-                          <Trash2 className="size-3.5" />
-                          Xóa
-                        </button>
+                        {available <= 5 ? (
+                          <p className="mt-1 text-xs text-muted-foreground">Còn {available}</p>
+                        ) : null}
                       </div>
                     </div>
                     <div className="text-right sm:pr-1">
@@ -126,8 +141,21 @@ export function CartView() {
                         <p className="text-xs text-muted-foreground line-through">{formatVnd(product.compareAt)}</p>
                       ) : null}
                     </div>
-                    <div className="flex justify-end sm:justify-center">
-                      <QtyStepper qty={line.qty} onChange={(qty) => setQty(line.handle, qty)} />
+                    <div className="flex items-center justify-end gap-2">
+                      <QtyStepper
+                        qty={line.qty}
+                        max={Math.max(line.qty, available)}
+                        onChange={(qty) => setQty(line.handle, Math.min(qty, Math.max(available, 1)))}
+                      />
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground hover:text-primary"
+                        aria-label={`Xóa ${product.name}`}
+                        onClick={() => remove(line.handle)}
+                      >
+                        <Trash2 className="size-3.5" />
+                        Xóa
+                      </button>
                     </div>
                   </li>
                 )
@@ -140,15 +168,14 @@ export function CartView() {
               <Row label="Tổng giá sản phẩm" value={formatVnd(listPrice)} />
               <Row label="Giảm giá sản phẩm" value={discount > 0 ? `-${formatVnd(discount)}` : formatVnd(0)} accent={discount > 0} />
               <Row label="Tạm tính sau giảm" value={formatVnd(payable)} />
-              <Row label="Phí vận chuyển" value={formatVnd(0)} />
-              <Row label="Voucher" value={formatVnd(0)} />
+              <Row label="Phí vận chuyển" value="Tính khi nhập địa chỉ" />
               <div className="flex items-baseline justify-between gap-3 border-t pt-3">
                 <dt className="font-medium">Tổng tiền thanh toán</dt>
                 <dd className="text-lg font-semibold text-primary">{formatVnd(payable)}</dd>
               </div>
             </dl>
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
-              Đã chọn {chosen.length} / {items.length} sản phẩm. Phí giao xác nhận khi cửa hàng gọi.
+              Đã chọn {chosen.length} / {items.length} sản phẩm. Giỏ chưa giữ hàng. Tồn chỉ trừ khi xác nhận đơn.
             </p>
             {payable === 0 ? (
               <Button type="button" className="mt-4 w-full" disabled>
