@@ -100,7 +100,6 @@ function LoginFields() {
   const [again, setAgain] = useState("")
   const [code, setCode] = useState("")
   const [challengeId, setChallengeId] = useState("")
-  const [devCode, setDevCode] = useState("")
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
 
@@ -116,10 +115,9 @@ function LoginFields() {
     setPending(true)
     const result = await startReset({ target })
     setPending(false)
-    setMessage(result.message)
-    if (!result.ok) return
+    if (!result.ok) return setMessage(result.message)
+    setMessage("")
     setChallengeId(result.challengeId)
-    setDevCode(result.devCode ?? "")
     setStep("reset")
   }
 
@@ -144,7 +142,9 @@ function LoginFields() {
       <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8">
         <div className="mb-1 hidden md:block">
           <h2 className="text-2xl font-semibold">Quên mật khẩu</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Mã gửi tới đúng email hoặc số điện thoại đã nhập.</p>
+          {step === "forgot" ? (
+            <p className="mt-1 text-sm text-muted-foreground">Nhập email hoặc số điện thoại của tài khoản.</p>
+          ) : null}
         </div>
         {step === "forgot" ? (
           <>
@@ -155,9 +155,8 @@ function LoginFields() {
           </>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground">Mã cho {target}</p>
-            <DevCode code={devCode} />
-            <TextField label="Mã 6 số" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
+            <p className="text-sm text-muted-foreground">Mã 6 số đã gửi tới {target}. Mã có hiệu lực trong 10 phút.</p>
+            <TextField label="Mã xác nhận" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
             <SecretField label="Mật khẩu mới" autoComplete="new-password" value={nextPassword} onChange={setNextPassword} />
             <SecretField label="Nhập lại mật khẩu mới" autoComplete="new-password" value={again} onChange={setAgain} />
             <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={reset}>
@@ -210,7 +209,6 @@ function RegisterFields() {
   const [terms, setTerms] = useState(false)
   const [code, setCode] = useState("")
   const [challengeId, setChallengeId] = useState("")
-  const [devCode, setDevCode] = useState("")
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
 
@@ -220,10 +218,9 @@ function RegisterFields() {
     setPending(true)
     const result = await startRegister({ name: `${lastName} ${firstName}`.trim(), target, password })
     setPending(false)
-    setMessage(result.message)
-    if (!result.ok) return
+    if (!result.ok) return setMessage(result.message)
+    setMessage("")
     setChallengeId(result.challengeId)
-    setDevCode(result.devCode ?? "")
     setStep("code")
   }
 
@@ -238,12 +235,11 @@ function RegisterFields() {
   if (step === "code") {
     return (
       <div className="auth-fields flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-6 py-8 pr-14 md:px-8">
-        <div className="mb-1 hidden md:block">
-          <h2 className="text-2xl font-semibold">Nhập mã xác nhận</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Kiểm tra lại {target} trước khi nhập mã. Mã dùng một lần, hết hạn sau 10 phút.</p>
+        <div className="mb-1">
+          <h2 className="hidden text-2xl font-semibold md:block">Nhập mã xác nhận</h2>
+          <p className="text-sm text-muted-foreground md:mt-1">Mã 6 số đã gửi tới {target}. Mã có hiệu lực trong 10 phút.</p>
         </div>
-        <DevCode code={devCode} />
-        <TextField label="Mã 6 số" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
+        <TextField label="Mã xác nhận" value={code} inputMode="numeric" autoComplete="one-time-code" onChange={setCode} />
         <Button type="button" className="h-11 rounded-xl" disabled={pending} onClick={() => void verify()}>
           Xác nhận tài khoản
         </Button>
@@ -310,15 +306,6 @@ function RegisterFields() {
       </Button>
       {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
     </form>
-  )
-}
-
-function DevCode({ code }: { code: string }) {
-  if (!code) return null
-  return (
-    <p className="rounded-xl bg-muted px-3 py-2 text-sm leading-5">
-      Máy này chưa nối email hoặc SMS. Mã xác nhận: <strong className="font-semibold">{code}</strong>
-    </p>
   )
 }
 
