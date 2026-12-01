@@ -288,6 +288,24 @@
   }
 }
 
+.auth-modal-backdrop,
+.auth-modal-card {
+  opacity: 0;
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-modal-card {
+  transform: translateY(18px) scale(0.97);
+}
+
+.auth-modal.is-in .auth-modal-backdrop,
+.auth-modal.is-in .auth-modal-card {
+  opacity: 1;
+  transform: none;
+}
+
 .auth-stage {
   position: relative;
   height: 608px;
@@ -493,6 +511,13 @@
   .auth-enter-back {
     transition: none;
     animation: none;
+  }
+
+  .auth-modal-backdrop,
+  .auth-modal-card {
+    transition: none;
+    opacity: 1;
+    transform: none;
   }
 }
 

@@ -25,8 +25,12 @@ export function useAuth() {
   return useContext(AuthContext)
 }
 
+const motionMs = 320
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [shown, setShown] = useState(false)
   const [mode, setMode] = useState<Mode>("login")
   const [viewer, setViewer] = useState<Viewer | null>(null)
 
@@ -45,6 +49,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cancel = true
     }
   }, [])
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true)
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setShown(true))
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+    setShown(false)
+    const timer = window.setTimeout(() => setMounted(false), motionMs)
+    return () => window.clearTimeout(timer)
+  }, [open])
+
+  useEffect(() => {
+    if (!mounted) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [mounted])
 
   useEffect(() => {
     if (!open) return
@@ -73,19 +99,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-6">
+      {mounted ? (
+        <div className={`auth-modal fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-6 ${shown ? "is-in" : ""}`}>
           <button
             type="button"
             aria-label="Đóng"
-            className="absolute inset-0 bg-black/50"
+            className="auth-modal-backdrop absolute inset-0 bg-black/50"
             onClick={() => setOpen(false)}
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="auth-title"
-            className="relative z-10 max-h-[92vh] w-full max-w-[860px] overflow-y-auto"
+            className="auth-modal-card relative z-10 max-h-[92vh] w-full max-w-[860px] overflow-y-auto"
           >
             <h2 id="auth-title" className="sr-only">
               {mode === "login" ? "Đăng nhập" : "Đăng ký"}
