@@ -30,12 +30,12 @@ export default async function SearchPage({
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {text
-          ? result && result.total > 0
+          ? result && result.matched > 0
             ? "Lọc thêm theo hãng, giá và thông số của nhóm vừa tìm."
             : "Không thấy sản phẩm khớp từ khóa."
           : "Nhập tên linh kiện hoặc mã vào ô tìm trên đầu trang."}
       </p>
-      {text && result && result.total === 0 ? (
+      {text && result && result.matched === 0 ? (
         <div className="mt-6">
           <EmptyState
             icon={PackageSearch}
@@ -44,7 +44,7 @@ export default async function SearchPage({
           />
         </div>
       ) : null}
-      {result && result.total > 0 ? (
+      {result && result.matched > 0 ? (
         <div className="mt-6">
           <ListingControls
             pathname="/products"

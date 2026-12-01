@@ -1,12 +1,13 @@
 import type { SampleProduct } from "@/data/catalog"
 import { danhMuc } from "@/data/danh-muc"
-import { productsForListing, searchProducts } from "@/lib/catalog"
+import { categoryName, productsForListing, searchProducts } from "@/lib/catalog"
 import { readCatalogTypes, filtersForSlug, type FilterAttribute } from "@/lib/catalog-types"
 import { cableKey, cableLabel, prepareProduct, valueMatches } from "@/lib/filter-match"
 import { productAttrs, type ProductAttrs } from "@/lib/product-attrs"
 
 export type ListingQuery = {
   nhom?: string
+  loai?: string
   sort?: string
   search?: string
   brand?: string | string[]
@@ -21,7 +22,7 @@ export type ListingQuery = {
 
 export type FacetOption = { value: string; label: string; count: number }
 export type Facet = { id: string; label: string; options: FacetOption[] }
-export type ListingGroup = { slug: string; title: string; count: number }
+export type ListingGroup = { slug: string; title: string; count: number; param?: "nhom" | "loai" }
 
 export const priceBuckets = [
   { id: "0-1", label: "Dưới 1 triệu", min: 0, max: 1_000_000 },
@@ -82,9 +83,14 @@ function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
 }
 
+function slugParam(value: string | undefined) {
+  return value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : undefined
+}
+
 export function readListingQuery(input: Record<string, string | string[] | undefined>): ListingQuery {
   return {
     nhom: one(input.nhom),
+    loai: slugParam(one(input.loai)),
     sort: one(input.sort),
     search: one(input.search),
     brand: input.brand,
@@ -115,6 +121,7 @@ export function slicePage<T>(items: T[], page: number) {
 export function listingHref(pathname: string, query: ListingQuery) {
   const params = new URLSearchParams()
   if (query.nhom) params.set("nhom", query.nhom)
+  if (query.loai) params.set("loai", query.loai)
   if (query.search) params.set("search", query.search)
   if (query.sort && query.sort !== "featured") params.set("sort", query.sort)
   for (const value of asList(query.brand)) params.append("brand", value)
@@ -356,16 +363,37 @@ export function listingGroups(slug: string, products: SampleProduct[], current?:
     .filter((entry) => entry.count > 0 || entry.slug === current)
 }
 
+function filtersForResult(products: SampleProduct[]) {
+  const categories = [...new Set(products.map((product) => product.category))]
+  if (categories.length === 0) return ["gia"]
+  const sets = categories.map((category) => filtersForSlug(category) ?? [])
+  const shared = sets.slice(1).reduce((ids, next) => ids.filter((id) => next.includes(id)), sets[0] ?? [])
+  const ids = categories.length === 1 ? sets[0] ?? [] : shared
+  return ids.includes("gia") ? ids : ["gia", ...ids]
+}
+
+function searchCategoryGroups(products: SampleProduct[]): ListingGroup[] {
+  const counts = new Map<string, number>()
+  for (const product of products) counts.set(product.category, (counts.get(product.category) ?? 0) + 1)
+  if (counts.size < 2) return []
+  return [...counts.entries()]
+    .map(([slug, count]) => ({ slug, title: categoryName(slug), count, param: "loai" as const }))
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "vi"))
+}
+
 export function listProducts(slug: string | null, query: ListingQuery) {
   const found = slug ? productsForListing(slug) : searchProducts(query.search ?? "")
-  const grouped = query.nhom ? found.filter((product) => matchesNhom(product, query.nhom!)) : found
-  const base = grouped.length > 0 ? grouped : found
+  const picked = !slug && query.loai ? found.filter((product) => product.category === query.loai) : found
+  const scoped = picked.length > 0 ? picked : found
+  const grouped = query.nhom ? scoped.filter((product) => matchesNhom(product, query.nhom!)) : scoped
+  const base = grouped.length > 0 ? grouped : scoped
   return {
     total: grouped.length,
+    matched: found.length,
     pool: base.length,
     products: applyFilters(grouped, query),
-    facets: buildFacets(base, filtersForSlug(slug), false),
-    groups: slug ? listingGroups(slug, found, query.nhom) : [],
+    facets: buildFacets(base, slug ? filtersForSlug(slug) : filtersForResult(base), false),
+    groups: slug ? listingGroups(slug, found, query.nhom) : searchCategoryGroups(found),
     meta: listingMeta(base),
   }
 }

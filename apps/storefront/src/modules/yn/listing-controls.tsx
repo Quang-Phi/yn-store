@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { categoryName } from "@/lib/catalog"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
   activeFilterCount,
@@ -205,6 +206,7 @@ function ActiveChips({
   onVisit: (query: ListingQuery) => void
 }) {
   const chips: { token: string; label: string; next: ListingQuery }[] = []
+  if (query.loai) chips.push({ token: "loai", label: categoryName(query.loai), next: { ...query, loai: undefined, spec: undefined, brand: undefined } })
   if (query.stock === "1") chips.push({ token: "stock", label: "Còn hàng", next: { ...query, stock: undefined } })
   if (query.sale === "1") chips.push({ token: "sale", label: "Đang giảm giá", next: { ...query, sale: undefined } })
   for (const facet of facets) {
@@ -235,7 +237,7 @@ function ActiveChips({
           {chip.label} ×
         </Button>
       ))}
-      <Button variant="ghost" size="sm" onClick={() => onVisit(clearFacets(query))}>
+      <Button variant="ghost" size="sm" onClick={() => onVisit({ ...clearFacets(query), loai: undefined })}>
         Xóa lọc
       </Button>
     </div>
@@ -270,43 +272,54 @@ function FilterPanel({
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [groupsOpenState, setGroupsOpenState] = useState<Record<string, boolean>>({})
   const groupsOpen = expanded.groups ?? false
+  const selectedGroup = query.loai ?? query.nhom
   const shownGroups =
     groupsOpen || groups.length <= 6
       ? groups
-      : groups.some((group, index) => group.slug === query.nhom && index >= 6)
-        ? [groups.find((group) => group.slug === query.nhom)!, ...groups.filter((group) => group.slug !== query.nhom).slice(0, 5)]
+      : groups.some((group, index) => group.slug === selectedGroup && index >= 6)
+        ? [groups.find((group) => group.slug === selectedGroup)!, ...groups.filter((group) => group.slug !== selectedGroup).slice(0, 5)]
         : groups.slice(0, 6)
   const hasRows = groups.length > 0 || facets.length > 0 || (stock > 0 && stock < pool) || (sale > 0 && sale < pool)
   return (
     <div>
       <div className="mb-3 hidden items-center justify-between lg:flex">
         <p className="font-semibold">Bộ lọc</p>
-        {activeFilterCount(query) > 0 || query.nhom ? (
+        {activeFilterCount(query) > 0 || query.nhom || query.loai ? (
           <button
             type="button"
             className="text-sm text-primary hover:underline"
-            onClick={() => onVisit({ ...clearFacets(query), nhom: undefined })}
+            onClick={() => onVisit({ ...clearFacets(query), nhom: undefined, loai: undefined })}
           >
             Xóa lọc
           </button>
         ) : null}
       </div>
       <div className="space-y-4 rounded-2xl border bg-card p-4">
-        {empty && query.nhom ? (
+        {empty && (query.nhom || query.loai) ? (
           <p className="text-sm leading-5 text-muted-foreground">Chọn nhóm đang có hàng, hoặc một lọc bên dưới.</p>
         ) : null}
         {groups.length > 0 ? (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold">Nhóm</legend>
-            {shownGroups.map((group) => (
-              <CheckRow
-                key={group.slug}
-                label={group.title}
-                count={group.count}
-                checked={query.nhom === group.slug}
-                onChange={() => onVisit({ ...query, nhom: query.nhom === group.slug ? undefined : group.slug })}
-              />
-            ))}
+            <legend className="text-sm font-semibold">{groups.some((group) => group.param === "loai") ? "Danh mục" : "Nhóm"}</legend>
+            {shownGroups.map((group) => {
+              const param = group.param ?? "nhom"
+              const on = query[param] === group.slug
+              return (
+                <CheckRow
+                  key={group.slug}
+                  label={group.title}
+                  count={group.count}
+                  checked={on}
+                  onChange={() =>
+                    onVisit(
+                      param === "loai"
+                        ? { ...query, loai: on ? undefined : group.slug, spec: undefined, brand: undefined }
+                        : { ...query, nhom: on ? undefined : group.slug },
+                    )
+                  }
+                />
+              )
+            })}
             {groups.length > 6 ? (
               <button
                 type="button"
@@ -324,7 +337,7 @@ function FilterPanel({
         {sale > 0 && sale < pool ? (
           <CheckRow label="Đang giảm giá" checked={query.sale === "1"} onChange={() => onVisit({ ...query, sale: query.sale === "1" ? undefined : "1" })} />
         ) : null}
-        {!hasRows ? <p className="text-sm text-muted-foreground">Danh mục này chưa có tiêu chí để lọc.</p> : null}
+        {!hasRows ? <p className="text-sm text-muted-foreground">Chưa có tiêu chí để lọc.</p> : null}
         {facets.map((facet) => {
           const open = expanded[facet.id] ?? false
           const options = open ? facet.options : facet.options.slice(0, 6)
