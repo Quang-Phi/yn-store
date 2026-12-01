@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Search } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
@@ -20,12 +21,18 @@ const phrases = [
 ]
 
 export function SearchBox({ className }: { className?: string }) {
+  const pathname = usePathname()
+  const focusedRef = useRef(false)
   const [value, setValue] = useState("")
   const [focused, setFocused] = useState(false)
   const [ghost, setGhost] = useState(phrases[0] ?? "")
   const [hits, setHits] = useState<Hit[]>([])
   const [open, setOpen] = useState(false)
   const ready = value.trim().length > 0
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     const query = value.trim()
@@ -39,7 +46,7 @@ export function SearchBox({ className }: { className?: string }) {
         .then((response) => response.json())
         .then((data: { items?: Hit[] }) => {
           setHits(Array.isArray(data.items) ? data.items : [])
-          setOpen(true)
+          if (focusedRef.current) setOpen(true)
         })
         .catch(() => undefined)
     }, 180)
@@ -84,8 +91,15 @@ export function SearchBox({ className }: { className?: string }) {
     return () => window.clearTimeout(timer)
   }, [focused, value])
 
+  function close() {
+    focusedRef.current = false
+    setFocused(false)
+    setOpen(false)
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     if (!ready) event.preventDefault()
+    else close()
   }
 
   const placeholder = focused || value ? "Tìm tên hoặc mã sản phẩm" : ghost || "Tìm tên hoặc mã sản phẩm"
@@ -99,12 +113,13 @@ export function SearchBox({ className }: { className?: string }) {
         aria-label="Tìm sản phẩm"
         onChange={(event) => setValue(event.target.value)}
         onFocus={() => {
+          focusedRef.current = true
           setFocused(true)
           if (hits.length > 0) setOpen(true)
         }}
-        onBlur={() => {
-          setFocused(false)
-          window.setTimeout(() => setOpen(false), 150)
+        onBlur={() => close()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") close()
         }}
         autoComplete="off"
         className="h-10 w-full rounded-full bg-card pr-11 pl-4"
@@ -125,7 +140,12 @@ export function SearchBox({ className }: { className?: string }) {
             <ul>
               {hits.map((hit) => (
                 <li key={hit.handle}>
-                  <Link href={`/products/${hit.handle}`} className="flex items-center gap-3 px-3 py-2 hover:bg-muted" onMouseDown={(event) => event.preventDefault()}>
+                  <Link
+                    href={`/products/${hit.handle}`}
+                    className="flex items-center gap-3 px-3 py-2 hover:bg-muted"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={close}
+                  >
                     <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-[#efeae3]">
                       <Image src={hit.image} alt="" fill sizes="40px" className="object-cover" />
                     </span>
@@ -139,7 +159,12 @@ export function SearchBox({ className }: { className?: string }) {
               ))}
             </ul>
           )}
-          <Link href={`/products?search=${encodeURIComponent(value.trim())}`} className="block border-t px-3 py-2 text-sm text-primary hover:underline" onMouseDown={(event) => event.preventDefault()}>
+          <Link
+            href={`/products?search=${encodeURIComponent(value.trim())}`}
+            className="block border-t px-3 py-2 text-sm text-primary hover:underline"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={close}
+          >
             Xem tất cả kết quả
           </Link>
         </div>
